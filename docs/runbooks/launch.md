@@ -110,8 +110,9 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
     addresses, SPF, DKIM, and our DMARC record (`p=none`) in place of GoDaddy's. The emails'
     header icon shows in the first production mail (staging's basic auth blocks it there).
 12. **Monitoring** ([monitoring.md](monitoring.md)):
-    - HetrixTools monitors, heartbeats, status page and Telegram alerts, with one test alert of
-      each kind;
+    - HetrixTools monitors, heartbeats and status page, with one test alert of each kind (the
+      free plan sends them by email only,
+      [monitoring.md](monitoring.md#uptime-heartbeats-and-status-page));
     - Sentry DSN, and the relay test with an ad blocker on
       ([monitoring.md](monitoring.md#sentry-errors));
     - Umami: the default login is refused, the website is added and its ID is set
@@ -146,7 +147,8 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
 - [x] The home page's footer shows the CIN, registered office, email, phone and Grievance Officer,
       on `/` and `/hi` (2026-11-28).
 - [ ] An uptime alert reaches Telegram (pause a monitor's target, or use the provider's test
-      alert).
+      alert). HetrixTools' free plan alerts only by email, where the test alert of 2026-11-28
+      arrived; Telegram needs a paid plan or another provider (Tanishq's choice, still open).
 - [ ] mail-tester scores at least 9/10, and the emails' header icon shows in the first production
       mail. mail-tester gave 10/10 on 2026-11-28 and the icon's URL answers 200 on production, but
       nobody has looked at the icon in a mail yet.

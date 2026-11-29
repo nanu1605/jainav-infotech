@@ -2,14 +2,14 @@
 
 ## Uptime, heartbeats and status page
 
-Monitoring that matters must run outside the VPS. The tool is HetrixTools (its free tier lists
-Telegram alerts, heartbeats and status pages; a deviation from spec §18.4's UptimeRobot or Better
-Stack, recorded in [decisions](../decisions.md)). If a limit of the free tier gets in the way,
-healthchecks.io takes over the heartbeats.
+Monitoring that matters must run outside the VPS. The tool is HetrixTools (its free tier has
+heartbeats and status pages; a deviation from spec §18.4's UptimeRobot or Better Stack, recorded
+in [decisions](../decisions.md)). Its free tier alerts by email only (see Alerts below). If a
+limit of the free tier gets in the way, healthchecks.io takes over the heartbeats.
 
 - Uptime monitors, every minute from every location, with HTTP method GET (a keyword check reads
-  the body), on the contact list that holds the Telegram integration (see Alerts below). The first
-  two have been running since 2026-11-28:
+  the body), on the heartbeats' contact list (see Alerts below). The first two have been running
+  since 2026-11-28:
   - "Jainav website", `https://jainavinfotech.in/`: HTTP 200.
   - "Jainav health", `https://jainavinfotech.in/api/v1/health`: HTTP 200 with the keyword
     `"ok":true`. The app and its database answer.
@@ -24,21 +24,17 @@ healthchecks.io takes over the heartbeats.
   - `hostwatch`: it pings after every 5-minute run, 15 minutes of grace, URL in
     `/etc/hostwatch.env` as `HEARTBEAT_URL`. This one also catches a server that is down or
     unable to reach Telegram, because the ping stops in both cases.
-- Alerts: the provider's Telegram integration, to the same chat as the site's alerts
-  (`TELEGRAM_CHAT_ID`), plus the account's own email address. A free HetrixTools account can
-  notify only that address; adding another contact fails with
-  "Free accounts can only notify their own email address". So Telegram is the channel that
-  reaches the team, and no upgrade is needed. Phase 6 is done only when a test alert has reached
-  Telegram.
+- Alerts: on the free plan HetrixTools alerts only by email, to the account's own address.
+  Adding another email contact fails with "Free accounts can only notify their own email
+  address", and Telegram and the other channels need a paid plan. So HetrixTools' uptime and
+  heartbeat alerts reach that address; the website monitors' first test alert did, on
+  2026-11-28. hostwatch, the site and the backup job send their own alerts to Telegram.
 
-  The Telegram integration was set up on 2026-11-13 in the contact list the heartbeats use. For a
-  group chat, HetrixTools' Telegram bot has to be in the group, and the group's chat id goes in
-  the list's Telegram field
+  The spec wants uptime alerts in Telegram (§20, Phase 6). Until Tanishq chooses a paid plan,
+  another provider, or email as a recorded deviation, that item stays open in `PROGRESS.md`. The
+  heartbeats' contact list still holds the Telegram integration made on 2026-11-13; on a paid
+  plan it is the list to give every monitor
   ([HetrixTools' guide](https://docs.hetrixtools.com/telegram-integration-group-notifications/)).
-  By 2026-11-28 the free plan offered only email for a new contact, with the other channels
-  marked paid, so give every monitor that existing list, not a new one. The website monitors'
-  first test alert, on 2026-11-28, reached email but not Telegram: before testing again, check
-  that both monitors use that list and that the bot is still in the group.
 
 - Status page on `status.jainavinfotech.in` (since 2026-11-28), in this order:
   1. the DNS record: `status`, a `CNAME` to `reports.hetrixtools.com`, DNS only
