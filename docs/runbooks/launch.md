@@ -129,6 +129,7 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
   production deploy, and on for every zone before the first container of a second app runs on the
   server ([edge.md §3](edge.md#3-certificates-and-authenticated-origin-pulls)). Jainav's zone has
   had them since 2026-11-25, with the leak test passed ([edge.md §6](edge.md#6-the-leak-test)).
+  The second app's zone has them too, with that app's own CA (checked on 2026-11-29).
 
 ## Done when (spec §20)
 
@@ -151,9 +152,9 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
       email, the only channel on HetrixTools' free plan, instead of the spec's Telegram
       ([decisions](../decisions.md), "HetrixTools alerts by email"). The test alert of 2026-11-28
       arrived.
-- [ ] mail-tester scores at least 9/10, and the emails' header icon shows in the first production
-      mail. mail-tester gave 10/10 on 2026-11-28 and the icon's URL answers 200 on production, but
-      nobody has looked at the icon in a mail yet.
+- [x] mail-tester scores at least 9/10, and the emails' header icon shows in the first production
+      mail. mail-tester gave 10/10 on 2026-11-28, and the icon showed in a production newsletter
+      confirmation in Gmail on 2026-11-29.
 - [ ] The pages Razorpay checks are live (step 9).
 - [x] Lighthouse on the production URLs: `LHCI_BASE_URL=https://jainavinfotech.in pnpm lhci` (spec
       §15; Phase 5 measured locally only). On 2026-11-28: 100 in all four categories, LCP 1.1–1.2 s.
@@ -165,10 +166,12 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
   Bing Webmaster Tools, import the site from Search Console, or verify it the same way, and submit
   the same sitemap. It lists every published page. A page from the CMS lists its Hindi version only
   once its Hindi status is Ready; the pages built in code (`/products`, `/contact`, `/careers`,
-  `/blog`, `/changelog`) always list both languages.
+  `/blog`, `/changelog`) always list both languages. Done on 2026-11-29. Keep Google's `TXT`
+  record: Search Console checks it again from time to time.
 - **Razorpay.** The activation for this website waits for a product this store sells. Clokrix
   doesn't count: since 2026-11-27 it is sold on its own site ([decisions](../decisions.md),
   "Clokrix sells on its own site"), so Launch 2 is on hold. Once such a product's pricing page
-  shows its real prices, apply for the activation using this website. First get Razorpay's written
-  confirmation that one-time software licenses are accepted ([decisions](../decisions.md), "Legal
-  drafts").
+  shows its real prices, apply for the activation using this website. Razorpay has already
+  accepted one-time software licenses: it approved the company's account and issued live keys for
+  Clokrix Pro's sales on Clokrix's site. Keep that approval email. This website still needs its
+  own activation ([decisions](../decisions.md), "Legal drafts").
