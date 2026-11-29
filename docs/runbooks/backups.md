@@ -141,20 +141,12 @@ sudo rm /run/age/identity.txt && sudo umount /run/age
 `app-compose` first checks that the server has the memory for the one-off. The key file must be
 owned by root: the container's root can't read another user's file. The run ends with
 `restore test passed`. Record the date and result in `docs/decisions.md` (or the ops log) each
-month. The last full run was the local rehearsal of 2026-10-24; replace it after the first run
-on the server:
+month. The first full run on the server, on 2026-11-29 from the backup of 2026-11-28T2100Z (the
+first with production data), showed:
 
-- `jainav`: 411 tables, 11 migrations, pages and products present;
-- `umami`: 27 tables (Umami 3.4). Umami 3.5 adds three: the server's run of 2026-11-26 restored 30.
-
-Until the first production deploy, `jainav` has no tables, so the full test fails there. To test
-the key and the dumps before then, use this run line instead. It restores `umami`, then stops at
-the site check (`database "jainav" does not exist`): that stop is expected. Only a full run
-decrypts the settings archive.
-
-```bash
-sudo app-compose jainav --profile restore-test run --rm -v /run/age:/run/age:ro -e BACKUP_DATABASES=umami restore-test
-```
+- `jainav`: 412 tables (41 MB), 17 migrations, pages, products and users present;
+- `umami`: 30 tables (9614 kB);
+- the settings archive: `.env`, `images.env`, `production.env`, `staging.env` and `deploys.log`.
 
 ## Restore for real (disaster recovery)
 
