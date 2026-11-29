@@ -18,16 +18,17 @@ Do these in the Cloudflare dashboard for the domain's zone.
 | `cdn-staging`              | R2 custom domain on staging's public bucket (media and installers)    |                                                                   | proxied  |
 | mail records               | see [Email](#email)                                                   |                                                                   | DNS only |
 
-All the site names are **A records only**: no AAAA record anywhere, because the origin takes no IPv6 traffic. Nothing that is DNS-only points at the server: a DNS-only record would show its address and let anyone connect around Cloudflare. Mail and `status` records point at the mail provider and the status page, never at the VPS.
+All the site names are **A records only**: no AAAA record anywhere, because the origin takes no IPv6 traffic. Nothing that is DNS-only points at the server: a DNS-only record would show its address and let anyone connect around Cloudflare. Mail and `status` records point at the mail provider and the status page (`reports.hetrixtools.com`), never at the VPS.
 
-Before production, only `staging` and `analytics` of these A records exist. They come once the
-server runs and Umami's default password is changed ([launch.md](launch.md) step 4); the apex and
-`www` wait for the production launch (step 8).
+The A records come in two steps. `staging` and `analytics` come once the server runs and Umami's
+default password is changed ([launch.md](launch.md) step 4); the apex and `www` come with the
+production launch (step 8). Both steps are done: the apex, `www` and `status` records were added
+on 2026-11-28.
 
 The zone moved from GoDaddy on 2026-11-11, nameservers only: the registration and the mailbox stay
-at GoDaddy. Of GoDaddy's records only the mail records stay ([Email](#email)). Its parking `A`
-record on the apex, its `www` CNAME and its `_domainconnect` CNAME go; the apex and `www` get the
-A records in the table above at launch.
+at GoDaddy. Of GoDaddy's records only the mail records stayed ([Email](#email)). Its parking `A`
+record on the apex, its `www` CNAME and its `_domainconnect` CNAME went, and the apex and `www`
+got the A records in the table above at launch.
 
 ## SSL
 
@@ -81,6 +82,20 @@ A records in the table above at launch.
   ```bash
   curl -sS -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' \
     -H 'Accept: text/html' https://analytics.jainavinfotech.in/login | grep -c cloudflareinsights
+  ```
+
+  It must print `0`.
+
+- **Email Address Obfuscation: off** (Security → Settings; off since 2026-11-28). Cloudflare turns
+  it on for a new zone, so a recreated zone has it again. It turns every `mailto:` link into a
+  `/cdn-cgi/l/email-protection` link and injects `email-decode.min.js`, so crawlers and browsers
+  without JavaScript see "[email protected]" instead of the address. The site shows its addresses,
+  the Grievance Officer's included, so that people can read them ([decisions](../decisions.md),
+  "Cloudflare's email obfuscation is off"). Check with a browser's headers:
+
+  ```bash
+  curl -sS -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36' \
+    -H 'Accept: text/html' https://jainavinfotech.in/ | grep -c 'email-protection'
   ```
 
   It must print `0`.

@@ -7,10 +7,12 @@ Telegram alerts, heartbeats and status pages; a deviation from spec §18.4's Upt
 Stack, recorded in [decisions](../decisions.md)). If a limit of the free tier gets in the way,
 healthchecks.io takes over the heartbeats.
 
-- Uptime monitors, every minute:
-  - `https://jainavinfotech.in/`: HTTP 200.
-  - `https://jainavinfotech.in/api/v1/health`: HTTP 200 with `"ok":true`. The app and its database
-    answer.
+- Uptime monitors, every minute from every location, with HTTP method GET (a keyword check reads
+  the body), on the contact list that holds the Telegram integration (see Alerts below). The first
+  two have been running since 2026-11-28:
+  - "Jainav website", `https://jainavinfotech.in/`: HTTP 200.
+  - "Jainav health", `https://jainavinfotech.in/api/v1/health`: HTTP 200 with the keyword
+    `"ok":true`. The app and its database answer.
   - From Phase 8, once the licensing keys are installed (since 2026-11-27 they wait for a product
     sold here): `https://jainavinfotech.in/api/v1/licensing/health`: HTTP 200 with `"ok":true`.
     The licensing keys are set and the database answers ([licensing.md](licensing.md)).
@@ -28,8 +30,26 @@ healthchecks.io takes over the heartbeats.
   "Free accounts can only notify their own email address". So Telegram is the channel that
   reaches the team, and no upgrade is needed. Phase 6 is done only when a test alert has reached
   Telegram.
-- Status page on `status.jainavinfotech.in`: create it at the provider, then add the `CNAME` it shows
-  (DNS only, [cloudflare.md](cloudflare.md#dns)).
+
+  The Telegram integration was set up on 2026-11-13 in the contact list the heartbeats use. For a
+  group chat, HetrixTools' Telegram bot has to be in the group, and the group's chat id goes in
+  the list's Telegram field
+  ([HetrixTools' guide](https://docs.hetrixtools.com/telegram-integration-group-notifications/)).
+  By 2026-11-28 the free plan offered only email for a new contact, with the other channels
+  marked paid, so give every monitor that existing list, not a new one. The website monitors'
+  first test alert, on 2026-11-28, reached email but not Telegram: before testing again, check
+  that both monitors use that list and that the bot is still in the group.
+
+- Status page on `status.jainavinfotech.in` (since 2026-11-28), in this order:
+  1. the DNS record: `status`, a `CNAME` to `reports.hetrixtools.com`, DNS only
+     ([cloudflare.md](cloudflare.md#dns));
+  2. at HetrixTools, the user menu → White Label Settings → Add White Label Domain (the free
+     plan's partial white label allows three domains). HetrixTools gets the domain's Let's
+     Encrypt certificate and renews it;
+  3. on the status page, its Actions menu → make it the White Label landing page. Until then the
+     domain's root shows HetrixTools' "Default White Label Report Not Found" page.
+
+  It shows the two website monitors and no heartbeat.
 
 ## Hostwatch
 
