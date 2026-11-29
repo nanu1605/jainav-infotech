@@ -669,3 +669,11 @@ The full restore test (docs/runbooks/backups.md, Monthly restore test) passed on
 
 - **The umami-only run line is gone from the runbook.** It tested the key and the dumps while `jainav` had no tables ("The backup key's copies", above). Since the first backup with production data (2026-11-28T2100Z), the full test runs.
 - **The journal check that goes with it passed** (docs/runbooks/monitoring.md, Logs): 181 MB of the 24 GB `SystemMaxUse`, the oldest line from the server's first day (2026-11-11, younger than the 180-day retention), and 175 GB of disk free, more than the journal can still grow into.
+
+## One key folder per app (2026-11-29)
+
+The restore test and a real restore put the backup private key on a ramfs. Each app on the server now has its own folder for it, `/run/age-<app>` (Jainav's is `/run/age-jainav`), mounted read-only into the container as `/run/age`. The image, the compose file and `AGE_IDENTITY_FILE` stay as they were, and so do the root-owned key file and its modes (docs/runbooks/backups.md, Monthly restore test).
+
+- **Why not one shared `/run/age`:** two apps' runs at the same time would use the same folder. One app's mount would hide another's key, and its closing `rm` and `umount` would remove it.
+- **The folder exists only during a run:** the steps start only when it is absent, check that the new mount is a ramfs before the key goes in, and end with `rmdir`, which fails while anything is left. That catches a ramfs left mounted by an earlier run (a new mount would hide it, and the closing `umount` would take down only the top one, so the old key would stay in memory), and a key written into the plain folder on `/run`, a tmpfs that can be swapped, after a failed mount. The closing `rm` and `umount` are joined with `;`, so the unmount runs even when the `rm` fails.
+- **The compose file's comment on `restore-test`** (`docker/compose.prod.yml`) still shows `-v /run/age:/run/age:ro`. It is left on purpose: the server runs an approved copy of that file, pinned by its sha256, and a comment-only change would make the repository's copy differ from it until the next apply. The runbook is the source for the host folder, and the comment changes with the next real change to the file.
