@@ -5,8 +5,9 @@ Phase 6 in order (spec §20). Each step names who does it. Details are in the ot
 ## Before: inputs from Tanishq (spec §21)
 
 - [x] Domain (`jainavinfotech.in`) added to Cloudflare, nameservers switched (2026-11-11).
-- [ ] Hostinger account with two-factor login; Cloudflare account; Resend account; the mailbox
+- [x] Hostinger account with two-factor login; Cloudflare account; Resend account; the mailbox
       (GoDaddy email, bought with the domain); Telegram bots (one for the server, one for the site).
+      Two-factor login is on for every account (2026-11-28).
 - [x] Final company details (2026-11-26), in the seed and the legal drafts:
   - CIN, registered office, GSTIN; the incorporation date is optional and still unset;
   - phone and email addresses, business days;
@@ -101,7 +102,7 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
      there is none to hold back;
    - Razorpay's activation asks for About us, Contact us, Pricing, Terms, Privacy and Refunds, plus
      a sample invoice. Shipping stays live too. The activation itself waits for a product this
-     store sells ("After launch", below).
+     store sells ([After launch](#after-launch-tanishq), below).
 10. **Clokrix download:** nothing to import. Clokrix's Download link goes to its own site,
     `https://clokrix.jainavinfotech.in/download`, which always serves the newest build, the copy
     the app updates from (2026-11-27).
@@ -109,8 +110,9 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
     addresses, SPF, DKIM, and our DMARC record (`p=none`) in place of GoDaddy's. The emails'
     header icon shows in the first production mail (staging's basic auth blocks it there).
 12. **Monitoring** ([monitoring.md](monitoring.md)):
-    - HetrixTools monitors, heartbeats, status page and Telegram alerts, with one test alert of
-      each kind;
+    - HetrixTools monitors, heartbeats and status page, with one test alert of each kind (the
+      free plan sends them by email only,
+      [monitoring.md](monitoring.md#uptime-heartbeats-and-status-page));
     - Sentry DSN, and the relay test with an ad blocker on
       ([monitoring.md](monitoring.md#sentry-errors));
     - Umami: the default login is refused, the website is added and its ID is set
@@ -130,28 +132,42 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
 
 ## Done when (spec §20)
 
-- [ ] Production runs on HTTPS with A-grade security headers (<https://securityheaders.com>).
-- [ ] `/admin`, `/admin/*`, `/api/users` and `/api/users/*` require Cloudflare Access, on the apex
-      and on staging (the smoke test checks `/admin`).
-- [ ] The leak test passes: the origin answers nothing to a direct connection
-      ([edge.md §6](edge.md#6-the-leak-test)).
+- [x] Production runs on HTTPS with A-grade security headers (<https://securityheaders.com>):
+      A on 2026-11-28.
+- [x] `/admin`, `/admin/*`, `/api/users` and `/api/users/*` require Cloudflare Access, on the apex
+      and on staging (the smoke test checks `/admin`). The apex was checked on 2026-11-28.
+- [x] The leak test passes: the origin answers nothing to a direct connection
+      ([edge.md §6](edge.md#6-the-leak-test)). Passed on 2026-11-25, and again on the apex on
+      2026-11-28.
 - [ ] A restore test succeeds on the server.
 - [ ] After a second deploy, `journalctl CONTAINER_NAME=jainav-app-1` still shows the first
       deploy's lines ([monitoring.md](monitoring.md#logs)).
-- [ ] `sudo hostwatch check` is clean, and its heartbeat reaches the monitor.
-- [ ] The home page's footer shows the CIN, registered office, email, phone and Grievance Officer,
-      on `/` and `/hi`.
-- [ ] An uptime alert reaches Telegram (pause a monitor's target, or use the provider's test
-      alert).
+- [x] `sudo hostwatch check` is clean, and its heartbeat reaches the monitor. On 2026-11-28 its
+      runs raised no alerts, and the heartbeat monitor was up.
+- [x] The home page's footer shows the CIN, registered office, email, phone and Grievance Officer,
+      on `/` and `/hi` (2026-11-28).
+- [x] An uptime alert arrives (pause a monitor's target, or use the provider's test alert): by
+      email, the only channel on HetrixTools' free plan, instead of the spec's Telegram
+      ([decisions](../decisions.md), "HetrixTools alerts by email"). The test alert of 2026-11-28
+      arrived.
 - [ ] mail-tester scores at least 9/10, and the emails' header icon shows in the first production
-      mail.
+      mail. mail-tester gave 10/10 on 2026-11-28 and the icon's URL answers 200 on production, but
+      nobody has looked at the icon in a mail yet.
 - [ ] The pages Razorpay checks are live (step 9).
-- [ ] Lighthouse on the production URLs: `LHCI_BASE_URL=https://jainavinfotech.in pnpm lhci` (spec
-      §15; Phase 5 measured locally only).
+- [x] Lighthouse on the production URLs: `LHCI_BASE_URL=https://jainavinfotech.in pnpm lhci` (spec
+      §15; Phase 5 measured locally only). On 2026-11-28: 100 in all four categories, LCP 1.1–1.2 s.
 
-**After launch (Tanishq):** Razorpay's activation for this website waits for a product this store
-sells. Clokrix doesn't count: since 2026-11-27 it is sold on its own site
-([decisions](../decisions.md), "Clokrix sells on its own site"), so Launch 2 is on hold. Once such
-a product's pricing page shows its real prices, apply for the activation using this website. First
-get Razorpay's written confirmation that one-time software licenses are accepted
-([decisions](../decisions.md), "Legal drafts").
+## After launch (Tanishq)
+
+- **Search engines.** In Google Search Console, add a Domain property for `jainavinfotech.in`,
+  verify it with the `TXT` record it shows, and submit `https://jainavinfotech.in/sitemap.xml`. In
+  Bing Webmaster Tools, import the site from Search Console, or verify it the same way, and submit
+  the same sitemap. It lists every published page. A page from the CMS lists its Hindi version only
+  once its Hindi status is Ready; the pages built in code (`/products`, `/contact`, `/careers`,
+  `/blog`, `/changelog`) always list both languages.
+- **Razorpay.** The activation for this website waits for a product this store sells. Clokrix
+  doesn't count: since 2026-11-27 it is sold on its own site ([decisions](../decisions.md),
+  "Clokrix sells on its own site"), so Launch 2 is on hold. Once such a product's pricing page
+  shows its real prices, apply for the activation using this website. First get Razorpay's written
+  confirmation that one-time software licenses are accepted ([decisions](../decisions.md), "Legal
+  drafts").

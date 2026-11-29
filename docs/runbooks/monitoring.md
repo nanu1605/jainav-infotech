@@ -2,15 +2,17 @@
 
 ## Uptime, heartbeats and status page
 
-Monitoring that matters must run outside the VPS. The tool is HetrixTools (its free tier lists
-Telegram alerts, heartbeats and status pages; a deviation from spec §18.4's UptimeRobot or Better
-Stack, recorded in [decisions](../decisions.md)). If a limit of the free tier gets in the way,
-healthchecks.io takes over the heartbeats.
+Monitoring that matters must run outside the VPS. The tool is HetrixTools (its free tier has
+heartbeats and status pages; a deviation from spec §18.4's UptimeRobot or Better Stack, recorded
+in [decisions](../decisions.md)). Its free tier alerts by email only (see Alerts below). If a
+limit of the free tier gets in the way, healthchecks.io takes over the heartbeats.
 
-- Uptime monitors, every minute:
-  - `https://jainavinfotech.in/`: HTTP 200.
-  - `https://jainavinfotech.in/api/v1/health`: HTTP 200 with `"ok":true`. The app and its database
-    answer.
+- Uptime monitors, every minute from every location, with HTTP method GET (a keyword check reads
+  the body), on the heartbeats' contact list (see Alerts below). The first two have been running
+  since 2026-11-28:
+  - "Jainav website", `https://jainavinfotech.in/`: HTTP 200.
+  - "Jainav health", `https://jainavinfotech.in/api/v1/health`: HTTP 200 with the keyword
+    `"ok":true`. The app and its database answer.
   - From Phase 8, once the licensing keys are installed (since 2026-11-27 they wait for a product
     sold here): `https://jainavinfotech.in/api/v1/licensing/health`: HTTP 200 with `"ok":true`.
     The licensing keys are set and the database answers ([licensing.md](licensing.md)).
@@ -22,14 +24,28 @@ healthchecks.io takes over the heartbeats.
   - `hostwatch`: it pings after every 5-minute run, 15 minutes of grace, URL in
     `/etc/hostwatch.env` as `HEARTBEAT_URL`. This one also catches a server that is down or
     unable to reach Telegram, because the ping stops in both cases.
-- Alerts: the provider's Telegram integration, to the same chat as the site's alerts
-  (`TELEGRAM_CHAT_ID`), plus the account's own email address. A free HetrixTools account can
-  notify only that address; adding another contact fails with
-  "Free accounts can only notify their own email address". So Telegram is the channel that
-  reaches the team, and no upgrade is needed. Phase 6 is done only when a test alert has reached
-  Telegram.
-- Status page on `status.jainavinfotech.in`: create it at the provider, then add the `CNAME` it shows
-  (DNS only, [cloudflare.md](cloudflare.md#dns)).
+- Alerts: on the free plan HetrixTools alerts only by email, to the account's own address.
+  Adding another email contact fails with "Free accounts can only notify their own email
+  address", and Telegram and the other channels need a paid plan. So HetrixTools' uptime and
+  heartbeat alerts reach that address; the website monitors' first test alert did, on
+  2026-11-28. hostwatch, the site and the backup job send their own alerts to Telegram.
+
+  Email is the channel for HetrixTools' alerts, a deviation from the spec's Telegram (spec §18.4
+  and Launch 1's done-when; [decisions](../decisions.md), "HetrixTools alerts by email"), and a
+  test alert must reach that address. The heartbeats' contact list still holds the Telegram
+  integration made on 2026-11-13, so a paid plan would need only a re-test
+  ([HetrixTools' guide](https://docs.hetrixtools.com/telegram-integration-group-notifications/)).
+
+- Status page on `status.jainavinfotech.in` (since 2026-11-28), in this order:
+  1. the DNS record: `status`, a `CNAME` to `reports.hetrixtools.com`, DNS only
+     ([cloudflare.md](cloudflare.md#dns));
+  2. at HetrixTools, the user menu → White Label Settings → Add White Label Domain (the free
+     plan's partial white label allows three domains). HetrixTools gets the domain's Let's
+     Encrypt certificate and renews it;
+  3. on the status page, its Actions menu → make it the White Label landing page. Until then the
+     domain's root shows HetrixTools' "Default White Label Report Not Found" page.
+
+  It shows the two website monitors and no heartbeat.
 
 ## Hostwatch
 

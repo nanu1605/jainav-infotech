@@ -64,6 +64,8 @@ Tasks from spec §20. Each phase ends with all checks green, a phase report, and
 
 ### Phase 6 — Deploy and launch the company website
 
+**Live since 2026-11-28:** `v1.0.0` runs on production, in English and Hindi (Hindi status Ready on the home, about and services pages, the four services and the three products; the legal pages are still drafts). The open items below remain before the phase report.
+
 In the repository (done; rehearsed locally, see docs/runbooks/server.md#rehearsal):
 
 - [x] Docker images (runner + tools); `compose.prod.yml` (app, app-staging, postgres, umami, backup); the shared edge Caddy in `docker/edge/`; the server kit in `docker/host/` (deploy, compose and config scripts, hostwatch, firewall) with tests in `tests/host/`; server shared with MenuMesh (docs/decisions.md, Phase 6).
@@ -79,21 +81,21 @@ In the repository (done; rehearsed locally, see docs/runbooks/server.md#rehearsa
 
 On the server and in accounts (needs Tanishq's inputs; order in docs/runbooks/launch.md):
 
-- [x] Before going live (docs/decisions.md, "October advisories"): Node image 24.22.1 (done 2026-11-08). Payload 3.93.0 is in (2026-11-11).
+- [x] Before going live (docs/decisions.md, "October advisories"): Node image 24.22.1 (done 2026-11-08). Payload 3.93.0 is in (2026-11-11). `v1.0.0` runs Node 24.22.3 and Payload 3.94.2.
 - [x] Provision the Hostinger KVM 4 (docs/runbooks/server.md); firewall to Cloudflare's ranges (docs/runbooks/edge.md); Web Console login checked before hardening. Bought 2026-11-11 and set up through `install.sh` (server.md §1); the tunnel and the hardening on 2026-11-12.
 - [x] Authenticated origin pulls on Jainav's zone, with the zone's own CA: on at Cloudflare on 2026-11-24, required by Caddy since 2026-11-25, and the leak test passed (docs/runbooks/edge.md §3 and §6).
 - [ ] Authenticated origin pulls on every other app's zone before that app's first container runs (docs/runbooks/edge.md §5).
-- [ ] Cloudflare: DNS, SSL Full (strict), Origin CA certificate, WAF skip rule, Bot Fight Mode off, Access on `/admin*` and `/api/users/*`; R2 buckets + custom domains. The zone moved from GoDaddy on 2026-11-11 (nameservers only; the registration and the mailbox stay at GoDaddy, and its mail records came over).
-- [ ] GitHub environments, secrets, production reviewer, `DEPLOY_ENABLED`; staging and production live.
-- [ ] Sentry project, Umami website, HetrixTools monitors, heartbeats and status page; an uptime alert reaches Telegram.
+- [x] Cloudflare: DNS, SSL Full (strict), Origin CA certificate, WAF skip rule, Bot Fight Mode off, Access on `/admin*` and `/api/users/*`; R2 buckets + custom domains. The zone moved from GoDaddy on 2026-11-11 (nameservers only; the registration and the mailbox stay at GoDaddy, and its mail records came over). The apex, `www` and `status` records came on 2026-11-28, and Email Address Obfuscation is off (docs/runbooks/cloudflare.md).
+- [x] GitHub environments, secrets, production reviewer, `DEPLOY_ENABLED`; staging and production live. Staging since 2026-11-16, production since 2026-11-28 (`v1.0.0`).
+- [x] Sentry project, Umami website, HetrixTools monitors, heartbeats and status page; an uptime alert arrives. By email, not Telegram: HetrixTools' free plan alerts only by email, and Tanishq chose that over a paid plan on 2026-11-29 (docs/decisions.md, "HetrixTools alerts by email"). The website monitors' test alert on 2026-11-28 arrived. The two website monitors and the status page since 2026-11-28 (docs/runbooks/monitoring.md).
 - [ ] A real restore test on the server.
-- [ ] SPF / DKIM / DMARC; mail-tester ≥ 9/10.
+- [x] SPF / DKIM / DMARC; mail-tester ≥ 9/10. Our DMARC record replaced GoDaddy's on 2026-11-28, and the first production mail scored 10/10.
 - [ ] Legal review (docs/decisions.md, "Legal drafts"): blanks filled, then the Owner publishes every legal page (§8.13; the seed has had no EULA since 2026-11-27). Final content check. The company blanks and the refund window (7 days) are filled (2026-11-26); the lawyer's and the CA's are left.
 - [x] Clokrix (formerly VYRO) download: done by linking to the Clokrix site's download, `https://clokrix.jainavinfotech.in/download`, which always serves the newest build; nothing is imported (2026-11-27, docs/decisions.md "Clokrix sells on its own site").
 - [x] Staging's Clokrix updated to the new seed (Tanishq, 2026-11-27, with the steps in docs/decisions.md, "Clokrix sells on its own site"): `/products/clokrix` shows Visit Clokrix, Buy Pro and Download, `/clokrix`, `/vyro` and `/products/vyro` redirect to it, `/go/clokrix` opens the Clokrix site, and Custom software & SaaS lists Clokrix again.
 - [x] From the Clokrix team (2026-11-27, for version 2.5.5): the version-0.2 CPU figure is gone, motherboard sensors cover boards with Nuvoton or ITE chips, fan and pump control stays on the MSI B650M GAMING PLUS WIFI, and setup installs PawnIO and PresentMon. The seed's page now groups its features into Free and Pro (docs/decisions.md, "Clokrix sells on its own site").
 - [ ] Staging's Clokrix page updated to that copy (Tanishq; the steps are in docs/decisions.md, "Clokrix sells on its own site"). Production's first seed has it already.
-- [ ] Lighthouse on the production URLs (§15); LCP is judged only there. Locally `pnpm lhci` serves HTTP/1.1, reads LCP above 2.5 s and only warns on it; over HTTP/2 the four pages are under it (docs/decisions.md, "LCP budget").
+- [x] Lighthouse on the production URLs (§15); LCP is judged only there. On 2026-11-28: 100 in all four categories on `/`, `/products`, `/products/clokrix` and `/products/baby`, LCP 1.1–1.2 s, CLS 0. Locally `pnpm lhci` serves HTTP/1.1, reads LCP above 2.5 s and only warns on it; over HTTP/2 the four pages are under it (docs/decisions.md, "LCP budget").
 
 ## Milestone C — Store live (Launch 2): on hold
 
