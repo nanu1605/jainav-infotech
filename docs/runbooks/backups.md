@@ -122,20 +122,26 @@ database's size, and decrypts the newest settings archive to list its file names
 contents. Nothing touches the real database. Run it in the first week of the month, never while
 `hostwatch` reports the server throttled.
 
-The private key goes on `ramfs`, which is never swapped and disappears at unmount. Copy it from
-the password manager as in [The key](#the-key). Run the lines one at a time: the `read` line takes
-everything pasted until Ctrl-D. After the paste, empty the clipboard on your own machine
-(`clip </dev/null` in Git Bash; with clipboard history on, also Win+V, _Clear all_):
+The private key goes on `ramfs`, which is never swapped and disappears at unmount. Use Jainav's own
+folder, `/run/age-jainav`: every app on the server has its own (`/run/age-<app>`), so one app's
+run can't hide or remove another's key. The container still sees the key at
+`/run/age/identity.txt`. Copy the key from the password manager as in [The key](#the-key). Run the
+lines one at a time, and stop at any check that fails ([If a check fails](#if-a-check-fails)): the
+`read` line takes everything pasted until Ctrl-D. After the paste, empty the clipboard on your own
+machine (`clip </dev/null` in Git Bash; with clipboard history on, also Win+V, _Clear all_):
 
 ```bash
-sudo install -d -m 700 /run/age
-sudo mount -t ramfs -o mode=700 ramfs /run/age
+test -e /run/age-jainav && echo STOP    # must print nothing
+sudo install -d -m 700 /run/age-jainav
+sudo mount -t ramfs -o mode=700 ramfs /run/age-jainav
+findmnt -no FSTYPE /run/age-jainav    # must print ramfs
 IFS= read -rsd $'\004' -p 'Paste the private key, then Ctrl-D: ' K; echo    # shows nothing
-printf '%s\n' "$K" | grep -o 'AGE-SECRET-KEY-1[0-9A-Z]*' | sudo tee /run/age/identity.txt >/dev/null; unset K
-sudo chmod 600 /run/age/identity.txt
-sudo app-compose jainav --profile restore-test run --rm -v /run/age:/run/age:ro restore-test
+printf '%s\n' "$K" | grep -o 'AGE-SECRET-KEY-1[0-9A-Z]*' | sudo tee /run/age-jainav/identity.txt >/dev/null; unset K
+sudo chmod 600 /run/age-jainav/identity.txt
+sudo app-compose jainav --profile restore-test run --rm -v /run/age-jainav:/run/age:ro restore-test
 sudo app-compose jainav --profile restore-test rm -sf restore-db
-sudo rm /run/age/identity.txt && sudo umount /run/age
+sudo rm -f /run/age-jainav/identity.txt; sudo umount /run/age-jainav
+sudo rmdir /run/age-jainav    # must print nothing
 ```
 
 `app-compose` first checks that the server has the memory for the one-off. The key file must be
@@ -148,9 +154,28 @@ first with production data), showed:
 - `umami`: 30 tables (9614 kB);
 - the settings archive: `.env`, `images.env`, `production.env`, `staging.env` and `deploys.log`.
 
+### If a check fails
+
+The folder exists only during a run. If the first line prints `STOP`, `findmnt` doesn't print
+`ramfs`, or `rmdir` prints an error, something is left in `/run/age-jainav`: a mount from an
+earlier run, which a new mount would hide (the closing `umount` would take down only the new one,
+and the old key would stay in memory), or a key written into the plain folder on `/run`, which can
+be swapped, because the mount failed. Stop there, before the key goes in if it hasn't yet. Run
+this line and repeat it until `rmdir` prints nothing (each time takes down one mount), then start
+again from the top:
+
+```bash
+sudo rm -f /run/age-jainav/identity.txt; sudo umount /run/age-jainav; sudo rmdir /run/age-jainav
+```
+
+If the session drops during the run, its container ends on its own, usually within a minute, and
+holds the key until then. Reconnect, wait until `sudo docker ps` lists no
+`jainav-restore-test-run-…` container, then run the last three lines.
+
 ## Restore for real (disaster recovery)
 
-With the private key in `/run/age/identity.txt`, as in the restore test:
+First put the private key in `/run/age-jainav/identity.txt` with the restore test's lines, from the
+first check to `sudo chmod 600`, and no further. Then:
 
 ```bash
 C="sudo app-compose jainav"
@@ -158,13 +183,14 @@ $C stop app
 # Keep the broken database for inspection; restore into a fresh one owned by the app's role.
 $C exec postgres psql -U postgres -c 'ALTER DATABASE jainav RENAME TO jainav_broken' \
   -c 'CREATE DATABASE jainav OWNER jainav'
-$C run --rm -v /run/age:/run/age:ro backup sh -c '
+$C run --rm -v /run/age-jainav:/run/age:ro backup sh -c '
   f=$(rclone lsf --files-only backups:$BACKUP_BUCKET/daily/ | grep "^jainav-" | sort | tail -n 1)
   echo "restoring $f"
   rclone cat "backups:$BACKUP_BUCKET/daily/$f" | age --decrypt --identity /run/age/identity.txt |
     pg_restore --no-owner --role=jainav --exit-on-error --dbname=jainav'
 $C up -d app
-sudo rm /run/age/identity.txt && sudo umount /run/age
+sudo rm -f /run/age-jainav/identity.txt; sudo umount /run/age-jainav
+sudo rmdir /run/age-jainav    # must print nothing (see If a check fails)
 ```
 
 For an older copy, pick the file from `daily/` or `monthly/` instead of the newest. Then check
