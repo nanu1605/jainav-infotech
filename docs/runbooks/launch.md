@@ -139,7 +139,8 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
 - [x] The leak test passes: the origin answers nothing to a direct connection
       ([edge.md §6](edge.md#6-the-leak-test)). Passed on 2026-11-25, and again on the apex on
       2026-11-28.
-- [ ] A restore test succeeds on the server.
+- [x] A restore test succeeds on the server: on 2026-11-29, from the first production backup
+      ([backups.md](backups.md#monthly-restore-test-spec-184)).
 - [ ] After a second deploy, `journalctl CONTAINER_NAME=jainav-app-1` still shows the first
       deploy's lines ([monitoring.md](monitoring.md#logs)).
 - [x] `sudo hostwatch check` is clean, and its heartbeat reaches the monitor. On 2026-11-28 its
