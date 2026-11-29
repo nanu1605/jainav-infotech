@@ -655,3 +655,10 @@ Tanishq chose on 2026-11-28 to take Payload 3.94 now instead of waiting: `payloa
 ## Cloudflare's email obfuscation is off (2026-11-28)
 
 Cloudflare's Email Address Obfuscation (Scrape Shield) was on for the zone, as it is by default. It replaced every `mailto:` link with a `/cdn-cgi/l/email-protection` link and the text "[email protected]" for crawlers and browsers without JavaScript, and added `email-decode.min.js` to every page. The site shows its addresses, the Grievance Officer's included, so that people can read and copy them. Tanishq turned it off for the whole zone on launch day (docs/runbooks/cloudflare.md, Security, with the check). Spam to those addresses is left to the mailboxes' filters. A recreated zone starts with it on again.
+
+## HetrixTools alerts by email (2026-11-29)
+
+The spec sends uptime alerts to Telegram (§18.4, "alerts go to Telegram", and Launch 1's done-when, "uptime alerts reach Telegram"). HetrixTools' free plan alerts only by email, to the account's own address: Telegram and the other channels need a paid plan, and the website monitors' first test alert, on 2026-11-28, reached that address only. Tanishq chose on 2026-11-29 to stay on the free plan with email alerts (deviation).
+
+- **What still reaches Telegram:** hostwatch, the site and the backup job send their own alerts there, so a problem the server can see still reaches the chat. HetrixTools' email covers what only an outside monitor sees: the site or its health check failing from outside, and a heartbeat that stops because the server is down or can't reach Telegram.
+- **Changing it later needs no setup work:** the heartbeats' contact list keeps its Telegram integration from 2026-11-13, so a paid plan needs only a re-test, and healthchecks.io stays the fallback for the heartbeats (docs/runbooks/monitoring.md).

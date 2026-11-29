@@ -30,10 +30,10 @@ limit of the free tier gets in the way, healthchecks.io takes over the heartbeat
   heartbeat alerts reach that address; the website monitors' first test alert did, on
   2026-11-28. hostwatch, the site and the backup job send their own alerts to Telegram.
 
-  The spec wants uptime alerts in Telegram (§20, Phase 6). Until Tanishq chooses a paid plan,
-  another provider, or email as a recorded deviation, that item stays open in `PROGRESS.md`. The
-  heartbeats' contact list still holds the Telegram integration made on 2026-11-13; on a paid
-  plan it is the list to give every monitor
+  Email is the channel for HetrixTools' alerts, a deviation from the spec's Telegram (spec §18.4
+  and Launch 1's done-when; [decisions](../decisions.md), "HetrixTools alerts by email"), and a
+  test alert must reach that address. The heartbeats' contact list still holds the Telegram
+  integration made on 2026-11-13, so a paid plan would need only a re-test
   ([HetrixTools' guide](https://docs.hetrixtools.com/telegram-integration-group-notifications/)).
 
 - Status page on `status.jainavinfotech.in` (since 2026-11-28), in this order:

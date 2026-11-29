@@ -146,9 +146,10 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
       runs raised no alerts, and the heartbeat monitor was up.
 - [x] The home page's footer shows the CIN, registered office, email, phone and Grievance Officer,
       on `/` and `/hi` (2026-11-28).
-- [ ] An uptime alert reaches Telegram (pause a monitor's target, or use the provider's test
-      alert). HetrixTools' free plan alerts only by email, where the test alert of 2026-11-28
-      arrived; Telegram needs a paid plan or another provider (Tanishq's choice, still open).
+- [x] An uptime alert arrives (pause a monitor's target, or use the provider's test alert): by
+      email, the only channel on HetrixTools' free plan, instead of the spec's Telegram
+      ([decisions](../decisions.md), "HetrixTools alerts by email"). The test alert of 2026-11-28
+      arrived.
 - [ ] mail-tester scores at least 9/10, and the emails' header icon shows in the first production
       mail. mail-tester gave 10/10 on 2026-11-28 and the icon's URL answers 200 on production, but
       nobody has looked at the icon in a mail yet.
