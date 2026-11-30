@@ -125,12 +125,15 @@ contents. Nothing touches the real database. Run it in the first week of the mon
 The private key goes on `ramfs`, which is never swapped and disappears at unmount. Use Jainav's own
 folder, `/run/age-jainav`: every app on the server has its own (`/run/age-<app>`), so one app's
 run can't hide or remove another's key. The container still sees the key at
-`/run/age/identity.txt`. Copy the key from the password manager as in [The key](#the-key). Run the
-lines one at a time, and stop at any check that fails ([If a check fails](#if-a-check-fails)): the
-`read` line takes everything pasted until Ctrl-D. After the paste, empty the clipboard on your own
-machine (`clip </dev/null` in Git Bash; with clipboard history on, also Win+V, _Clear all_):
+`/run/age/identity.txt`. The key goes in through `sudo tee`, so the first line checks that neither
+sudo nor PAM records input: with sudo's input logging or PAM's TTY audit on, the server could keep
+a copy of the key in a log. Copy the key from the password manager as in [The key](#the-key). Run
+the lines one at a time, and stop at any check that fails ([If a check fails](#if-a-check-fails)):
+the `read` line takes everything pasted until Ctrl-D. After the paste, empty the clipboard on your
+own machine (`clip </dev/null` in Git Bash; with clipboard history on, also Win+V, _Clear all_):
 
 ```bash
+sudo grep -rniE '^[^#]*(log_(input|output|std|tty)|iolog_|pam_tty_audit)' /etc/sudoers /etc/sudoers.d /etc/pam.d    # must print nothing
 test -e /run/age-jainav && echo STOP    # must print nothing
 sudo install -d -m 700 /run/age-jainav
 sudo mount -t ramfs -o mode=700 ramfs /run/age-jainav
@@ -156,7 +159,11 @@ first with production data), showed:
 
 ### If a check fails
 
-The folder exists only during a run. If the first line prints `STOP`, `findmnt` doesn't print
+If the `grep` line prints anything, sudo or PAM may record what you type or pipe in. Don't paste
+the key. A line that only turns this off, such as `Defaults !log_input`, is fine; otherwise find
+out who turned it on and why, and run the test only once it's off.
+
+The folder exists only during a run. If the `test -e` line prints `STOP`, `findmnt` doesn't print
 `ramfs`, or `rmdir` prints an error, something is left in `/run/age-jainav`: a mount from an
 earlier run, which a new mount would hide (the closing `umount` would take down only the new one,
 and the old key would stay in memory), or a key written into the plain folder on `/run`, which can
