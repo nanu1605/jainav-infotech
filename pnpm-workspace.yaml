@@ -5,8 +5,19 @@ allowBuilds:
   unrs-resolver: true
 overrides:
   # Clears the audit for monaco-editor's unused dependency, 3.4.15 (GHSA-cg2g-xh64-v4q7, critical,
-  # and GHSA-mrv2-3pqr-j5jr). The admin's Monaco comes from jsDelivr (docs/decisions.md).
-  dompurify: 3.4.17
+  # GHSA-mrv2-3pqr-j5jr and GHSA-hrxw-jjj6-2g2j). The admin's Monaco comes from jsDelivr
+  # (docs/decisions.md).
+  dompurify: 3.5.0
+  # Clear GHSA-v775-f652-7rv6, GHSA-c8pq-854x-25q2 and GHSA-37g9-w4hg-h9qr. engine.io and
+  # socket.io-adapter come only with react-email's preview server, and Payload opens its ws client
+  # only outside production (docs/decisions.md). socket.io-adapter 2.5.8 wants ws ~8.21.0. Drop
+  # these once react-email and Payload resolve fixed versions by themselves.
+  engine.io: 6.6.13
+  socket.io-adapter: 2.5.9
+  ws: 8.23.0
+  # Clears GHSA-cf2h-pxjq-68xw on the 11.x line only: glob for Sentry's source-map upload at build
+  # time. Other parents keep minimatch 3 and 10.
+  'minimatch@>=11.0.0 <11.0.8': 11.0.8
   # Clears GHSA-834v-8h66-3h79 and GHSA-c8p4-j97h-3vg8. An exception to the two-week rule, and
   # outside @lexical/headless's ^20.9.0, but nothing here loads the `./dom` entry that imports it
   # (docs/decisions.md). Drop this once Payload moves to Lexical 0.53 or later, which needs ^21.0.4.
