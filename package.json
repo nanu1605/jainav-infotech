@@ -36,7 +36,7 @@
     "lhci": "lhci autorun"
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.6",
+    "@hookform/resolvers": "7.0.8",
     "@marsidev/react-turnstile": "1.6.3",
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/email-resend": "3.94.2",
@@ -54,7 +54,7 @@
     "cross-env": "^10.1.0",
     "graphql": "^16.15.0",
     "jose": "6.2.17",
-    "lucide-react": "^1.73.0",
+    "lucide-react": "^1.77.0",
     "motion": "14.14.0",
     "next": "16.4.6",
     "next-intl": "^4.15.1",
@@ -64,11 +64,11 @@
     "rate-limiter-flexible": "11.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-email": "6.11.14",
+    "react-email": "6.11.16",
     "react-hook-form": "7.92.0",
     "semver": "^7.8.6",
     "sharp": "0.35.5",
-    "tailwind-merge": "3.7.0",
+    "tailwind-merge": "3.7.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -88,14 +88,14 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.1",
+    "lint-staged": "^17.6.2",
     "postcss": "^8.5.33",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vite-tsconfig-paths": "6.1.1",
-    "vitest": "5.1.0"
+    "vitest": "5.1.1"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs}": [
