@@ -688,3 +688,9 @@ The restore test and a real restore put the backup private key on a ramfs. Each 
 - **Why not one shared `/run/age`:** two apps' runs at the same time would use the same folder. One app's mount would hide another's key, and its closing `rm` and `umount` would remove it.
 - **The folder exists only during a run:** the steps start only when it is absent, check that the new mount is a ramfs before the key goes in, and end with `rmdir`, which fails while anything is left. That catches a ramfs left mounted by an earlier run (a new mount would hide it, and the closing `umount` would take down only the top one, so the old key would stay in memory), and a key written into the plain folder on `/run`, a tmpfs that can be swapped, after a failed mount. The closing `rm` and `umount` are joined with `;`, so the unmount runs even when the `rm` fails.
 - **The compose file's comment on `restore-test`** (`docker/compose.prod.yml`) still shows `-v /run/age:/run/age:ro`. It is left on purpose: the server runs an approved copy of that file, pinned by its sha256, and a comment-only change would make the repository's copy differ from it until the next apply. The runbook is the source for the host folder, and the comment changes with the next real change to the file.
+
+## Monthly restore tests (from 2026-12)
+
+Each month's run of the restore test (docs/runbooks/backups.md, Monthly restore test) and of the journal check that goes with it (docs/runbooks/monitoring.md, Logs). The first run on the server, on 2026-11-29, is above.
+
+- **2026-12-09, passed**, from the backup of 2026-12-08T2100Z: `jainav` restored with 412 tables (41 MB) and 17 migrations, `umami` with 30 tables (9646 kB), and the settings archive listed its five files. The run took about 15 seconds. Journal: 423 MB of the 24 GB `SystemMaxUse`, the oldest line still from the server's first day (2026-11-11), and 176 GB of disk free.
