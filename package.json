@@ -36,7 +36,7 @@
     "lhci": "lhci autorun"
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.8",
+    "@hookform/resolvers": "7.0.9",
     "@marsidev/react-turnstile": "1.6.3",
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/email-resend": "3.94.2",
