@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs the alert path of docker/host/hostwatch (judge, check_oom, check_ntp, daily_reboot and
 # tg_recover, with notify and tg_send under them) against stubs of curl and journalctl
-# (tests/host/hostwatch-stubs) and of timedatectl (a function below), and checks what reaches
+# (tests/host/hostwatch-stubs) and of timedatectl (a function below), and daily_images against a
+# stand-in for its docker calls (dock, a function near the end), and checks what reaches
 # Telegram, what is printed and what is saved. It sources a copy of hostwatch without its main
 # line and with its fixed paths moved into a temporary directory, so this needs no root, Docker,
 # network or server. CI runs it on ubuntu-24.04; Git Bash runs it too.
@@ -581,6 +582,134 @@ check_ntp >"$out" 2>&1
 expect_asked "$asked"
 expect_said 'ok    ntp: the clock is synchronised'
 expect_text 'the saved answer' "$NTP_ASKED" "$((t0 - 60)) yes"
+finish
+
+# daily_images against a stand-in for dock: an image store in $STUB_STATE/images, one row per
+# reference as `docker image ls --digests` prints them ("repo|tag|digest|size"; a pull by digest
+# keeps no tag, so its row says <none>, and a case may list a tagged image's digest reference as a
+# row of its own too), what each compose file names in $STUB_STATE/compose-<its project directory's
+# name>, and the references a container still uses in $STUB_STATE/in-use. Every call is a line in
+# $STUB_STATE/dock.log. The listing answers only the exact call daily_images makes.
+# shellcheck disable=SC2317,SC2329 # called by hostwatch's daily_images and compose_images
+dock() {
+  local s=$STUB_STATE before after
+  printf '%s\n' "$*" >>"$s/dock.log"
+  case "$1 ${2-}" in
+    'image prune') echo 'Total reclaimed space: 0B' ;;
+    'image ls')
+      if [ "$*" != 'image ls --digests --format {{.Repository}}|{{.Tag}}|{{.Digest}}|{{.Size}}' ]; then
+        echo "stub dock: unexpected listing: $*" >&2
+        return 1
+      fi
+      cat "$s/images"
+      ;;
+    'image rm')
+      if [ -s "$s/in-use" ] && grep -qxF -- "$3" "$s/in-use"; then return 1; fi
+      before=$(wc -l <"$s/images")
+      case $3 in
+        *@*) awk -F'|' -v r="${3%@*}" -v d="${3#*@}" '!($1 == r && $2 == "<none>" && $3 == d)' "$s/images" ;;
+        *) awk -F'|' -v r="${3%:*}" -v t="${3##*:}" '!($1 == r && $2 == t)' "$s/images" ;;
+      esac >"$s/images.new"
+      mv "$s/images.new" "$s/images"
+      after=$(wc -l <"$s/images")
+      [ "$after" -lt "$before" ]
+      ;;
+    'system df') echo 'Images 1GB (reclaimable 0B (0%))' ;;
+    'compose --project-directory') cat "$s/compose-${3##*/}" 2>/dev/null ;;
+    *) echo "stub dock: unexpected call: $*" >&2; return 1 ;;
+  esac
+}
+digest_of() { printf 'sha256:%064d' 0 | tr 0 "$1"; }   # digest_of CHAR: a digest of 64 CHARs
+d_old=$(digest_of a) d_new=$(digest_of b) d_caddy=$(digest_of c) d_pg=$(digest_of d)
+d_pg_old=$(digest_of e) d_own=$(digest_of f) d_own_old=$(digest_of 9) d_echo=$(digest_of 1)
+d_redis=$(digest_of 2)
+umami=ghcr.io/umami-software/umami own=ghcr.io/nanu1605/jainav-infotech
+df_said='docker df: Images 1GB (reclaimable 0B (0%))'
+images_setup() {   # the two confs daily_images reads, an empty store and no calls yet
+  mkdir -p "$APPS_DIR"
+  printf '%s\n' PROJECT_DIR=/srv/jainav APP_COMPOSE_FILE=compose.prod.yml 'ENV_FILES=".env images.env"' \
+    "REPO=$own" >"$APPS_DIR/jainav.conf"
+  printf '%s\n' PROJECT_DIR=/srv/edge APP_COMPOSE_FILE=compose.yml ENV_FILES= \
+    "CADDY_IMAGE=caddy:2.11.9-alpine@$d_caddy" >"$APPS_DIR/edge.conf"
+  : >"$STUB_STATE/images"
+  : >"$STUB_STATE/dock.log"
+  # shellcheck disable=SC2034 # DIGEST is read by hostwatch's daily run
+  DIGEST=()
+}
+compose_says() {   # compose_says DIR REF...: the images the compose file in /srv/DIR names
+  local dir=$1
+  shift
+  printf '%s\n' "$@" >"$STUB_STATE/compose-$dir"
+}
+store() { printf '%s\n' "$@" >"$STUB_STATE/images"; }
+expect_rm_calls() {   # expect_rm_calls [REF...]: the case's docker image rm calls, in order
+  local want=''
+  if [ "$#" -gt 0 ]; then want=$(printf 'image rm %s\n' "$@"); fi
+  expect 'the image rm calls' "$want" "$(grep '^image rm ' "$STUB_STATE/dock.log" || true)"
+}
+expect_store() { expect 'what the store keeps' "$(printf '%s\n' "$@")" "$(cat "$STUB_STATE/images")"; }
+
+start 'images: a pinned image no compose file names goes by its digest; pinned ones stay'
+images_setup
+compose_says jainav "$umami:3.5.1@$d_new" "docker.io/library/postgres:17-alpine@$d_pg" "$own:staging-abc1234"
+compose_says edge "caddy:2.11.9-alpine@$d_caddy"
+store "$umami|<none>|$d_old|1.36GB" "$umami|<none>|$d_new|1.4GB" "postgres|<none>|$d_pg|300MB" \
+  "postgres|<none>|$d_pg_old|299MB" "caddy|<none>|$d_caddy|60MB" "$own|staging-abc1234|$d_own|500MB" \
+  "$own|<none>|$d_own|500MB" "$own|<none>|$d_own_old|500MB"
+daily_images >"$out" 2>&1
+expect_rm_calls "$umami@$d_old" "postgres@$d_pg_old"
+expect_said "images: dangling prune freed 0B; removed 2 unused: $umami@${d_old:0:19} (1.36GB), postgres@${d_pg_old:0:19} (299MB); $df_said"
+expect_store "$umami|<none>|$d_new|1.4GB" "postgres|<none>|$d_pg|300MB" "caddy|<none>|$d_caddy|60MB" \
+  "$own|staging-abc1234|$d_own|500MB" "$own|<none>|$d_own|500MB" "$own|<none>|$d_own_old|500MB"
+expect_sent
+finish
+
+start 'images: a tag no compose file names goes with its digest; a named tag keeps its digest'
+images_setup
+compose_says jainav "postgres:17-alpine@$d_pg"
+compose_says edge "caddy:2.11.9-alpine@$d_caddy"
+store "traefik/whoami|v1.12.0|$d_echo|10MB" "traefik/whoami|<none>|$d_echo|10MB" \
+  "postgres|17-alpine|$d_pg|300MB" "postgres|<none>|$d_pg|300MB" "redis|7|$d_redis|40MB"
+daily_images >"$out" 2>&1
+expect_rm_calls traefik/whoami:v1.12.0 "traefik/whoami@$d_echo" redis:7 "redis@$d_redis"
+expect_said "images: dangling prune freed 0B; removed 2 unused: traefik/whoami:v1.12.0 (10MB), redis:7 (40MB); $df_said"
+expect_store "postgres|17-alpine|$d_pg|300MB" "postgres|<none>|$d_pg|300MB"
+finish
+
+start 'images: a tag no compose file names stays while its digest is pinned or its name is named'
+images_setup
+# The edge's compose file names nothing here: CADDY_IMAGE alone keeps Caddy's digest.
+compose_says jainav "postgres:17-alpine@$d_pg" redis:7
+compose_says edge
+store "postgres|17|$d_pg|300MB" "redis|7|$d_redis|40MB" "redis|<none>|$d_redis|40MB" \
+  "caddy|<none>|$d_caddy|60MB"
+daily_images >"$out" 2>&1
+expect_rm_calls
+expect_said "images: dangling prune freed 0B; removed 0 unused; $df_said"
+expect_store "postgres|17|$d_pg|300MB" "redis|7|$d_redis|40MB" "redis|<none>|$d_redis|40MB" \
+  "caddy|<none>|$d_caddy|60MB"
+finish
+
+start 'images: an image a container still uses stays, and is not counted'
+images_setup
+compose_says jainav "postgres:17-alpine@$d_pg"
+compose_says edge "caddy:2.11.9-alpine@$d_caddy"
+store "traefik/whoami|<none>|$d_echo|10MB"
+echo "traefik/whoami@$d_echo" >"$STUB_STATE/in-use"
+daily_images >"$out" 2>&1
+expect_rm_calls "traefik/whoami@$d_echo"
+expect_said "images: dangling prune freed 0B; removed 0 unused; $df_said"
+expect_store "traefik/whoami|<none>|$d_echo|10MB"
+finish
+
+start 'images: a compose file that cannot be read removes nothing'
+images_setup
+compose_says edge "caddy:2.11.9-alpine@$d_caddy"
+store "traefik/whoami|<none>|$d_echo|10MB"
+daily_images >"$out" 2>&1
+expect_rm_calls
+expect_sent "sendMessage loud [server] images: could not list the images of jainav's compose file, so no unused image was removed"
+expect_store "traefik/whoami|<none>|$d_echo|10MB"
 finish
 
 ended=1

@@ -105,7 +105,8 @@ Daily it reports in one quiet message, and judges what is wrong:
 - **peaks, layers:** each container's `memory.peak` (it includes page cache) beside the day's
   largest heap, and the largest writable layers.
 - **images:** it prunes dangling images, and third-party images that no installed compose file
-  names.
+  names. An image pinned by digest is listed with a `<none>` tag; it goes as `repo@digest` unless
+  a compose file names that digest, and a tag that goes takes its digest reference along.
 - **redact:** an app's conf sets `LOG_REDACT=1` but its file in `log-redact.d` is missing
   ([edge.md §7](edge.md#7-log-redaction-for-other-apps)).
 - **recipients:** an app's `BACKUP_RECIPIENT` (conf) and `BACKUP_AGE_RECIPIENT` (`.env`) name

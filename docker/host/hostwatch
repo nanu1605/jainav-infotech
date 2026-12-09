@@ -1214,6 +1214,13 @@ norm_ref() {  # an image reference -> repo:tag the way docker image ls shows it
   case ${r##*/} in *:*) ;; *) r=$r:latest ;; esac
   printf '%s' "$r"
 }
+norm_repo() {  # an image reference -> its repository the way docker image ls shows it
+  local r=${1%%@*}
+  r=${r#docker.io/}
+  r=${r#library/}
+  case ${r##*/} in *:*) r=${r%:*} ;; esac
+  printf '%s' "$r"
+}
 
 compose_images() {  # app -> the images its compose file names, every profile; fails if it can't tell
   local app=$1 dir file f
@@ -1229,12 +1236,16 @@ compose_images() {  # app -> the images its compose file names, every profile; f
 
 # Dangling images go every day. A third-party image goes when no container uses it and no
 # installed compose file (any app or the edge) names it: a bumped version leaves the old one behind.
-# The apps' own repositories are app-deploy's. If any compose file can't be read, nothing is
+# A compose file pins it as tag@digest, and a pull by digest records no tag, so docker image ls
+# shows it with a <none> tag: such a reference goes by repo@digest unless a compose file names that
+# digest or a tag it keeps points at it. A tag that goes takes its digest reference along, or the
+# containerd image store would keep the layers. docker image rm leaves an image a container still
+# uses. The apps' own repositories are app-deploy's. If any compose file can't be read, nothing is
 # removed: an empty list would otherwise say every image is unused.
 daily_images() {
-  local out freed app ref repo size listing removed=0 names='' dfline
+  local out freed app ref repo tag dg size listing removed=0 names='' dfline
   local -a app_list=() imgs=()
-  local -A protect=() repos=()
+  local -A protect=() pinned=() repos=() gone=()
   mapfile -t app_list < <(apps)
   out=$(dock image prune -f 2>&1) || { judge images 1 "images: docker image prune failed"; return 0; }
   freed=$(printf '%s\n' "$out" | sed -n 's/^Total reclaimed space: //p')
@@ -1245,24 +1256,52 @@ daily_images() {
     fi
     mapfile -t imgs <<<"$out"
     for ref in "${imgs[@]}"; do
-      if [ -n "$ref" ]; then protect[$(norm_ref "$ref")]=1; fi
+      if [ -z "$ref" ]; then continue; fi
+      protect[$(norm_ref "$ref")]=1
+      case $ref in *@*) pinned[$(norm_repo "$ref")@${ref##*@}]=1 ;; esac
     done
     repo=$(conf_get "$app" REPO)
     if [ -n "$repo" ]; then repos[$repo]=1; fi
   done
   ref=$(conf_get edge CADDY_IMAGE)
-  if [ -n "$ref" ]; then protect[$(norm_ref "$ref")]=1; fi
+  if [ -n "$ref" ]; then
+    protect[$(norm_ref "$ref")]=1
+    case $ref in *@*) pinned[$(norm_repo "$ref")@${ref##*@}]=1 ;; esac
+  fi
   if [ "${#protect[@]}" -eq 0 ]; then
     judge images 1 "images: no compose file names an image, so no unused image was removed"
     return 0
   fi
-  listing=$(dock image ls --format '{{.Repository}}:{{.Tag}}|{{.Size}}') || listing=
-  while IFS='|' read -r ref size; do
-    case $ref in '' | *'<none>'*) continue ;; esac
-    if [ -n "${repos[${ref%:*}]-}" ] || [ -n "${protect[$ref]-}" ]; then continue; fi
-    if dock image rm "$ref" >/dev/null 2>&1; then
+  listing=$(dock image ls --digests --format '{{.Repository}}|{{.Tag}}|{{.Digest}}|{{.Size}}') || listing=
+  # A tag that a compose file names keeps the digest it points at.
+  while IFS='|' read -r repo tag dg size; do
+    case $dg in '' | '<none>') continue ;; esac
+    if [ -n "${protect[$repo:$tag]-}" ]; then pinned[$repo@$dg]=1; fi
+  done <<<"$listing"
+  # Tags first, each with its digest reference; then the digest references no tag held.
+  while IFS='|' read -r repo tag dg size; do
+    case $repo in '' | '<none>') continue ;; esac
+    case $tag in '' | '<none>') continue ;; esac
+    case $dg in '<none>') dg='' ;; esac
+    if [ -n "${repos[$repo]-}" ] || [ -n "${protect[$repo:$tag]-}" ]; then continue; fi
+    if [ -n "$dg" ] && [ -n "${pinned[$repo@$dg]-}" ]; then continue; fi
+    if dock image rm "$repo:$tag" >/dev/null 2>&1; then
       removed=$((removed + 1))
-      names+="${names:+, }$ref ($size)"
+      names+="${names:+, }$repo:$tag ($size)"
+      if [ -n "$dg" ]; then
+        gone[$repo@$dg]=1
+        dock image rm "$repo@$dg" >/dev/null 2>&1 || true
+      fi
+    fi
+  done <<<"$listing"
+  while IFS='|' read -r repo tag dg size; do
+    case $repo in '' | '<none>') continue ;; esac
+    case $tag in '' | '<none>') ;; *) continue ;; esac
+    case $dg in '' | '<none>') continue ;; esac
+    if [ -n "${repos[$repo]-}" ] || [ -n "${pinned[$repo@$dg]-}" ] || [ -n "${gone[$repo@$dg]-}" ]; then continue; fi
+    if dock image rm "$repo@$dg" >/dev/null 2>&1; then
+      removed=$((removed + 1))
+      names+="${names:+, }$repo@${dg:0:19} ($size)"
     fi
   done <<<"$listing"
   dfline=$(dock system df --format '{{.Type}} {{.Size}} (reclaimable {{.Reclaimable}})' 2>/dev/null | tr '\n' ';') || dfline=
