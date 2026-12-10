@@ -177,7 +177,9 @@ for d in /var/lib/docker /var/lib/containerd; do
   free=$(df -Pk -- "$d" | awk 'NR == 2 {print $4}') || free=0
   [ "${free:-0}" -ge 5242880 ] || die "under 5 GB free on the disk holding $d"
 done
-if [ -e /run/hostwatch/throttled ]; then
+# hostwatch's flag, or its copy: /run is emptied at boot, and only the copy is left until
+# hostwatch's first run after the boot puts the flag back.
+if [ -e /run/hostwatch/throttled ] || [ -e /var/lib/hostwatch/throttled ]; then
   [ "$env" != staging ] ||
     die "the server is CPU-throttled: staging deploys are refused until it recovers; re-run then"
   say "warning: the server is CPU-throttled"

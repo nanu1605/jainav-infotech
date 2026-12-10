@@ -19,6 +19,7 @@ APPS_DIR=/etc/apps
 STATE_DIR=/var/lib/hostwatch            # alerts, streaks and cursors: root only
 FLAG_DIR=/run/hostwatch
 THROTTLED_FLAG=$FLAG_DIR/throttled      # staging deploys are refused while it exists; start no restore test either
+THROTTLED_COPY=$STATE_DIR/throttled     # its copy: /run is emptied at boot, but a reboot doesn't end the throttling
 LOCK_DIR=/run/app-locks                 # root-only: every root script's lock files live here
 TG_FAILED=$STATE_DIR/tg-failed          # exists while Telegram refuses messages: no heartbeat ping
 OUTBOX=$STATE_DIR/outbox                # one-off alerts Telegram refused: "epoch text" lines
@@ -554,8 +555,23 @@ streak_saved() {  # key runs -> true when run's count for it has reached that ma
   [ "$n" -ge "$2" ]
 }
 
+# The flag in /run is what app-deploy and the admin see; its copy in STATE_DIR survives a reboot.
+# Each puts back the other: the copy refills /run after a boot, and a flag an older hostwatch set
+# gets its copy.
+throttled_restore() {
+  if [ -e "$THROTTLED_FLAG" ] && [ ! -e "$THROTTLED_COPY" ]; then
+    cp "$THROTTLED_FLAG" "$THROTTLED_COPY"
+  elif [ -e "$THROTTLED_COPY" ] && [ ! -e "$THROTTLED_FLAG" ]; then
+    install -d -m 0755 "$FLAG_DIR"
+    cp "$THROTTLED_COPY" "$THROTTLED_FLAG"
+  fi
+}
+
 check_cpu() {
-  local level=0 busy=0 steal=0 calm=0 high_long=0 calm_long=0 throttled=0 text
+  local level=0 busy=0 steal=0 calm=0 high_long=0 calm_long=0 throttled=0 text why
+  # In every run, before the rates: the first run after a boot has none and returns below, and a
+  # flag an older hostwatch set gets its copy in a run that has one.
+  if [ "$MODE" = run ]; then throttled_restore; fi
   if ! cpu_rates; then
     # The first run, a reboot and a long gap have no rate; a check that took two samples must have one.
     if [ "$MODE" = check ]; then judge cpu 1 "cpu: could not take two samples from $PROC_STAT"; fi
@@ -574,9 +590,9 @@ check_cpu() {
   fi
   judge cpu "$level" "$text"
 
-  # Steal is the hypervisor taking the CPU back. The flag is the state: it is set after two high
-  # runs and cleared after 30 minutes of calm.
-  if [ -e "$THROTTLED_FLAG" ]; then throttled=1; fi
+  # Steal is the hypervisor taking the CPU back. The flag and its copy are the state: set after two
+  # high runs and cleared after 30 minutes of calm, which a reboot doesn't shorten.
+  if [ -e "$THROTTLED_FLAG" ] || [ -e "$THROTTLED_COPY" ]; then throttled=1; fi
   if [ "$MODE" = run ]; then
     if [ "$CPU_STEAL" -gt "$STEAL_HIGH_PCT" ]; then steal=1; fi
     if [ "$CPU_STEAL" -lt "$STEAL_LOW_PCT" ]; then calm=1; fi
@@ -585,14 +601,22 @@ check_cpu() {
     if [ "$high_long" -eq 1 ] && [ "$throttled" -eq 0 ]; then
       install -d -m 0755 "$FLAG_DIR"
       printf '%s steal=%s%%\n' "$(date -u +%FT%TZ)" "$CPU_STEAL" >"$THROTTLED_FLAG"
+      cp "$THROTTLED_FLAG" "$THROTTLED_COPY"
       throttled=1
     elif [ "$calm_long" -eq 1 ] && [ "$throttled" -eq 1 ]; then
-      rm -f "$THROTTLED_FLAG"
+      rm -f "$THROTTLED_FLAG" "$THROTTLED_COPY"
       throttled=0
     fi
   fi
   if [ "$throttled" -eq 1 ]; then
-    judge throttled 2 "throttled: steal ${CPU_STEAL}%, so the server earns no CPU credits. Stop busy staging; staging deploys are refused until it recovers, production deploys still run; do not start a restore test"
+    # Steal with a busy server is the plan's CPU credits running out; with an idle one, the host
+    # itself is short of CPU.
+    if [ "$CPU_BUSY" -gt "$CPU_BUSY_PCT" ]; then
+      why="this server is busy ${CPU_BUSY}% of all vCPUs, near or above the 60% the plan sustains, so its CPU credits are spent. Stop busy staging work"
+    else
+      why="this server is busy only ${CPU_BUSY}% of all vCPUs, so the host is short of CPU, not this server. If it lasts for hours, ask the provider"
+    fi
+    judge throttled 2 "throttled: steal ${CPU_STEAL}% while $why. Staging deploys are refused and no restore test may start until steal stays under ${STEAL_LOW_PCT}% for 30 minutes; production deploys still run"
   elif [ "$MODE" = check ] && [ "$CPU_STEAL" -gt "$STEAL_HIGH_PCT" ]; then
     judge throttled 1 "throttled: steal ${CPU_STEAL}% right now; the flag is set after $STEAL_HIGH_RUNS runs above ${STEAL_HIGH_PCT}%"
   else
