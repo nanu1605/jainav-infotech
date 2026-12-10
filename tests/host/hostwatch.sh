@@ -2,8 +2,9 @@
 # Runs the alert path of docker/host/hostwatch (judge, check_oom, check_ntp, daily_reboot and
 # tg_recover, with notify and tg_send under them) against stubs of curl and journalctl
 # (tests/host/hostwatch-stubs) and of timedatectl (a function below), check_cpu's throttled flag
-# against a stand-in /proc/stat, and daily_images against a stand-in for its docker calls (dock,
-# a function near the end), and checks what reaches Telegram, what is printed and what is saved.
+# and its cause against a stand-in /proc/stat, and daily_images against a stand-in for its docker
+# calls (dock, a function near the end), and checks what reaches Telegram, what is printed and what
+# is saved.
 # It sources a copy of hostwatch without its main
 # line and with its fixed paths moved into a temporary directory, so this needs no root, Docker,
 # network or server. CI runs it on ubuntu-24.04; Git Bash runs it too.
@@ -69,7 +70,8 @@ done
 PROC_STAT=$T/proc-stat   # check_cpu's counters: the cases below write them
 # shellcheck disable=SC2153 # TG_FAILED is hostwatch's flag file, not a misspelt TG_FAILS
 for p in "$ENV_FILE" "$APPS_DIR" "$STATE_DIR" "$FLAG_DIR" "$LOCK_DIR" "$REBOOT_FILE" "$TG_FAILED" \
-  "$OUTBOX" "$THROTTLED_FLAG" "$THROTTLED_COPY" "$TIMESYNC_FILE" "$NTP_ASKED" "$PROC_STAT"; do
+  "$OUTBOX" "$THROTTLED_FLAG" "$THROTTLED_COPY" "$BUSY_LAST" "$TIMESYNC_FILE" "$NTP_ASKED" \
+  "$PROC_STAT"; do
   case $p in
     "$T"/*) ;;
     *) echo "hostwatch would use $p, outside the test's directory: update this test"; exit 1 ;;
@@ -82,10 +84,16 @@ for c in curl journalctl; do
   fi
 done
 
-# date +%s is the case's clock; any other date is the real one.
+# date +%s and date -u +%FT%TZ are the case's clock; any other date is the real one.
 # shellcheck disable=SC2317,SC2329 # called by hostwatch's functions, sourced above
 date() {
-  if [ "$#" -eq 1 ] && [ "$1" = +%s ]; then printf '%s\n' "$clock"; else command date "$@"; fi
+  if [ "$#" -eq 1 ] && [ "$1" = +%s ]; then
+    printf '%s\n' "$clock"
+  elif [ "$#" -eq 2 ] && [ "$1" = -u ] && [ "$2" = +%FT%TZ ]; then
+    command date -u -d "@$clock" +%FT%TZ
+  else
+    command date "$@"
+  fi
 }
 # timedatectl logs each call and answers what the case put in $STUB_STATE/timedatectl; with no
 # answer there it fails. A function, so the real one (CI has it) never runs.
@@ -727,82 +735,492 @@ cpu_run() {   # cpu_run SECONDS BUSY STEAL: the run SECONDS after t0, after a ti
   tick "$2" "$3"
   check_cpu >"$out" 2>&1
 }
+set_flag() {   # set_flag BUSY: a boot, then runs at 0, 300 and 600 s; the last two's steal sets it
+  boot
+  cpu_run 0 "$1" 2
+  cpu_run 300 "$1" 20
+  cpu_run 600 "$1" 20
+}
+# hostwatch check, whose two samples are 2 s apart: here the pause is a tick of BUSY and STEAL.
+check_busy=0 check_steal=0
+# shellcheck disable=SC2034 # MODE is read by check_cpu and judge
+check_now() {   # check_now BUSY STEAL
+  check_busy=$1 check_steal=$2
+  MODE=check
+  # shellcheck disable=SC2317,SC2329 # called by hostwatch's cpu_rates
+  sleep() { tick "$check_busy" "$check_steal"; }
+  tick 4 1
+  check_cpu >"$out" 2>&1
+  unset -f sleep
+  MODE=run
+}
 flags() {   # the throttled flag in /run and its copy in the state: "set|absent set|absent"
   local f='absent' c='absent'
   if [ -e "$THROTTLED_FLAG" ]; then f='set'; fi
   if [ -e "$THROTTLED_COPY" ]; then c='set'; fi
   printf '%s %s\n' "$f" "$c"
 }
-until_calm='Staging deploys are refused and no restore test may start until steal stays under 5% for 30 minutes; production deploys still run'
+both() { printf '%s\n' "$1" >"$THROTTLED_FLAG"; printf '%s\n' "$2" >"$THROTTLED_COPY"; }   # both FLAG COPY
+expect_files() {   # expect_files FLAG COPY: what the flag and its copy hold ("absent": no file)
+  local f got=''
+  for f in "$THROTTLED_FLAG" "$THROTTLED_COPY"; do
+    if [ -e "$f" ]; then got+=$(cat "$f")$'\n'; else got+=$'absent\n'; fi
+  done
+  expect 'the flag and its copy' "$1"$'\n'"$2" "${got%$'\n'}"
+}
+expect_lines() { expect_files "$1" "$1"; }   # expect_lines LINE: the flag and its copy both hold it
+expect_busy_last() {   # expect_busy_last EPOCH|absent: what cpu-busy-last holds
+  local got='absent'
+  if [ -e "$BUSY_LAST" ]; then got=$(cat "$BUSY_LAST"); fi
+  expect 'cpu-busy-last' "$1" "$got"
+}
+# keep FILE NAME: a hard link to FILE as it is now, if it is there. A rewrite in place changes the
+# link too; a replacement leaves it as it was, as it leaves the file app-deploy may be reading.
+keep() { if [ -e "$1" ]; then ln -f "$1" "$STUB_STATE/$2"; fi; }
+same_file() { if [ "$1" -ef "$2" ]; then echo same; else echo replaced; fi; }   # same_file A B
+# The alert for each cause: host_text, credits_text, unknown_text (no cause) and nofile_text (no
+# file could be written) STEAL BUSY; the cpu check's after 30 minutes above 55%: cpu_text BUSY.
+host_text() {
+  echo "throttled: steal $1% while this server is busy $2% of all vCPUs, and it hasn't been above 55% for 30 minutes in the last 24 hours, so the host is short of CPU, not this server. If it lasts for hours, ask the provider. Staging deploys and restore tests still run, and are refused once this server stays above 55% for 30 minutes"
+}
+credits_text() {
+  echo "throttled: steal $1% while this server is busy $2% of all vCPUs, and it was above 55% for 30 minutes less than 24 hours ago, so its CPU credits are likely spent. Stop busy staging work. Staging deploys are refused and no restore test may start until steal stays under 5% for 30 minutes or 24 hours pass without such load; production deploys still run"
+}
+unknown_text() {
+  echo "throttled: steal $1% while this server is busy $2% of all vCPUs, and no cause is recorded yet (a flag from an older hostwatch has none), so staging deploys stay refused and no restore test may start until the next run records one"
+}
+nofile_text() {
+  echo "throttled: steal $1% while this server is busy $2% of all vCPUs, but neither the flag nor its copy could be written (see the journal), so staging deploys are not refused and restore tests don't wait"
+}
+cpu_text() {
+  echo "cpu: busy $1% of all vCPUs, above 55% for 30 minutes: close to the 60% the plan sustains, and CPU credits drain above it"
+}
+at() { command date -u -d "@$((t0 + $1))" +%FT%TZ; }   # at SECONDS: that run's time as the flag gives it
+older='2026-12-10T07:55:04Z steal=11%'   # a flag an older hostwatch set: no cause
+host="$(at 600) steal=20% cause=host"    # the lines of a flag the run 600 s after t0 sets
+credits="$(at 600) steal=20% cause=credits"
+# The older hostwatch's alert for that flag: always critical.
+older_alert='throttled: steal 11% while this server is busy only 4% of all vCPUs, so the host is short of CPU, not this server. If it lasts for hours, ask the provider. Staging deploys are refused and no restore test may start until steal stays under 5% for 30 minutes; production deploys still run'
 
-start 'throttled: two runs of high steal set the flag and its copy; the alert says how busy the server is'
+start 'throttled: two runs of high steal on a quiet server set the flag and its copy with cause=host, a warning sent once'
 boot
 cpu_run 0 4 2
 cpu_run 300 4 20
 expect 'the flag and its copy after one high run' 'absent absent' "$(flags)"
 expect_sent
 cpu_run 600 4 20
-expect 'the flag and its copy after two' 'set set' "$(flags)"
-expect_text 'the flag' "$THROTTLED_FLAG" ' steal=20%'
-expect_sent "sendMessage loud [server] CRITICAL throttled: steal 20% while this server is busy only 4% of all vCPUs, so the host is short of CPU, not this server. If it lasts for hours, ask the provider. $until_calm"
+expect_lines "$host"
+expect_sent "sendMessage loud [server] $(host_text 20 4)"
+expect_state throttled "since=$((t0 + 600))" level=1
+expect_busy_last absent
+cpu_run 900 4 20
+expect_sent
+expect_state throttled "since=$((t0 + 600))" level=1
 finish
 
-start 'throttled: on a busy server the alert says its own load spent the credits'
+start 'throttled: 30 minutes above 55% less than 24 hours before make it cause=credits, a critical alert'
+echo $((t0 + 600 - 86399)) >"$BUSY_LAST"
+set_flag 4
+expect_lines "$credits"
+expect_sent "sendMessage loud [server] CRITICAL $(credits_text 20 4)"
+expect_state throttled level=2
+finish
+
+start 'throttled: 30 minutes above 55% 24 hours before or longer leave it cause=host'
+echo $((t0 + 600 - 86400)) >"$BUSY_LAST"
+set_flag 4
+expect_lines "$host"
+expect_sent "sendMessage loud [server] $(host_text 20 4)"
+finish
+
+start 'throttled: a cpu-busy-last in the future becomes the time of the next run with a rate, counts from there, and runs out 24 hours later'
+echo $((t0 + 600 + 3600)) >"$BUSY_LAST"
+set_flag 4
+expect_busy_last $((t0 + 300))
+expect_lines "$credits"
+cpu_run $((300 + 86400)) 4 20   # a day on, after a gap: no rate
+expect_busy_last $((t0 + 300))
+cpu_run $((600 + 86400)) 4 20
+expect_lines "$host"
+finish
+
+start 'throttled: a cpu-busy-last in the future that cannot be brought back still counts as recent'
+echo $((t0 + 600 + 3600)) >"$BUSY_LAST"
+mkdir "$BUSY_LAST.tmp"   # its temp file can't be written
+set_flag 4
+expect_said "hostwatch: could not write $BUSY_LAST"
+expect_busy_last $((t0 + 4200))
+expect_lines "$credits"
+finish
+
+start 'throttled: a cpu-busy-last of 12 digits counts: in the future, it becomes now, and cause=credits'
+echo 999999999999 >"$BUSY_LAST"
+set_flag 4
+expect_busy_last $((t0 + 300))
+expect_lines "$credits"
+finish
+
+start 'throttled: a cpu-busy-last of 13 digits counts as none, and is left as it is: cause=host'
+echo 9999999999999 >"$BUSY_LAST"
+set_flag 4
+expect_busy_last 9999999999999
+expect_lines "$host"
+finish
+
+start 'throttled: a cpu-busy-last that is not a number counts as none: cause=host'
+echo "$((t0 + 300))s" >"$BUSY_LAST"
+set_flag 4
+expect_lines "$host"
+finish
+
+start 'cpu-busy-last: one run above 55%, or five, note nothing; the sixth in a row and the next do; 55% and a run without a rate never'
 boot
-cpu_run 0 70 2
-cpu_run 300 70 20
-cpu_run 600 70 20
-expect_sent "sendMessage loud [server] CRITICAL throttled: steal 20% while this server is busy 70% of all vCPUs, near or above the 60% the plan sustains, so its CPU credits are spent. Stop busy staging work. $until_calm"
+cpu_run 0 70 0   # no rate
+expect_busy_last absent
+cpu_run 300 70 0
+expect_busy_last absent
+cpu_run 600 4 0
+for s in 900 1200 1500 1800 2100; do cpu_run "$s" 70 0; done
+expect_busy_last absent
+expect_sent
+cpu_run 2400 70 0
+expect_busy_last $((t0 + 2400))
+expect_sent "sendMessage loud [server] $(cpu_text 70)"
+cpu_run 2700 70 0
+expect_busy_last $((t0 + 2700))
+cpu_run 3000 55 0
+expect_busy_last $((t0 + 2700))
+expect 'the flag and its copy' 'absent absent' "$(flags)"
 finish
 
-start 'throttled: a reboot keeps it, and only 30 minutes of calm end it, with no resolved line before'
+start 'throttled: 30 minutes at 55% are not above 55%: nothing is noted, and it is cause=host'
+boot
+for s in 0 300 600 900 1200 1500 1800; do cpu_run "$s" 55 2; done
+cpu_run 2100 55 20
+cpu_run 2400 55 20
+expect_lines "$(at 2400) steal=20% cause=host"
+expect_sent "sendMessage loud [server] $(host_text 20 55)"
+expect_busy_last absent
+finish
+
+start 'throttled: host turns to credits at the sixth run above 55%, one with steal under 10% too, and back to host a day later, each sent at once'
+set_flag 4
+for s in 900 1200 1500 1800 2100; do cpu_run "$s" 70 20; done   # 25 minutes above 55%
+expect_lines "$host"
+expect_busy_last absent
+expect_sent
+keep "$THROTTLED_FLAG" flag-before
+keep "$THROTTLED_COPY" copy-before
+cpu_run 2400 70 7   # 30 minutes; steal between 5% and 10% neither sets nor clears it
+expect_lines "$credits"
+expect 'the flag before the run: replaced, not rewritten' "$host" "$(cat "$STUB_STATE/flag-before")"
+expect 'the copy before the run: replaced, not rewritten' "$host" "$(cat "$STUB_STATE/copy-before")"
+expect_busy_last $((t0 + 2400))
+expect_sent "sendMessage loud [server] $(cpu_text 70)" "sendMessage loud [server] CRITICAL $(credits_text 7 70)"
+expect_state throttled "since=$((t0 + 600))" level=2
+keep "$THROTTLED_FLAG" flag-before
+keep "$THROTTLED_COPY" copy-before
+cpu_run 2700 70 20
+expect_lines "$credits"
+expect 'the flag, left alone when it is right' same "$(same_file "$THROTTLED_FLAG" "$STUB_STATE/flag-before")"
+expect 'the copy, left alone when it is right' same "$(same_file "$THROTTLED_COPY" "$STUB_STATE/copy-before")"
+expect_sent
+# A day after those 30 minutes, with none since: the credits are back, and the alert goes on as a
+# warning, sent at once, from the throttling's start.
+echo $((t0 + 3000 - 86400)) >"$BUSY_LAST"
+cpu_run 3000 4 20
+expect_lines "$host"
+expect_sent "sendMessage loud [server] still: $(host_text 20 4) (for 40 min)"
+expect_state throttled "since=$((t0 + 600))" level=1
+cpu_run 3300 4 20   # the warning isn't sent again; only the cpu alert, over since 3000, resolves
+expect_sent 'sendMessage silent [server] resolved: cpu (clear after 15 min)'
+expect_state throttled "since=$((t0 + 600))" level=1
+finish
+
+start 'throttled: setting the flag goes on with an alert still open from before, without starting it over'
 boot
 cpu_run 0 4 2
 cpu_run 300 4 20
+save_alert throttled $((t0 - 600)) $((t0 - 600)) 1 '' 2 "$(host_text 20 4)"   # its resolved line unsent
 cpu_run 600 4 20
+expect_lines "$host"
+expect_sent
+expect_state throttled "since=$((t0 - 600))" level=1 ok=0
+finish
+
+start 'throttled: a reboot keeps it and its cause, the run without a rate after it changes nothing else, and only 30 minutes of calm end it, cpu-busy-last kept'
+echo $((t0 - 90000)) >"$BUSY_LAST"   # 30 minutes above 55%, more than a day ago
+set_flag 4
 rm -rf "$FLAG_DIR"   # a reboot empties /run and starts the counters again
 boot
-cpu_run 900 4 20
-expect 'the flag and its copy after the first run after boot' 'set set' "$(flags)"
+cpu_run 900 70 20    # the first run after the boot has no rate: busy or not, it records nothing
+expect_lines "$host"
+expect_busy_last $((t0 - 90000))
 expect_sent
 for s in 1200 1500 1800 2100 2400; do
   cpu_run "$s" 4 1
   expect "what reached Telegram at +${s}s" '' "$(cat "$STUB_STATE/curl.log")"
 done
 expect 'the flag and its copy after 25 minutes of calm' 'set set' "$(flags)"
-expect_state throttled level=2 ok=0
+expect_state throttled level=1 ok=0
 cpu_run 2700 4 1
 expect 'the flag and its copy after 30 minutes of calm' 'absent absent' "$(flags)"
+expect_busy_last $((t0 - 90000))
 expect_sent
 cpu_run 3000 4 1
 expect_sent 'sendMessage silent [server] resolved: throttled (clear after 40 min)'
 expect_no_state throttled
 finish
 
-start 'throttled: a flag an older hostwatch set gets its copy on the next run'
+start 'throttled: a flag an older hostwatch set gets its copy, and its cause only from a run with a rate'
+boot
+install -d "$FLAG_DIR"
+printf '%s\n' "$older" >"$THROTTLED_FLAG"
+cpu_run 0 70 20   # the first run after a boot has no rate: no cause, even on a busy server
+expect_lines "$older"
+expect_sent
+cpu_run 300 4 20
+expect_lines "$older cause=host"
+expect_sent "sendMessage loud [server] $(host_text 20 4)"
+expect_state throttled level=1
+finish
+
+start 'throttled: after the install, an older flag'\''s open critical alert goes on as a warning, sent at once, and 30 minutes above 55% make it critical, sent at once'
 boot
 cpu_run 0 4 20   # the older hostwatch's last run leaves its sample, so the next run has a rate
 install -d "$FLAG_DIR"
-printf '2026-12-10T07:55:04Z steal=11%%\n' >"$THROTTLED_FLAG"
+printf '%s\n' "$older" >"$THROTTLED_FLAG"
+save_alert throttled $((t0 - 3600)) $((t0 - 3600)) 2 '' 0 "$older_alert"
 cpu_run 300 4 20
-expect 'the flag and its copy' 'set set' "$(flags)"
-expect_text 'the copy' "$THROTTLED_COPY" '2026-12-10T07:55:04Z steal=11%'
-expect_state throttled level=2   # it had a rate: it judged the steal
+expect_lines "$older cause=host"
+expect_sent "sendMessage loud [server] still: $(host_text 20 4) (for 1 h 5 min)"
+expect_state throttled "since=$((t0 - 3600))" level=1
+for s in 600 900 1200 1500 1800; do cpu_run "$s" 70 20; done
+expect_lines "$older cause=host"
+expect_sent
+cpu_run 2100 70 20
+expect_lines "$older cause=credits"
+expect_sent "sendMessage loud [server] $(cpu_text 70)" "sendMessage loud [server] CRITICAL $(credits_text 20 70)"
+expect_state throttled "since=$((t0 - 3600))" level=2
 finish
 
-start 'throttled: hostwatch check counts the copy alone, as before the first run after a boot, and writes nothing'
+start 'throttled: an older flag gets cause=credits after 30 minutes above 55% less than a day ago'
 boot
-printf '2026-12-10T07:55:04Z steal=11%%\n' >"$THROTTLED_COPY"
-# shellcheck disable=SC2034 # MODE is read by check_cpu and judge
-MODE=check
-# check takes its two samples 2 s apart: here the pause is a tick.
-# shellcheck disable=SC2317,SC2329 # called by hostwatch's cpu_rates
-sleep() { tick 4 20; }
-tick 4 1
-check_cpu >"$out" 2>&1
-unset -f sleep
-expect_said "CRIT  throttled: steal 20% while this server is busy only 4% of all vCPUs, so the host is short of CPU, not this server. If it lasts for hours, ask the provider. $until_calm"
+cpu_run 0 4 20
+install -d "$FLAG_DIR"
+printf '%s\n' "$older" >"$THROTTLED_FLAG"
+echo $((t0 - 3600)) >"$BUSY_LAST"
+cpu_run 300 4 20
+expect_lines "$older cause=credits"
+expect_sent "sendMessage loud [server] CRITICAL $(credits_text 20 4)"
+finish
+
+start 'throttled: a copy that differs from a right flag is written again'
+boot
+cpu_run 0 4 20
+install -d "$FLAG_DIR"
+both "$older cause=host" '2026-12-10T07:50:00Z steal=12% cause=host'
+cpu_run 300 4 20
+expect_lines "$older cause=host"
+finish
+
+start 'throttled: a line without its time and steal takes them from the other file, or from the run'
+boot
+cpu_run 0 4 20
+install -d "$FLAG_DIR"
+both '' "$older"
+cpu_run 300 4 20
+expect_lines "$older cause=host"
+both 'cause=host' ''
+cpu_run 600 4 20
+expect_lines "$host"
+finish
+
+start 'throttled: a flag that cannot be written leaves its copy written, and the journal names the flag alone'
+boot
+cpu_run 0 4 2
+cpu_run 300 4 20
+install -d "$FLAG_DIR"
+mkdir "$THROTTLED_FLAG.tmp"   # the flag's temp file can't be written
+cpu_run 600 4 20
+expect_files absent "$host"
+expect_said "hostwatch: could not write cause=host to $THROTTLED_FLAG"
+finish
+
+start 'throttled: a copy that cannot be written leaves the flag written, and the journal names the copy alone'
+boot
+cpu_run 0 4 2
+cpu_run 300 4 20
+mkdir "$THROTTLED_COPY.tmp"   # the copy's temp file can't be written
+cpu_run 600 4 20
+expect_files "$host" absent
+expect_said "hostwatch: could not write cause=host to $THROTTLED_COPY"
+finish
+
+start 'throttled: when neither file can be written, the alert says so: staging deploys are not refused'
+boot
+cpu_run 0 4 2
+cpu_run 300 4 20
+install -d "$FLAG_DIR"
+mkdir "$THROTTLED_FLAG.tmp" "$THROTTLED_COPY.tmp"
+cpu_run 600 4 20
+expect 'the flag and its copy' 'absent absent' "$(flags)"
+expect_said "hostwatch: could not write cause=host to $THROTTLED_FLAG $THROTTLED_COPY"
+expect_sent "sendMessage loud [server] CRITICAL $(nofile_text 20 4)"
+finish
+
+start 'throttled: a directory at the flag fails its write, logged, and nothing goes inside it'
+boot
+cpu_run 0 4 20
+install -d "$THROTTLED_FLAG"
+printf '%s\n' "$older cause=host" >"$THROTTLED_COPY"
+cpu_run 300 4 20
+expect_said "hostwatch: could not write cause=host to $THROTTLED_FLAG"
+expect 'what is inside the flag' '' "$(ls -A "$THROTTLED_FLAG")"
+finish
+
+start 'throttled: a directory at the flag'\''s temp file stops the copy from putting it back, logged, and nothing goes inside it'
+boot
+install -d "$THROTTLED_FLAG.tmp"
+printf '%s\n' "$older cause=host" >"$THROTTLED_COPY"
+cpu_run 0 4 20   # the first run after a boot: only the restore runs
+expect_said "hostwatch: could not put $THROTTLED_FLAG back from $THROTTLED_COPY"
 expect 'the flag and its copy' 'absent set' "$(flags)"
+expect 'what is inside the temp file' '' "$(ls -A "$THROTTLED_FLAG.tmp")"
+finish
+
+start 'throttled: a flag that cannot be written at the turn from credits to host keeps the alert critical; once written, the alert goes on as a warning'
+echo $((t0 + 600 - 3600)) >"$BUSY_LAST"   # 30 minutes above 55% an hour before
+set_flag 4
+expect_lines "$credits"
+# A day after those 30 minutes the cause is host, but the flag's temp file is in the way.
+echo $((t0 + 900 - 86400)) >"$BUSY_LAST"
+mkdir "$THROTTLED_FLAG.tmp"
+cpu_run 900 4 20
+expect_files "$credits" "$host"
+expect_said "hostwatch: could not write cause=host to $THROTTLED_FLAG"
+expect_sent
+expect_state throttled "since=$((t0 + 600))" level=2
+rmdir "$THROTTLED_FLAG.tmp"
+cpu_run 1200 4 20   # the stale flag beside a right copy is written again
+expect_lines "$host"
+expect_sent "sendMessage loud [server] still: $(host_text 20 4) (for 10 min)"
+expect_state throttled "since=$((t0 + 600))" level=1
+finish
+
+start 'throttled: a change of cause is recorded in a calm run too; the alert goes on as a warning, and "resolved" counts from the start'
+echo $((t0 + 900 - 86400)) >"$BUSY_LAST"   # credits until the run at 900
+set_flag 4
+expect_lines "$credits"
+cpu_run 900 4 1   # steal 1%: calm
+expect_lines "$host"
+expect_sent "sendMessage loud [server] still: $(host_text 1 4) (for 5 min)"
+expect_state throttled "since=$((t0 + 600))" level=1
+for s in 1200 1500 1800 2100; do cpu_run "$s" 4 1; done
+expect_sent
+expect_lines "$host"
+cpu_run 2400 4 1   # the sixth calm run in a row
+expect 'the flag and its copy after 30 minutes of calm' 'absent absent' "$(flags)"
+cpu_run 2700 4 1
+expect_sent 'sendMessage silent [server] resolved: throttled (clear after 35 min)'
+finish
+
+start 'throttled: going on as a warning leaves every other alert as it is'
+echo $((t0 + 900 - 86400)) >"$BUSY_LAST"
+set_flag 4
+save_alert cpu $((t0 - 600)) $((t0 - 300)) 2 '' 0 "$(cpu_text 70)"   # another critical alert, open
+cpu_run 900 4 20
+expect_state throttled level=1
+expect_state cpu "since=$((t0 - 600))" "last=$((t0 - 300))" level=2 ok=1
+finish
+
+start 'throttled: when Telegram refused the "resolved" of a credits episode, a throttling by the host after it still sends its warning'
+echo $((t0 + 3300 - 86400)) >"$BUSY_LAST"   # credits until the run at 3300
+set_flag 4
+expect_lines "$credits"
+for s in 900 1200 1500 1800 2100 2400; do cpu_run "$s" 4 1; done   # 30 minutes of calm clear it
+expect 'the flag and its copy after 30 minutes of calm' 'absent absent' "$(flags)"
+curl_exits 22   # Telegram refuses the "resolved" that is due now
+cpu_run 2700 4 1
+cpu_run 3000 4 20
+expect_state throttled level=2
+curl_exits 0
+cpu_run 3300 4 20   # steal sets the flag again, now by the host
+expect_lines "$(at 3300) steal=20% cause=host"
+expect_sent "sendMessage loud [server] still: $(host_text 20 4) (for 45 min)"
+expect_state throttled level=1
+finish
+
+start 'throttled: hostwatch check reads cause=host and warns, and leaves a critical alert as it is'
+boot
+install -d "$FLAG_DIR"
+both "$older cause=host" "$older cause=host"
+save_alert throttled $((t0 - 600)) $((t0 - 300)) 2 '' 0 "$(credits_text 20 70)"
+check_now 4 20
+expect_said "WARN  $(host_text 20 4)"
+expect_lines "$older cause=host"
+expect_state throttled "since=$((t0 - 600))" "last=$((t0 - 300))" level=2
+finish
+
+start 'throttled: hostwatch check calls a flag it cannot read one without a cause, beside a copy that says host'
+boot
+install -d "$THROTTLED_FLAG"   # a directory
+printf '%s\n' "$older cause=host" >"$THROTTLED_COPY"
+check_now 4 20
+expect_said "CRIT  $(unknown_text 20 4)"
+finish
+
+start 'throttled: hostwatch check reads cause=credits and writes nothing, even after 30 minutes above 55%'
+boot
+install -d "$FLAG_DIR"
+both "$older cause=credits" "$older cause=credits"
+echo $((t0 - 300)) >"$BUSY_LAST"
+echo 6 >"$STATE_DIR/streaks/cpu-busy"   # the runs found 30 minutes above 55%
+check_now 70 20
+expect_said "CRIT  $(credits_text 20 70)"
+expect_lines "$older cause=credits"
+expect_busy_last $((t0 - 300))
+finish
+
+start 'throttled: hostwatch check counts the copy alone, as before the first run after a boot, and reads its cause'
+boot
+printf '%s\n' "$older cause=credits" >"$THROTTLED_COPY"
+check_now 4 20
+expect_said "CRIT  $(credits_text 20 4)"
+expect 'the flag and its copy' 'absent set' "$(flags)"
+finish
+
+start 'throttled: hostwatch check says an older flag has no cause yet, and records none'
+boot
+printf '%s\n' "$older" >"$THROTTLED_COPY"
+check_now 4 20
+expect_said "CRIT  $(unknown_text 20 4)"
+expect 'the flag and its copy' 'absent set' "$(flags)"
+expect 'the copy' "$older" "$(cat "$THROTTLED_COPY")"
+finish
+
+start 'throttled: hostwatch check warns of high steal right now without a flag, and sets none'
+boot
+check_now 4 20
+expect_said 'WARN  throttled: steal 20% right now; the flag is set after 2 runs above 10%'
+expect 'the flag and its copy' 'absent absent' "$(flags)"
+finish
+
+start 'throttled: credits in either file is the cause; host needs both, each on its first line'
+boot
+install -d "$FLAG_DIR"
+both "$older cause=credits" "$older cause=host"
+check_now 4 20
+expect_said "CRIT  $(credits_text 20 4)"
+both "$older cause=host" "$older"
+check_now 4 20
+expect_said "CRIT  $(unknown_text 20 4)"
+both "$older cause=host busy=4%" "$older cause=host"   # the cause must end the line
+check_now 4 20
+expect_said "CRIT  $(unknown_text 20 4)"
+both "$older"$'\n'"$older cause=host" "$older cause=host"   # only the first line counts
+check_now 4 20
+expect_said "CRIT  $(unknown_text 20 4)"
 finish
 
 ended=1

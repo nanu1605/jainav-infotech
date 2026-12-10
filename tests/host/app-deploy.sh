@@ -516,29 +516,92 @@ expect_says 'is not the file app-apply approved'
 expect_no_docker
 finish
 
-start 'refuses staging while the server is throttled'
+# hostwatch's throttled flag and its copy hold one line each, ending in the cause. throttled FLAG
+# COPY writes them; - leaves a file out.
+throttled() {
+  if [ "$1" != - ]; then printf '%s\n' "$1" >"$T/run/hostwatch/throttled"; fi
+  if [ "$2" != - ]; then
+    mkdir -p "$T/var/lib/hostwatch"
+    printf '%s\n' "$2" >"$T/var/lib/hostwatch/throttled"
+  fi
+}
+older='2026-12-10T07:55:04Z steal=11%'   # a line an older hostwatch wrote: no cause
+host="$older cause=host" credits="$older cause=credits"
+by_host='warning: the server is CPU-throttled by steal from the host, not by its own load; deploys still run'
+by_load='the server is CPU-throttled by its own load (spent CPU credits) or for a cause hostwatch has not recorded yet'
+
+staging_goes() {   # staging_goes DESCRIPTION FLAG COPY
+  start "deploys staging while $1, with a warning"
+  throttled "$2" "$3"
+  deploy deploy-jainav "v1 deploy $good${nl}t$nl" staging
+  expect_status 0
+  expect_says "$by_host"
+  expect_says "app-staging is running staging-$sa"
+  finish
+}
+staging_goes 'the flag blames the host' "$host" -
+staging_goes 'only the copy is there and blames the host, as after a reboot' - "$host"
+staging_goes 'the flag and its copy blame the host' "$host" "$host"
+
+staging_refused() {   # staging_refused DESCRIPTION FLAG COPY: refused, exit 2, docker never runs
+  start "refuses staging while $1"
+  throttled "$2" "$3"
+  deploy deploy-jainav "v1 deploy $good${nl}t$nl" staging
+  expect_status 2
+  expect_says "app-deploy: $by_load: staging deploys are refused until it recovers; re-run then"
+  expect_not_says 'by steal from the host'
+  expect_no_docker
+  finish
+}
+staging_refused 'the flag and its copy blame the credits' "$credits" "$credits"
+staging_refused 'only the copy is there and blames the credits' - "$credits"
+staging_refused 'the flag has no cause, as an older hostwatch wrote it' "$older" -
+staging_refused 'only the copy is there, with no cause' - "$older"
+staging_refused 'the flag blames the host and the copy the credits' "$host" "$credits"
+staging_refused 'the flag blames the credits and the copy the host' "$credits" "$host"
+staging_refused 'the flag blames the host and the copy has no cause' "$host" "$older"
+staging_refused 'the cause does not end the line' "$host busy=4%" -
+staging_refused 'the flag'\''s first line has no cause, though its second blames the host' \
+  "$older"$'\n'"$host" -
+
+start 'refuses staging while the flag is empty'
 touch "$T/run/hostwatch/throttled"
 deploy deploy-jainav "v1 deploy $good${nl}t$nl" staging
 expect_status 2
-expect_says 'CPU-throttled'
+expect_says "app-deploy: $by_load"
 expect_no_docker
 finish
 
-start 'deploys production while throttled, with a warning'
-touch "$T/run/hostwatch/throttled"
-deploy deploy-jainav "v1 deploy prod-v1.2.3@$da tools-$sa@$ea${nl}t$nl" production
-expect_status 0
-expect_says 'warning: the server is CPU-throttled'
-finish
-
-start 'refuses staging while only hostwatch'\''s copy of the flag is there, as after a reboot'
-mkdir -p "$T/var/lib/hostwatch"
-touch "$T/var/lib/hostwatch/throttled"
+start 'refuses staging while the flag cannot be read'
+mkdir "$T/run/hostwatch/throttled"
+throttled - "$host"
 deploy deploy-jainav "v1 deploy $good${nl}t$nl" staging
 expect_status 2
-expect_says 'CPU-throttled'
+expect_says "app-deploy: $by_load"
 expect_no_docker
 finish
+
+start 'refuses staging while the flag blames the host and the copy cannot be read'
+throttled "$host" -
+mkdir -p "$T/var/lib/hostwatch/throttled"
+deploy deploy-jainav "v1 deploy $good${nl}t$nl" staging
+expect_status 2
+expect_says "app-deploy: $by_load"
+expect_no_docker
+finish
+
+production_warns() {   # production_warns DESCRIPTION FLAG COPY WARNING
+  start "deploys production while $1, with a warning"
+  throttled "$2" "$3"
+  deploy deploy-jainav "v1 deploy prod-v1.2.3@$da tools-$sa@$ea${nl}t$nl" production
+  expect_status 0
+  expect_says "$4"
+  expect_says "app is running prod-v1.2.3"
+  finish
+}
+production_warns 'the host throttles the server' "$host" "$host" "$by_host"
+production_warns 'its own load throttles the server' "$credits" - "warning: $by_load"
+production_warns 'the copy alone has no cause' - "$older" "warning: $by_load"
 
 start 'refuses with under 5 GB free'
 echo 1000 >"$STUB_STATE/df-kb"
