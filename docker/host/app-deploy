@@ -166,7 +166,8 @@ until flock -w 30 9; do
 done
 
 # 2. Refusals: a compose file app-apply didn't approve, under 5 GB free for images, staging while
-#    the server is throttled, and settings this deploy would trip over halfway.
+#    the server is throttled by its own load (or for a cause hostwatch hasn't recorded), and
+#    settings this deploy would trip over halfway.
 want=$(awk '{print $1; exit}' "/etc/apps/$app.compose.sha256") || want=
 have=$(sha256sum "$PROJECT_DIR/$APP_COMPOSE_FILE") || have=
 if [ -z "$want" ] || [ "${have%% *}" != "$want" ]; then
@@ -178,11 +179,24 @@ for d in /var/lib/docker /var/lib/containerd; do
   [ "${free:-0}" -ge 5242880 ] || die "under 5 GB free on the disk holding $d"
 done
 # hostwatch's flag, or its copy: /run is emptied at boot, and only the copy is left until
-# hostwatch's first run after the boot puts the flag back.
-if [ -e /run/hostwatch/throttled ] || [ -e /var/lib/hostwatch/throttled ]; then
+# hostwatch's first run after the boot puts the flag back. Each is one line ending in its cause.
+# " cause=host" is steal from the host's other tenants, which staging rides out. Anything else
+# refuses staging: " cause=credits" (this server's own load spent its CPU credits), no cause (an
+# older hostwatch's flag) or a file that can't be read, in either place.
+throttled='' host_only=1
+for f in /run/hostwatch/throttled /var/lib/hostwatch/throttled; do
+  [ -e "$f" ] || continue
+  throttled=1 cause_line=''
+  { IFS= read -r cause_line <"$f"; } 2>/dev/null || :
+  case $cause_line in *' cause=host') ;; *) host_only='' ;; esac
+done
+if [ -n "$throttled" ] && [ -n "$host_only" ]; then
+  say "warning: the server is CPU-throttled by steal from the host, not by its own load; deploys still run"
+elif [ -n "$throttled" ]; then
+  why='by its own load (spent CPU credits) or for a cause hostwatch has not recorded yet'
   [ "$env" != staging ] ||
-    die "the server is CPU-throttled: staging deploys are refused until it recovers; re-run then"
-  say "warning: the server is CPU-throttled"
+    die "the server is CPU-throttled $why: staging deploys are refused until it recovers; re-run then"
+  say "warning: the server is CPU-throttled $why"
 fi
 case " $ENV_FILES " in
   *" images.env "*) ;;

@@ -119,8 +119,16 @@ It restores the newest dumps into a throwaway Postgres (its data lives only in m
 database at a time, streamed from the bucket through age into `pg_restore`, so no decrypted copy
 touches a disk. It checks the tables, the applied migrations and the site's content, prints each
 database's size, and decrypts the newest settings archive to list its file names, never their
-contents. Nothing touches the real database. Run it in the first week of the month, never while
-`hostwatch` reports the server throttled.
+contents. Nothing touches the real database. Run it in the first week of the month, but not while
+`hostwatch` holds the server throttled by its own load (`cause=credits`: it was above 55% busy for
+30 minutes less than 24 hours ago, so its CPU credits may be spent and the test's own load would
+add to it) or with no cause recorded yet. Steal from the host alone (`cause=host`) doesn't stop it
+([monitoring.md](monitoring.md#hostwatch), throttled). This checks the flag and its copy as
+`app-deploy` does, on each one's first line:
+
+```bash
+for f in /run/hostwatch/throttled /var/lib/hostwatch/throttled; do sudo test -e "$f" && ! sudo head -n 1 "$f" | grep -q ' cause=host$' && echo STOP; done    # must print nothing
+```
 
 The private key goes on `ramfs`, which is never swapped and disappears at unmount. Use Jainav's own
 folder, `/run/age-jainav`: every app on the server has its own (`/run/age-<app>`), so one app's

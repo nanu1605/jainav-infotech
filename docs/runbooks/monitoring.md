@@ -72,14 +72,31 @@ Every 5 minutes:
   use. Something is bigger than its limit predicts: read the daily report's peaks.
 - **oom:** the kernel killed a process; the message names the container.
 - **cpu:** busy above 55% of the vCPUs for 30 minutes, close to what the plan sustains.
-- **throttled:** CPU steal above 10% for two runs: the hypervisor is holding CPU back. The alert
-  gives the server's own load beside it. Above 55% busy, the plan's CPU credits are spent: stop
-  busy staging work. Below that, the host itself is short of CPU: if it lasts for hours, ask the
-  provider. While it lasts, restore tests do not start and staging deploys are refused, and
-  production deploys still run. It ends once steal stays under 5% for 30 minutes. The flag in
-  `/run/hostwatch` has a copy in `/var/lib/hostwatch`, so a reboot doesn't end it either: if
-  `hostwatch` itself has stopped, start its timer again, or remove both by hand with
-  `sudo rm -f /run/hostwatch/throttled /var/lib/hostwatch/throttled`.
+- **throttled:** CPU steal above 10% for two runs: the hypervisor is holding CPU back. It ends once
+  steal stays under 5% for 30 minutes. The flag, `/run/hostwatch/throttled`, is one line,
+  `<since> steal=<n>% cause=<host|credits>`, with a copy in `/var/lib/hostwatch`, so a reboot
+  doesn't end it either: if `hostwatch` itself has stopped, start its timer again, or remove both
+  by hand with `sudo rm -f /run/hostwatch/throttled /var/lib/hostwatch/throttled`. Every run
+  records the cause again, and the alert gives the server's own load beside the steal:
+  - `cause=credits`, critical: the server was above 55% busy for 30 minutes (the cpu alert) less
+    than 24 hours ago; `/var/lib/hostwatch/cpu-busy-last` holds when, in epoch seconds (a time in
+    the future counts, and a run brings it back to now). The plan sustains 60% of the vCPUs and
+    bursts above it for about 3 hours on CPU credits; once they are spent it can hold the server
+    as low as 20%, well under 55%, so such load up to a day back still counts. Stop busy staging
+    work. Staging deploys of every app on the server (they share `app-deploy`) are refused and
+    restore tests don't start; production deploys still run.
+  - `cause=host`, a warning: no such 30 minutes in the last 24 hours, so the host itself is short
+    of CPU (other tenants). If it lasts for hours, ask the provider. Staging deploys and restore
+    tests still run. A day of light load refills the credits, so credits turns into host 24 hours
+    after the last such 30 minutes. A critical alert then goes on as a warning, sent at once as
+    "still: …", with its durations and the later "resolved" counted from the alert's start (the
+    throttling's, or an earlier episode's whose "resolved" Telegram refused); new heavy load turns
+    host into credits, sent at once too.
+  - No cause: a flag an older `hostwatch` set. It counts as credits until the next run with a CPU
+    rate records one; if that cause is host, its critical alert goes on as a warning.
+  - Neither file could be written as the flag was set (the journal says why): a critical alert
+    says so, and staging deploys are not refused. Files already there that can't be rewritten keep
+    their old cause, which `app-deploy` and the alert still go by; only the journal says so.
 - **unhealthy, restarts:** a container is `unhealthy`, or restarted since the last run.
 - **tunnel:** `cloudflared` is not active, or holds no connection to Cloudflare: no SSH and no
   deploys, though the sites keep working.
