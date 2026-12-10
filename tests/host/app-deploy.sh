@@ -531,6 +531,15 @@ expect_status 0
 expect_says 'warning: the server is CPU-throttled'
 finish
 
+start 'refuses staging while only hostwatch'\''s copy of the flag is there, as after a reboot'
+mkdir -p "$T/var/lib/hostwatch"
+touch "$T/var/lib/hostwatch/throttled"
+deploy deploy-jainav "v1 deploy $good${nl}t$nl" staging
+expect_status 2
+expect_says 'CPU-throttled'
+expect_no_docker
+finish
+
 start 'refuses with under 5 GB free'
 echo 1000 >"$STUB_STATE/df-kb"
 deploy deploy-jainav "v1 deploy $good${nl}t$nl" staging

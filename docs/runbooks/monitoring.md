@@ -72,9 +72,14 @@ Every 5 minutes:
   use. Something is bigger than its limit predicts: read the daily report's peaks.
 - **oom:** the kernel killed a process; the message names the container.
 - **cpu:** busy above 55% of the vCPUs for 30 minutes, close to what the plan sustains.
-- **throttled:** CPU steal above 10% for two runs, so the host is out of CPU credits. While it
-  lasts, restore tests do not start and staging deploys are refused until it recovers, and
-  production deploys still run. Stop busy staging work.
+- **throttled:** CPU steal above 10% for two runs: the hypervisor is holding CPU back. The alert
+  gives the server's own load beside it. Above 55% busy, the plan's CPU credits are spent: stop
+  busy staging work. Below that, the host itself is short of CPU: if it lasts for hours, ask the
+  provider. While it lasts, restore tests do not start and staging deploys are refused, and
+  production deploys still run. It ends once steal stays under 5% for 30 minutes. The flag in
+  `/run/hostwatch` has a copy in `/var/lib/hostwatch`, so a reboot doesn't end it either: if
+  `hostwatch` itself has stopped, start its timer again, or remove both by hand with
+  `sudo rm -f /run/hostwatch/throttled /var/lib/hostwatch/throttled`.
 - **unhealthy, restarts:** a container is `unhealthy`, or restarted since the last run.
 - **tunnel:** `cloudflared` is not active, or holds no connection to Cloudflare: no SSH and no
   deploys, though the sites keep working.

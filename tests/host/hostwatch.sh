@@ -1,9 +1,10 @@
 #!/bin/bash
 # Runs the alert path of docker/host/hostwatch (judge, check_oom, check_ntp, daily_reboot and
 # tg_recover, with notify and tg_send under them) against stubs of curl and journalctl
-# (tests/host/hostwatch-stubs) and of timedatectl (a function below), and daily_images against a
-# stand-in for its docker calls (dock, a function near the end), and checks what reaches
-# Telegram, what is printed and what is saved. It sources a copy of hostwatch without its main
+# (tests/host/hostwatch-stubs) and of timedatectl (a function below), check_cpu's throttled flag
+# against a stand-in /proc/stat, and daily_images against a stand-in for its docker calls (dock,
+# a function near the end), and checks what reaches Telegram, what is printed and what is saved.
+# It sources a copy of hostwatch without its main
 # line and with its fixed paths moved into a temporary directory, so this needs no root, Docker,
 # network or server. CI runs it on ubuntu-24.04; Git Bash runs it too.
 #   bash tests/host/hostwatch.sh
@@ -65,9 +66,10 @@ done
 # umask 022, LC_ALL=C and its PATH, from here on the stubs and the system directories only.
 # shellcheck source=/dev/null
 . "$copy"
+PROC_STAT=$T/proc-stat   # check_cpu's counters: the cases below write them
 # shellcheck disable=SC2153 # TG_FAILED is hostwatch's flag file, not a misspelt TG_FAILS
 for p in "$ENV_FILE" "$APPS_DIR" "$STATE_DIR" "$FLAG_DIR" "$LOCK_DIR" "$REBOOT_FILE" "$TG_FAILED" \
-  "$OUTBOX" "$THROTTLED_FLAG" "$TIMESYNC_FILE" "$NTP_ASKED"; do
+  "$OUTBOX" "$THROTTLED_FLAG" "$THROTTLED_COPY" "$TIMESYNC_FILE" "$NTP_ASKED" "$PROC_STAT"; do
   case $p in
     "$T"/*) ;;
     *) echo "hostwatch would use $p, outside the test's directory: update this test"; exit 1 ;;
@@ -710,6 +712,97 @@ daily_images >"$out" 2>&1
 expect_rm_calls
 expect_sent "sendMessage loud [server] images: could not list the images of jainav's compose file, so no unused image was removed"
 expect_store "traefik/whoami|<none>|$d_echo|10MB"
+finish
+
+# check_cpu against the stand-in /proc/stat: each tick adds 100 jiffies, BUSY and STEAL of them as
+# given and the rest idle, so a run's rates are those percents. A boot starts the counters again.
+cpu_user=0 cpu_idle=0 cpu_steal=0
+boot() { cpu_user=0 cpu_idle=0 cpu_steal=0; }
+tick() {   # tick BUSY STEAL
+  cpu_user=$((cpu_user + $1)) cpu_steal=$((cpu_steal + $2)) cpu_idle=$((cpu_idle + 100 - $1 - $2))
+  printf 'cpu  %s 0 0 %s 0 0 0 %s 0 0\n' "$cpu_user" "$cpu_idle" "$cpu_steal" >"$PROC_STAT"
+}
+cpu_run() {   # cpu_run SECONDS BUSY STEAL: the run SECONDS after t0, after a tick of BUSY and STEAL
+  next_run "$1"
+  tick "$2" "$3"
+  check_cpu >"$out" 2>&1
+}
+flags() {   # the throttled flag in /run and its copy in the state: "set|absent set|absent"
+  local f='absent' c='absent'
+  if [ -e "$THROTTLED_FLAG" ]; then f='set'; fi
+  if [ -e "$THROTTLED_COPY" ]; then c='set'; fi
+  printf '%s %s\n' "$f" "$c"
+}
+until_calm='Staging deploys are refused and no restore test may start until steal stays under 5% for 30 minutes; production deploys still run'
+
+start 'throttled: two runs of high steal set the flag and its copy; the alert says how busy the server is'
+boot
+cpu_run 0 4 2
+cpu_run 300 4 20
+expect 'the flag and its copy after one high run' 'absent absent' "$(flags)"
+expect_sent
+cpu_run 600 4 20
+expect 'the flag and its copy after two' 'set set' "$(flags)"
+expect_text 'the flag' "$THROTTLED_FLAG" ' steal=20%'
+expect_sent "sendMessage loud [server] CRITICAL throttled: steal 20% while this server is busy only 4% of all vCPUs, so the host is short of CPU, not this server. If it lasts for hours, ask the provider. $until_calm"
+finish
+
+start 'throttled: on a busy server the alert says its own load spent the credits'
+boot
+cpu_run 0 70 2
+cpu_run 300 70 20
+cpu_run 600 70 20
+expect_sent "sendMessage loud [server] CRITICAL throttled: steal 20% while this server is busy 70% of all vCPUs, near or above the 60% the plan sustains, so its CPU credits are spent. Stop busy staging work. $until_calm"
+finish
+
+start 'throttled: a reboot keeps it, and only 30 minutes of calm end it, with no resolved line before'
+boot
+cpu_run 0 4 2
+cpu_run 300 4 20
+cpu_run 600 4 20
+rm -rf "$FLAG_DIR"   # a reboot empties /run and starts the counters again
+boot
+cpu_run 900 4 20
+expect 'the flag and its copy after the first run after boot' 'set set' "$(flags)"
+expect_sent
+for s in 1200 1500 1800 2100 2400; do
+  cpu_run "$s" 4 1
+  expect "what reached Telegram at +${s}s" '' "$(cat "$STUB_STATE/curl.log")"
+done
+expect 'the flag and its copy after 25 minutes of calm' 'set set' "$(flags)"
+expect_state throttled level=2 ok=0
+cpu_run 2700 4 1
+expect 'the flag and its copy after 30 minutes of calm' 'absent absent' "$(flags)"
+expect_sent
+cpu_run 3000 4 1
+expect_sent 'sendMessage silent [server] resolved: throttled (clear after 40 min)'
+expect_no_state throttled
+finish
+
+start 'throttled: a flag an older hostwatch set gets its copy on the next run'
+boot
+cpu_run 0 4 20   # the older hostwatch's last run leaves its sample, so the next run has a rate
+install -d "$FLAG_DIR"
+printf '2026-12-10T07:55:04Z steal=11%%\n' >"$THROTTLED_FLAG"
+cpu_run 300 4 20
+expect 'the flag and its copy' 'set set' "$(flags)"
+expect_text 'the copy' "$THROTTLED_COPY" '2026-12-10T07:55:04Z steal=11%'
+expect_state throttled level=2   # it had a rate: it judged the steal
+finish
+
+start 'throttled: hostwatch check counts the copy alone, as before the first run after a boot, and writes nothing'
+boot
+printf '2026-12-10T07:55:04Z steal=11%%\n' >"$THROTTLED_COPY"
+# shellcheck disable=SC2034 # MODE is read by check_cpu and judge
+MODE=check
+# check takes its two samples 2 s apart: here the pause is a tick.
+# shellcheck disable=SC2317,SC2329 # called by hostwatch's cpu_rates
+sleep() { tick 4 20; }
+tick 4 1
+check_cpu >"$out" 2>&1
+unset -f sleep
+expect_said "CRIT  throttled: steal 20% while this server is busy only 4% of all vCPUs, so the host is short of CPU, not this server. If it lasts for hours, ask the provider. $until_calm"
+expect 'the flag and its copy' 'absent set' "$(flags)"
 finish
 
 ended=1
