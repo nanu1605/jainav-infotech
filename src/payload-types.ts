@@ -4257,7 +4257,7 @@ export interface CommerceSetting {
   gstEnabled?: boolean | null;
   gstRatePercent: number;
   /**
-   * From the CA: {{SAC_CODE}}.
+   * From the CA: 998313 (2026-12-11).
    */
   sacCode?: string | null;
   /**

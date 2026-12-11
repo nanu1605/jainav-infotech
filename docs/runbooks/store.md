@@ -5,7 +5,7 @@ How to switch on accounts and checkout on staging with Razorpay's test mode. Pro
 ## Inputs from Tanishq
 
 - Razorpay **test** keys (Dashboard → Test mode → Account & Settings → API Keys): key id `rzp_test_…` and secret.
-- A hosted product sold here, with a paid plan and its price (none yet: Clokrix's plans no longer apply), and from the CA: GST status, SAC code, export treatment, invoice prefix, how long orders and invoices must be kept.
+- A hosted product sold here, with a paid plan and its price (none yet: Clokrix's plans no longer apply), and from the CA: export treatment, invoice prefix, how long orders and invoices must be kept. GST (18% on every sale) and the SAC code (998313) came on 2026-12-11.
 
 ## Steps
 
@@ -19,7 +19,7 @@ How to switch on accounts and checkout on staging with Razorpay's test mode. Pro
 2. **Webhook** (Razorpay Dashboard, test mode → Webhooks → Add): URL `https://staging.jainavinfotech.in/api/v1/webhooks/razorpay` (Caddy lets it past basic auth), the secret from step 1, events `payment.authorized`, `payment.captured`, `payment.failed`, `order.paid`, `refund.created`, `refund.processed`, `refund.failed`, and the six dispute events `payment.dispute.created`, `.won`, `.lost`, `.closed`, `.under_review`, `.action_required`.
 3. **Capture:** Dashboard → Account & Settings → Payment capture: automatic.
 4. **Admin** (staging, as Owner):
-   - Settings → Commerce settings: the SAC code, invoice prefixes and, once the CA confirms, "Charge GST" (needs the company GSTIN in Site settings first); the current Terms and EULA versions (they are recorded with every order); the refund window, 7 days (the seed sets it since 2026-11-26, so a database seeded earlier, such as staging, needs it entered here).
+   - Settings → Commerce settings: SAC code 998313, GST rate 18 and "Charge GST" on (the CA's answer of 2026-12-11; "Charge GST" needs the company GSTIN in Site settings first), the invoice prefixes; the current Terms and EULA versions (they are recorded with every order); the refund window, 7 days (the seed sets it since 2026-11-26, so a database seeded earlier, such as staging, needs it entered here).
    - Products → Plans: the paid plan's price (paise, GST-inclusive) and "Active", on the hosted product to sell. Since 2026-11-27 the seed creates no plans, and staging has no hosted product to sell yet.
    - Content → Legal pages: one holding a `{{BLANK}}` in either language can't be published, here as on production, so fill the blanks in first. Then publish Terms, the product's EULA (`eula-<product slug>`: the seed has had none since 2026-11-27, so one is written for the product), Refunds and Cancellation, and Shipping and Delivery. Until all four are live, the checkout shows "can't be bought right now" and refuses orders.
    - Settings → Site settings → Site: "Store enabled".

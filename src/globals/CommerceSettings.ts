@@ -33,7 +33,8 @@ const gstNeedsGstin: GlobalBeforeChangeHook = async ({ data, req }) => {
 
 /**
  * Store, tax and licensing settings (spec §9.2). Every tax value must be confirmed with the CA
- * before going live (spec §11.4); until then GST stays off and the SAC code is a placeholder.
+ * before going live (spec §11.4). The CA gave GST at 18% and SAC 998313 on 2026-12-11; the export
+ * treatment is still open.
  */
 export const CommerceSettings: GlobalConfig = {
   slug: 'commerce-settings',
@@ -78,7 +79,7 @@ export const CommerceSettings: GlobalConfig = {
                   type: 'text',
                   validate: (value: string | null | undefined) =>
                     !value || /^\d{4,8}$/.test(value) ? true : '4–8 digits',
-                  admin: { width: '33%', description: 'From the CA: {{SAC_CODE}}.' },
+                  admin: { width: '33%', description: 'From the CA: 998313 (2026-12-11).' },
                 },
                 {
                   name: 'homeStateCode',

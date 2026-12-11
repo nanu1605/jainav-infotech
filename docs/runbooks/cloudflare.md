@@ -274,15 +274,17 @@ site's HSTS header (`includeSubDomains`) refuse plain HTTP for it. Open webmail 
 <https://email.secureserver.net> instead. If GoDaddy's email settings ever report its records
 missing, compare the zone with this table before changing anything.
 
-DMARC, on `_dmarc.jainavinfotech.in`. Until launch the zone keeps GoDaddy's own record
+DMARC, on `_dmarc.jainavinfotech.in`. Until launch the zone kept GoDaddy's own record
 (`v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;`), whose
-reports go to GoDaddy. At launch step 11 ([launch.md](launch.md)), replace it with ours:
+reports went to GoDaddy. At launch step 11 ([launch.md](launch.md)) ours replaced it, at `p=none`.
+Since 2026-12-11 it reads:
 
 ```
-v=DMARC1; p=none; rua=mailto:dmarc@jainavinfotech.in; adkim=s; aspf=r; fo=1
+v=DMARC1; p=quarantine; rua=mailto:dmarc@jainavinfotech.in; adkim=s; aspf=r; fo=1
 ```
 
-Start at `p=none` and read the reports. After 2–4 clean weeks, move to `p=quarantine`.
+Keep reading the reports. With `p=quarantine`, mail that fails both DKIM and SPF alignment lands
+in spam, so a new sender needs DKIM for our domain, or an SPF entry, before it sends as us.
 
 Check: send a contact-form auto-reply to the address <https://www.mail-tester.com> gives you.
 The score must be at least 9/10.

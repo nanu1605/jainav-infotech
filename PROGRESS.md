@@ -89,7 +89,7 @@ On the server and in accounts (needs Tanishq's inputs; order in docs/runbooks/la
 - [x] GitHub environments, secrets, production reviewer, `DEPLOY_ENABLED`; staging and production live. Staging since 2026-11-16, production since 2026-11-28 (`v1.0.0`).
 - [x] Sentry project, Umami website, HetrixTools monitors, heartbeats and status page; an uptime alert arrives. By email, not Telegram: HetrixTools' free plan alerts only by email, and Tanishq chose that over a paid plan on 2026-11-29 (docs/decisions.md, "HetrixTools alerts by email"). The website monitors' test alert on 2026-11-28 arrived. The two website monitors and the status page since 2026-11-28 (docs/runbooks/monitoring.md).
 - [x] A real restore test on the server: passed on 2026-11-29 with the first production backup (2026-11-28T2100Z), both databases and the settings archive (docs/runbooks/backups.md, "Monthly restore test").
-- [x] SPF / DKIM / DMARC; mail-tester ≥ 9/10. Our DMARC record replaced GoDaddy's on 2026-11-28, and the first production mail scored 10/10.
+- [x] SPF / DKIM / DMARC; mail-tester ≥ 9/10. Our DMARC record replaced GoDaddy's on 2026-11-28, and the first production mail scored 10/10. It moved to `p=quarantine` on 2026-12-11.
 - [ ] Legal review (docs/decisions.md, "Legal drafts"): blanks filled, then the Owner publishes every legal page (§8.13; the seed has had no EULA since 2026-11-27). Final content check. The company blanks and the refund window (7 days) are filled (2026-11-26); the lawyer's and the CA's are left.
 - [x] Clokrix (formerly VYRO) download: done by linking to the Clokrix site's download, `https://clokrix.jainavinfotech.in/download`, which always serves the newest build; nothing is imported (2026-11-27, docs/decisions.md "Clokrix sells on its own site").
 - [x] Staging's Clokrix updated to the new seed (Tanishq, 2026-11-27, with the steps in docs/decisions.md, "Clokrix sells on its own site"): `/products/clokrix` shows Visit Clokrix, Buy Pro and Download, `/clokrix`, `/vyro` and `/products/vyro` redirect to it, `/go/clokrix` opens the Clokrix site, and Custom software & SaaS lists Clokrix again.
@@ -115,7 +115,7 @@ In the repository (done; tested locally against the stand-in gateway, see docs/d
 With Tanishq's inputs (steps in docs/runbooks/store.md):
 
 - [ ] Razorpay test keys and webhook on staging; a test-mode purchase end to end, including the webhook; CSP checked in the browser. Buying Clokrix Pro no longer applies: the test purchase needs a hosted product with a paid plan on staging (none yet). Locally the Sample App covers it (`/checkout/sample-app/pro`).
-- [ ] From the CA: GST status, SAC code, export treatment, invoice prefix and format, signature line, how long orders and invoices are kept. The Clokrix plans and prices (decided 2026-11-26) no longer apply: Clokrix Pro is sold on its own site (2026-11-27).
+- [ ] From the CA: export treatment, invoice prefix and format, signature line, how long orders and invoices are kept. GST and the SAC code came on 2026-12-11: 18% on every sale, SAC 998313. The Clokrix plans and prices (decided 2026-11-26) no longer apply: Clokrix Pro is sold on its own site (2026-11-27).
 
 ### Phase 8 — Licensing
 
