@@ -1169,13 +1169,15 @@ export const legalPages: DraftSeedDoc<'legal-pages'>[] = [
  * order: the seeded Terms draft's, and 0.1 for the EULA of a product sold here. No product EULA is
  * seeded: since 2026-11-27 Clokrix is sold on its own site (`pnpm seed:store` adds a sample
  * product's EULA locally). Also the refund window that Refunds and Cancellation states (7 days,
- * set by Tanishq on 2026-11-26; nothing enforces it). GST stays off and the SAC code empty until
- * the CA confirms them ({{SAC_CODE}}, {{CONFIRM_WITH_CA}}).
+ * set by Tanishq on 2026-11-26; nothing enforces it) and the SAC code from the CA (2026-12-11).
+ * "Charge GST" stays off here, so local runs and the store e2e keep a tax-free checkout; a real
+ * database turns it on by hand at 18% (docs/decisions.md, "GST and the SAC code").
  */
 export const commerceSettings = {
   currentTermsVersion: '0.1',
   currentEulaVersion: '0.1',
   refundWindowDays: 7,
+  sacCode: '998313',
 }
 
 // ─── Globals ─────────────────────────────────────────────────────────────────
