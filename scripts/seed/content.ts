@@ -25,7 +25,8 @@ const draftHi = { hiStatus: 'draft' } as const
 // (MenuMesh: its repo and menumesh.in; Baby: nanu1605/baby v6.0.1; Clokrix, then called VYRO:
 // nanu1605/vyro and vyro-releases v0.3.0). Clokrix was rechecked on 2026-11-27 against its own
 // site (clokrix.jainavinfotech.in), the Clokrix team's website copy and the team's answers for
-// version 2.5.5. MenuMesh's Hindi follows MenuMesh's own approved words (ग्राहक, डिश).
+// version 2.5.5. MenuMesh was rechecked on 2026-12-14 (see its entry). MenuMesh's Hindi follows
+// MenuMesh's own approved words and spelling (ग्राहक, डिश, हिन्दी).
 export const products: SeedDoc<'products'>[] = [
   {
     en: {
@@ -37,11 +38,24 @@ export const products: SeedDoc<'products'>[] = [
       type: 'saas',
       category: 'restaurants',
       platforms: ['web'],
-      status: 'beta', // menumesh.in is still a holding page (Tanishq, 2026-11-26)
+      // menumesh.in is open: signup and a 14-day trial of the Growth plan. Copy checked against
+      // menumesh.in and MenuMesh's own code, and approved by MenuMesh on 2026-12-14. Its prices
+      // stay on menumesh.in: the page links to them.
+      status: 'live',
       hostingMode: 'external',
       externalUrl: 'https://menumesh.in',
       accentColor: '#FF6606', // MenuMesh's brand orange
       primaryButton: { type: 'visit' },
+      // MenuMesh's own demo opens in the browser; "Book a demo" would promise a call.
+      secondaryButton: {
+        type: 'demo',
+        labelOverride: 'Open the demo',
+        url: 'https://menumesh.in/demo',
+      },
+      secondaryLinks: [
+        { kind: 'other', label: 'Start free trial', url: 'https://menumesh.in/signup' },
+        { kind: 'other', label: 'Pricing', url: 'https://menumesh.in/pricing' },
+      ],
       featured: true,
       sortOrder: 1,
       ...draftHi,
@@ -83,7 +97,7 @@ export const products: SeedDoc<'products'>[] = [
             {
               icon: 'qr-code',
               title: 'Table QR ordering',
-              text: 'No app to install and no login for your guests.',
+              text: 'No app to install and no login for your guests. The menu has categories, search and a veg-only switch.',
             },
             {
               icon: 'languages',
@@ -92,23 +106,23 @@ export const products: SeedDoc<'products'>[] = [
             },
             {
               icon: 'user-round-check',
-              title: 'A waiter for every table',
-              text: 'Assign a waiter to each table, and approve a table’s first order to stop prank orders.',
+              title: 'Approve the first order',
+              text: 'Stop prank orders by approving a table’s first order. Waiters can also add or remove dishes, move guests to another table and mark a dish out of stock.',
             },
             {
               icon: 'layout-grid',
               title: 'Live board for waiters',
-              text: 'Every table at a glance, coloured by dish status. A badge shows when a guest calls a waiter or asks for the bill.',
+              text: 'Every table at a glance on any phone or tablet, coloured by dish status. A badge shows when a guest calls a waiter or asks for the bill.',
             },
             {
               icon: 'chef-hat',
               title: 'Kitchen view',
-              text: 'Tickets in columns for new, preparing and ready. On the Growth and Pro plans.',
+              text: 'Tickets in columns for new, preparing and ready. Start or finish a whole ticket, or one dish at a time. On the Growth and Pro plans.',
             },
             {
               icon: 'receipt-text',
               title: 'Bills in one tap',
-              text: 'GST and service charge added the same way every time, printed on 80 mm or 58 mm receipt printers. The table is free once it’s billed.',
+              text: 'GST and service charge added the same way on every bill, printed on 80 mm or 58 mm receipt printers. Growth and Pro add discounts, split payments and your UPI QR on the bill.',
             },
             {
               icon: 'image-up',
@@ -123,13 +137,14 @@ export const products: SeedDoc<'products'>[] = [
             {
               icon: 'chart-column',
               title: 'Sales and reports',
-              text: 'Today’s sales on every plan. Reports by dish and waiter, busy hours and CSV export on Growth and Pro.',
+              text: 'Today’s sales and a daily report on every plan. Reports by dish and waiter, busy hours and CSV export on Growth and Pro.',
             },
           ],
         },
         {
           blockType: 'ctaBand',
           heading: 'Bring QR ordering to your restaurant',
+          text: 'Try MenuMesh free for 14 days on the Growth plan. No commission on your sales.',
           useProductButtons: true,
         },
       ],
@@ -137,7 +152,14 @@ export const products: SeedDoc<'products'>[] = [
     hi: {
       tagline: 'रेस्टोरेंट के लिए QR टेबल ऑर्डरिंग।',
       summary:
-        'ग्राहक अपनी टेबल का QR कोड स्कैन करके अपने फ़ोन से ऑर्डर करते हैं, अंग्रेज़ी या हिंदी में। वेटर और किचन हर डिश को परोसे जाने तक देखते रहते हैं, और आपके GST और शुल्कों के साथ बिल एक टैप में तैयार हो जाता है। ग्राहक सीधे आपको भुगतान करते हैं, और MenuMesh कोई कमीशन नहीं लेता।',
+        'ग्राहक अपनी टेबल का QR कोड स्कैन करके अपने फ़ोन से ऑर्डर करते हैं, अंग्रेज़ी या हिन्दी में। वेटर और किचन हर डिश को परोसे जाने तक देखते रहते हैं, और आपके GST और शुल्कों के साथ बिल एक टैप में तैयार हो जाता है। ग्राहक सीधे आपको भुगतान करते हैं, और MenuMesh कोई कमीशन नहीं लेता।',
+      // MenuMesh's Hindi pages; the Visit button's /go/menumesh?lang=hi follows externalUrl.
+      externalUrl: 'https://menumesh.in/hi',
+      secondaryButton: { labelOverride: 'डेमो खोलें', url: 'https://menumesh.in/hi/demo' },
+      secondaryLinks: [
+        { label: 'फ़्री ट्रायल शुरू करें', url: 'https://menumesh.in/hi/signup' },
+        { label: 'कीमतें', url: 'https://menumesh.in/hi/pricing' },
+      ],
       layout: [
         {
           eyebrow: 'MenuMesh, Jainav की ओर से',
@@ -169,26 +191,29 @@ export const products: SeedDoc<'products'>[] = [
         {
           heading: 'व्यस्त रेस्टोरेंट की हर ज़रूरत',
           items: [
-            { title: 'टेबल QR ऑर्डरिंग', text: 'ग्राहकों को न कोई ऐप इंस्टॉल करना है, न लॉग इन।' },
             {
-              title: 'अंग्रेज़ी और हिंदी में मेन्यू',
-              text: 'ग्राहक एक टैप में भाषा बदलते हैं। डिश के नाम आपके लिए हिंदी में लिखे जाते हैं, और आप इनमें से कोई भी नाम बदल सकते हैं।',
+              title: 'टेबल QR ऑर्डरिंग',
+              text: 'ग्राहकों को न कोई ऐप इंस्टॉल करना है, न लॉग इन। मेन्यू में श्रेणियाँ, “सिर्फ़ वेज” का स्विच और खोज है।',
             },
             {
-              title: 'हर टेबल के लिए वेटर',
-              text: 'हर टेबल पर एक वेटर तय करें, और फ़र्ज़ी ऑर्डर रोकने के लिए टेबल का पहला ऑर्डर मंज़ूर करें।',
+              title: 'अंग्रेज़ी और हिन्दी में मेन्यू',
+              text: 'ग्राहक एक टैप में भाषा बदलते हैं। डिश के नाम आपके लिए हिन्दी में लिखे जाते हैं, और आप इनमें से कोई भी नाम बदल सकते हैं।',
+            },
+            {
+              title: 'पहले ऑर्डर की मंज़ूरी',
+              text: 'फ़र्ज़ी ऑर्डर रोकने के लिए टेबल का पहला ऑर्डर मंज़ूर करें। वेटर डिश जोड़ या हटा सकते हैं, ग्राहकों को दूसरी टेबल पर ले जा सकते हैं, और कोई डिश ख़त्म हो जाए, तो वहीं से उसे बंद कर सकते हैं।',
             },
             {
               title: 'वेटरों का लाइव बोर्ड',
-              text: 'हर टेबल एक नज़र में, डिश के स्टेटस के हिसाब से रंगों में। ग्राहक वेटर बुलाएँ या बिल माँगें, तो एक बैज दिखता है।',
+              text: 'किसी भी फ़ोन या टैबलेट पर हर टेबल एक नज़र में, डिश के स्टेटस के हिसाब से रंगों में। ग्राहक वेटर बुलाएँ या बिल माँगें, तो एक बैज दिखता है।',
             },
             {
               title: 'किचन स्क्रीन',
-              text: 'नए, बन रहे और तैयार के कॉलम में टिकट। Growth और Pro प्लान में।',
+              text: 'नए, बन रहे और तैयार के कॉलम में टिकट। पूरा टिकट या एक-एक डिश शुरू करें या पूरी करें। Growth और Pro प्लान में।',
             },
             {
               title: 'एक टैप में बिल',
-              text: 'हर बिल पर GST और सर्विस चार्ज एक ही तरह से जुड़ते हैं, और बिल 80 mm या 58 mm रसीद प्रिंटर पर प्रिंट होता है। बिल बनते ही टेबल ख़ाली हो जाती है।',
+              text: 'हर बिल पर GST और सर्विस चार्ज एक ही तरह से जुड़ते हैं, और बिल 80 mm या 58 mm रसीद प्रिंटर पर प्रिंट होता है। Growth और Pro प्लान में डिस्काउंट, बँटा हुआ भुगतान और बिल पर आपका UPI QR कोड भी।',
             },
             {
               title: 'फ़ोटो से मेन्यू',
@@ -200,11 +225,14 @@ export const products: SeedDoc<'products'>[] = [
             },
             {
               title: 'बिक्री और रिपोर्ट',
-              text: 'आज की बिक्री हर प्लान में। डिश और वेटर के हिसाब से रिपोर्ट, भीड़ के घंटे और CSV एक्सपोर्ट Growth और Pro प्लान में।',
+              text: 'आज की बिक्री और रोज़ की रिपोर्ट हर प्लान में। डिश और वेटर के हिसाब से रिपोर्ट, भीड़ के घंटे और CSV एक्सपोर्ट Growth और Pro प्लान में।',
             },
           ],
         },
-        { heading: 'अपने रेस्टोरेंट में QR ऑर्डरिंग लाएँ' },
+        {
+          heading: 'अपने रेस्टोरेंट में QR ऑर्डरिंग लाएँ',
+          text: 'MenuMesh को Growth प्लान पर 14 दिन मुफ़्त आज़माएँ। आपकी बिक्री पर कोई कमीशन नहीं।',
+        },
       ],
     },
   },
