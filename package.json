@@ -73,14 +73,14 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/culori": "^4.0.1",
-    "@types/node": "^24.19.2",
-    "@types/react": "19.3.1",
+    "@types/node": "^24.19.4",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/semver": "^7.8.0",
     "culori": "^4.0.2",
@@ -88,14 +88,14 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
-    "postcss": "^8.5.33",
+    "lint-staged": "^17.6.3",
+    "postcss": "^8.5.34",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vite-tsconfig-paths": "6.1.1",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs}": [
