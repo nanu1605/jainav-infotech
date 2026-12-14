@@ -4,8 +4,15 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
  * Link addresses become per language (docs/decisions.md, "Per-language link addresses"): a
  * product's external URL, its buttons' demo URLs, its secondary links' URLs and every short link's
  * destination move from the shared tables to the locale tables. Every existing value is copied into
- * the default language's ('en') row, inserting the row where there is none, before the shared
- * columns are dropped. Hindi starts empty, so it falls back to the English address.
+ * the default language's ('en') row, inserting the row where there is none. Hindi starts empty, so
+ * it falls back to the English address.
+ *
+ * Expand now, contract a release later (docs/runbooks/server.md §5): a rollback doesn't undo this
+ * migration, and the previous release reads the nine shared columns in every product and short link
+ * query. So they stay, with the values they hold now. This release's code neither reads nor writes
+ * them, and its Payload schema doesn't list them. One change: this release creates short links
+ * without the shared destination, so that column may now be NULL. A hand-written migration in a
+ * later release drops the nine columns.
  */
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
@@ -28,7 +35,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE UNIQUE INDEX "short_links_locales_locale_parent_id_unique" ON "short_links_locales" USING btree ("_locale","_parent_id");
   CREATE INDEX "short_links_locales_parent_id_idx" ON "short_links_locales" USING btree ("_parent_id");`)
 
-  // Copy before anything is dropped. Each locale table is unique on (_locale, _parent_id).
+  // Each locale table is unique on (_locale, _parent_id): an existing 'en' row gets the address.
   await db.execute(sql`
   INSERT INTO "products_locales" ("external_url", "primary_button_url", "secondary_button_url", "_locale", "_parent_id")
     SELECT "external_url", "primary_button_url", "secondary_button_url", 'en'::"_locales", "id" FROM "products"
@@ -51,35 +58,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
     SELECT "destination", 'en'::"_locales", "id" FROM "short_links"
     ON CONFLICT ("_locale", "_parent_id") DO UPDATE SET "destination" = EXCLUDED."destination";`)
 
+  // The nine shared columns stay for a rollback (above). New short links have no shared
+  // destination; the other eight columns are nullable already.
   await db.execute(sql`
-   ALTER TABLE "products_secondary_links" DROP COLUMN "url";
-  ALTER TABLE "products" DROP COLUMN "external_url";
-  ALTER TABLE "products" DROP COLUMN "primary_button_url";
-  ALTER TABLE "products" DROP COLUMN "secondary_button_url";
-  ALTER TABLE "_products_v_version_secondary_links" DROP COLUMN "url";
-  ALTER TABLE "_products_v" DROP COLUMN "version_external_url";
-  ALTER TABLE "_products_v" DROP COLUMN "version_primary_button_url";
-  ALTER TABLE "_products_v" DROP COLUMN "version_secondary_button_url";
-  ALTER TABLE "short_links" DROP COLUMN "destination";`)
+  ALTER TABLE "short_links" ALTER COLUMN "destination" DROP NOT NULL;`)
 }
 
 /**
- * Copies the English addresses back into the shared columns. Other languages' own addresses are
- * lost. A short link needs a destination again: one saved without an English address keeps its
- * address in another language. One with no address in any language is switched off.
+ * Undoes the expand step. The shared columns are still there (up keeps them), with the addresses
+ * they held when up ran, or none for rows written since: the current English addresses are copied
+ * back into them, and the locale columns are dropped. Other languages' own addresses are lost. A
+ * short link needs a destination again: one saved without an English address keeps its address in
+ * another language. One with no address in any language is switched off.
  */
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
-  await db.execute(sql`
-   ALTER TABLE "products_secondary_links" ADD COLUMN "url" varchar;
-  ALTER TABLE "products" ADD COLUMN "external_url" varchar;
-  ALTER TABLE "products" ADD COLUMN "primary_button_url" varchar;
-  ALTER TABLE "products" ADD COLUMN "secondary_button_url" varchar;
-  ALTER TABLE "_products_v_version_secondary_links" ADD COLUMN "url" varchar;
-  ALTER TABLE "_products_v" ADD COLUMN "version_external_url" varchar;
-  ALTER TABLE "_products_v" ADD COLUMN "version_primary_button_url" varchar;
-  ALTER TABLE "_products_v" ADD COLUMN "version_secondary_button_url" varchar;
-  ALTER TABLE "short_links" ADD COLUMN "destination" varchar;`)
-
   await db.execute(sql`
   UPDATE "products" p SET "external_url" = l."external_url", "primary_button_url" = l."primary_button_url",
       "secondary_button_url" = l."secondary_button_url"
@@ -98,9 +90,10 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
         ORDER BY l."_locale" LIMIT 1));`)
 
   // English is required only on English saves, so a link created from the Hindi admin and then
-  // emptied there has no address at all (null or ""), and /go/ answers 404. The old column is NOT
-  // NULL, and the old /go/ would fail on an active link with an empty destination: such a link
-  // gets "" and is switched off, so it still answers 404 and keeps its slug, UTM and notes.
+  // emptied there has no address at all (null or ""), and /go/ answers 404. The shared column gets
+  // its NOT NULL back, and the previous release's /go/ would fail on an active link with an empty
+  // destination: such a link gets "" and is switched off, so it still answers 404 and keeps its
+  // slug, UTM and notes.
   await db.execute(sql`
   UPDATE "short_links" SET "destination" = '', "active" = false WHERE "destination" IS NULL;
   ALTER TABLE "short_links" ALTER COLUMN "destination" SET NOT NULL;`)
