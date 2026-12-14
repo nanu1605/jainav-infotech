@@ -30,6 +30,7 @@ export const loadProduct = cache(async (locale: Locale, slug: string, hostedOnly
   }
   const plans = (product.plans?.docs ?? []).filter((p): p is Plan => typeof p === 'object')
   const ctx = {
+    locale,
     releases: latest,
     storeEnabled: settings.storeEnabled ?? false,
     schedulerUrl: settings.schedulerUrl,

@@ -1,12 +1,21 @@
 import { after, type NextRequest } from 'next/server'
+import { z } from 'zod'
 
+import { routing } from '@/i18n/routing'
 import { getClient } from '@/lib/cms'
 import { slugParam } from '@/lib/downloads'
 import { withUtm } from '@/lib/links'
 import { clientIp, limit } from '@/lib/rateLimit'
 import { countEvent } from '@/lib/stats'
 
-/** Tracked outbound redirect: active short link → 302 with UTM; the click is counted after. */
+/** ?lang= picks the destination's language; missing or unknown means the default language. */
+const langParam = z.enum(routing.locales).catch(routing.defaultLocale)
+
+/**
+ * Tracked outbound redirect: active short link → 302 with UTM; the click is counted after. The
+ * path is the same in every language; ?lang= only chooses which of the link's own destinations to
+ * follow, falling back to the English one.
+ */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const slug = slugParam.safeParse((await params).slug)
   if (!slug.success) return new Response('Not found', { status: 404 })
@@ -20,11 +29,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     })
   }
 
+  const locale = langParam.parse(req.nextUrl.searchParams.get('lang') ?? undefined)
   const payload = await getClient()
   // Short links are staff-only in the API (they are config); this only follows an active one.
   const { docs } = await payload.find({
     collection: 'short-links',
     where: { and: [{ slug: { equals: slug.data } }, { active: { equals: true } }] },
+    locale,
+    fallbackLocale: routing.defaultLocale,
     limit: 1,
     depth: 0,
     overrideAccess: true,

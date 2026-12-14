@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveProductButton } from '@/lib/productButtons'
+import { goHref, resolveProductButton } from '@/lib/productButtons'
 
 const vyro = { slug: 'vyro', status: 'live', hostingMode: 'hosted', externalUrl: null } as const
 const menumesh = {
@@ -10,7 +10,12 @@ const menumesh = {
   externalUrl: 'https://menumesh.example',
 } as const
 const release = { version: '1.2.0', sizeBytes: 12_000_000 }
-const ctx = { releases: { stable: release, beta: null }, storeEnabled: false, schedulerUrl: null }
+const ctx = {
+  locale: 'en',
+  releases: { stable: release, beta: null },
+  storeEnabled: false,
+  schedulerUrl: null,
+} as const
 
 describe('resolveProductButton (spec §8.5)', () => {
   it('coming soon overrides every button with the waitlist', () => {
@@ -37,6 +42,26 @@ describe('resolveProductButton (spec §8.5)', () => {
       external: true,
     })
     expect(resolveProductButton({ type: 'visit' }, vyro, ctx)).toBeNull()
+  })
+
+  it("visit follows the page's language: English as before, ?lang= elsewhere", () => {
+    expect(resolveProductButton({ type: 'visit' }, menumesh, ctx)?.href).toBe('/go/menumesh')
+    expect(resolveProductButton({ type: 'visit' }, menumesh, { ...ctx, locale: 'hi' })).toEqual({
+      kind: 'visit',
+      label: null,
+      href: '/go/menumesh?lang=hi',
+      external: true,
+    })
+    expect(goHref('clokrix', 'en')).toBe('/go/clokrix')
+    expect(goHref('clokrix', 'hi')).toBe('/go/clokrix?lang=hi')
+  })
+
+  it('only the Visit button carries the language', () => {
+    const hi = { ...ctx, locale: 'hi' } as const
+    expect(resolveProductButton({ type: 'download' }, vyro, hi)?.href).toBe(
+      '/api/v1/downloads/vyro/latest?channel=stable',
+    )
+    expect(resolveProductButton({ type: 'contact' }, vyro, hi)?.href).toBe('/contact?product=vyro')
   })
 
   it('download needs a published release on its channel, else the waitlist', () => {

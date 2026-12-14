@@ -1,3 +1,5 @@
+import { routing, type Locale } from '@/i18n/routing'
+
 import type { Channel } from './releases'
 
 type Button =
@@ -30,6 +32,13 @@ export type ResolvedButton = { label: string | null; href: string } & (
 )
 
 /**
+ * The tracked redirect for a product's Visit button. The /go/ path is the same in every language;
+ * outside English, ?lang= makes it follow the short link's address in the page's language.
+ */
+export const goHref = (slug: string, locale: Locale) =>
+  locale === routing.defaultLocale ? `/go/${slug}` : `/go/${slug}?lang=${locale}`
+
+/**
  * Spec §8.5 resolution order. `releases` holds the latest published release per channel; the
  * label is the editor's override (null → the component's default label for the kind).
  * Returns null when there is nothing to show (no button configured).
@@ -38,6 +47,8 @@ export function resolveProductButton(
   button: Button,
   product: Product,
   ctx: {
+    /** The page's language. */
+    locale: Locale
     releases: Partial<Record<Channel, Release | null>>
     storeEnabled: boolean
     schedulerUrl?: string | null
@@ -51,7 +62,7 @@ export function resolveProductButton(
   switch (button.type) {
     case 'visit':
       if (!product.externalUrl) return null
-      return { kind: 'visit', label, href: `/go/${product.slug}`, external: true }
+      return { kind: 'visit', label, href: goHref(product.slug, ctx.locale), external: true }
     case 'download': {
       const channel = button.channel ?? 'stable'
       const release = ctx.releases[channel]
