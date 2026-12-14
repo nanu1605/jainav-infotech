@@ -66,7 +66,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 /**
  * Copies the English addresses back into the shared columns. Other languages' own addresses are
  * lost. A short link needs a destination again: one saved without an English address keeps its
- * address in another language.
+ * address in another language. One with no address in any language is switched off.
  */
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
@@ -93,9 +93,16 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   UPDATE "_products_v_version_secondary_links" s SET "url" = l."url"
     FROM "_products_v_version_secondary_links_locales" l WHERE l."_parent_id" = s."id" AND l."_locale" = 'en';
   UPDATE "short_links" s SET "destination" = COALESCE(
-      (SELECT l."destination" FROM "short_links_locales" l WHERE l."_parent_id" = s."id" AND l."_locale" = 'en'),
-      (SELECT l."destination" FROM "short_links_locales" l WHERE l."_parent_id" = s."id" AND l."destination" IS NOT NULL
-        ORDER BY l."_locale" LIMIT 1));
+      (SELECT NULLIF(l."destination", '') FROM "short_links_locales" l WHERE l."_parent_id" = s."id" AND l."_locale" = 'en'),
+      (SELECT l."destination" FROM "short_links_locales" l WHERE l."_parent_id" = s."id" AND l."destination" <> ''
+        ORDER BY l."_locale" LIMIT 1));`)
+
+  // English is required only on English saves, so a link created from the Hindi admin and then
+  // emptied there has no address at all (null or ""), and /go/ answers 404. The old column is NOT
+  // NULL, and the old /go/ would fail on an active link with an empty destination: such a link
+  // gets "" and is switched off, so it still answers 404 and keeps its slug, UTM and notes.
+  await db.execute(sql`
+  UPDATE "short_links" SET "destination" = '', "active" = false WHERE "destination" IS NULL;
   ALTER TABLE "short_links" ALTER COLUMN "destination" SET NOT NULL;`)
 
   await db.execute(sql`
