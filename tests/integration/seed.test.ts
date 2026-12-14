@@ -6,7 +6,7 @@ import config from '@/payload.config'
 import type { Product } from '@/payload-types'
 
 import { legalPages } from '../../scripts/seed/content'
-import { legalBody, seed } from '../../scripts/seed/seed'
+import { hindiUpdate, legalBody, seed } from '../../scripts/seed/seed'
 
 let payload: Payload
 
@@ -82,6 +82,9 @@ describe('seed', () => {
       ],
     })
     expect(hi?.secondaryLinks?.map((link) => link.label)).toEqual(['Pro ख़रीदें', 'डाउनलोड करें'])
+    // Hindi has no addresses of its own: its page and /go/clokrix?lang=hi use the English ones.
+    expect(hi?.externalUrl ?? null).toBeNull()
+    expect(hi?.secondaryLinks?.map((link) => link.url ?? null)).toEqual([null, null])
 
     // Display-only tiers; Pro is bought, and Clokrix downloaded, on the Clokrix site.
     const pricing = (doc?: Product) => doc?.layout?.find((block) => block.blockType === 'pricing')
@@ -115,6 +118,69 @@ describe('seed', () => {
     // A database seeded before the rename keeps its /vyro redirect to the old VYRO product (the
     // seed never overwrites), so only its presence is checked.
     expect(await redirect('/vyro')).toBeDefined()
+  })
+
+  it("leaves a copied row's link address to fall back to English in Hindi", async () => {
+    const en = await payload.create({
+      collection: 'products',
+      data: {
+        name: 'Seed rule',
+        slug: `seed-rule-${Date.now()}`,
+        tagline: 'Tagline',
+        type: 'saas',
+        category: 'other',
+        status: 'live',
+        hostingMode: 'external',
+        externalUrl: 'https://rule.example/',
+        accentColor: '#123456',
+        primaryButton: { type: 'demo', labelOverride: 'Book', url: 'https://cal.example/rule' },
+        secondaryLinks: [{ kind: 'docs', label: 'Docs', url: 'https://rule.example/docs' }],
+        hiStatus: 'missing',
+      },
+      draft: true,
+      locale: 'en',
+      depth: 0,
+      overrideAccess: true,
+    })
+    try {
+      await payload.update({
+        collection: 'products',
+        id: en.id,
+        locale: 'hi',
+        data: hindiUpdate('products', en, {
+          primaryButton: { labelOverride: 'बुक करें' },
+          secondaryLinks: [{ label: 'डॉक्स' }],
+        }) as Partial<Product>,
+        draft: true,
+        depth: 0,
+        overrideAccess: true,
+      })
+      const read = async (locale: 'en' | 'hi', fallback: boolean) =>
+        payload.findByID({
+          collection: 'products',
+          id: en.id,
+          locale,
+          ...(!fallback && { fallbackLocale: false as const }),
+          draft: true,
+          depth: 0,
+          overrideAccess: true,
+        })
+      const own = await read('hi', false)
+      expect(own.primaryButton).toMatchObject({ type: 'demo', labelOverride: 'बुक करें' })
+      expect(own.primaryButton?.url ?? null).toBeNull()
+      expect(own.secondaryLinks).toMatchObject([{ kind: 'docs', label: 'डॉक्स' }])
+      expect(own.secondaryLinks?.[0]?.url ?? null).toBeNull()
+      expect(await read('hi', true)).toMatchObject({
+        primaryButton: { url: 'https://cal.example/rule' },
+        secondaryLinks: [{ url: 'https://rule.example/docs' }],
+      })
+      expect(await read('en', false)).toMatchObject({
+        primaryButton: { labelOverride: 'Book', url: 'https://cal.example/rule' },
+        secondaryLinks: [{ label: 'Docs', url: 'https://rule.example/docs' }],
+      })
+    } finally {
+      await payload.delete({ collection: 'products', id: en.id, overrideAccess: true })
+    }
   })
 
   it('has every legal page in both languages, with the same structure and placeholders', async () => {

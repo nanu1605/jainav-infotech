@@ -90,6 +90,8 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all(pending)
+  const clicks = await payload.find({ collection: 'daily-stats', where: { key: { equals: slug } } })
+  for (const doc of clicks.docs) cleanup.push({ collection: 'daily-stats', id: doc.id })
   for (const { collection, id } of cleanup.reverse()) {
     await payload.delete({ collection, id }).catch(() => undefined)
   }
@@ -165,12 +167,164 @@ describe('downloads', () => {
 })
 
 describe('/go/ redirects', () => {
+  const utm = `utm_source=jainav&utm_medium=site&utm_campaign=${slug}`
+  /** Where /go/{slug}{query} redirects to. */
+  const follow = async (query = '', method = 'GET') => {
+    const res = await go(new NextRequest(`http://localhost:3000/go/${slug}${query}`, { method }), {
+      params: Promise.resolve({ slug }),
+    })
+    expect(res.status).toBe(302)
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(res.headers.get('x-robots-tag')).toBe('noindex')
+    return res.headers.get('location')
+  }
+  /** The short link's destination in each language, as stored (no fallback). */
+  const destinations = async () =>
+    (
+      await payload.find({
+        collection: 'short-links',
+        where: { slug: { equals: slug } },
+        locale: 'all',
+        depth: 0,
+        overrideAccess: true,
+      })
+    ).docs[0]?.destination as unknown as Record<string, string | null | undefined>
+  const clicks = async () => {
+    await Promise.all(pending)
+    const { docs } = await payload.find({
+      collection: 'daily-stats',
+      where: { and: [{ kind: { equals: 'go-click' } }, { key: { equals: slug } }] },
+      depth: 0,
+      overrideAccess: true,
+    })
+    return docs.reduce((sum, doc) => sum + Number(doc.count), 0)
+  }
+  /** Saves the product's URL in one language, as a draft or published (the admin's two buttons). */
+  const updateProduct = (locale: 'en' | 'hi', externalUrl: string | null, draft = false) =>
+    payload.update({
+      collection: 'products',
+      id: ids.product!,
+      locale,
+      data: { externalUrl, ...(!draft && { _status: 'published' as const }) },
+      draft,
+      depth: 0,
+      overrideAccess: true,
+    })
+
   it('the published Visit product keeps a short link, followed with UTM defaults', async () => {
     const res = await go(req(`/go/${slug}`), { params: Promise.resolve({ slug }) })
     expect(res.status).toBe(302)
     expect(res.headers.get('location')).toBe(
       `https://app.example/?utm_source=jainav&utm_medium=site&utm_campaign=${slug}`,
     )
+  })
+
+  it('?lang=hi falls back to the English destination while Hindi has none', async () => {
+    // Synced from a product with only an English URL: Hindi has no destination of its own.
+    expect((await destinations()).hi ?? null).toBeNull()
+    expect(await follow('?lang=hi')).toBe(`https://app.example/?${utm}`)
+    expect(await follow('?lang=en')).toBe(`https://app.example/?${utm}`)
+  })
+
+  it('a product URL of its own in Hindi becomes the Hindi destination; English is unchanged', async () => {
+    await updateProduct('hi', 'https://app.example/hi/')
+    expect(await destinations()).toMatchObject({
+      en: 'https://app.example/',
+      hi: 'https://app.example/hi/',
+    })
+    expect(await follow('?lang=hi')).toBe(`https://app.example/hi/?${utm}`)
+    // English without lang, and for anything that isn't a site language: lang only picks one.
+    for (const query of [
+      '',
+      '?lang=en',
+      '?lang=',
+      '?lang=HI',
+      '?lang=hi-IN',
+      '?lang=https://x.example/',
+    ]) {
+      expect(await follow(query), query).toBe(`https://app.example/?${utm}`)
+    }
+
+    // A draft save changes nothing; publishing it does.
+    await updateProduct('hi', 'https://app.example/hi/v2/', true)
+    expect((await destinations()).hi).toBe('https://app.example/hi/')
+    await updateProduct('en', 'https://app.example/v2/')
+    expect(await destinations()).toMatchObject({
+      en: 'https://app.example/v2/',
+      hi: 'https://app.example/hi/v2/',
+    })
+
+    // Clearing the Hindi URL clears the Hindi destination: /go/ follows English again.
+    await updateProduct('hi', null)
+    expect((await destinations()).hi ?? null).toBeNull()
+    expect(await follow('?lang=hi')).toBe(`https://app.example/v2/?${utm}`)
+    await updateProduct('en', 'https://app.example/')
+  })
+
+  it('counts each GET once, whatever the language, and never a HEAD', async () => {
+    const before = await clicks()
+    await follow('?lang=hi')
+    await follow()
+    await follow('?lang=hi', 'HEAD')
+    expect(await clicks()).toBe(before + 2)
+  })
+
+  it('creates the short link with both languages when the product is first published', async () => {
+    const other = `${run}-new`
+    const draft = await payload.create({
+      collection: 'products',
+      data: {
+        name: 'Endpoint test 2',
+        slug: other,
+        tagline: 'Tagline',
+        type: 'saas',
+        category: 'other',
+        status: 'live',
+        hostingMode: 'external',
+        externalUrl: 'https://two.example/',
+        accentColor: '#123456',
+        primaryButton: { type: 'visit' },
+        hiStatus: 'missing',
+      },
+      draft: true,
+      locale: 'en',
+      depth: 0,
+      overrideAccess: true,
+    })
+    cleanup.push({ collection: 'products', id: draft.id })
+    await payload.update({
+      collection: 'products',
+      id: draft.id,
+      locale: 'hi',
+      data: { externalUrl: 'https://two.example/hi/' },
+      draft: true,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const link = async () =>
+      (
+        await payload.find({
+          collection: 'short-links',
+          where: { slug: { equals: other } },
+          locale: 'all',
+          depth: 0,
+          overrideAccess: true,
+        })
+      ).docs[0]
+    expect(await link()).toBeUndefined()
+
+    await payload.update({
+      collection: 'products',
+      id: draft.id,
+      data: { _status: 'published' },
+      depth: 0,
+      overrideAccess: true,
+    })
+    expect(await link()).toMatchObject({
+      active: true,
+      destination: { en: 'https://two.example/', hi: 'https://two.example/hi/' },
+    })
+    await payload.delete({ collection: 'short-links', id: (await link())!.id })
   })
 
   it('404s inactive and unknown links', async () => {

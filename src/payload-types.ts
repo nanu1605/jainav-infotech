@@ -340,7 +340,7 @@ export interface Product {
   status: 'live' | 'beta' | 'coming-soon' | 'retired';
   hostingMode: 'external' | 'hosted';
   /**
-   * The product's own website. Required for a Visit button.
+   * The product's own website. A Visit button needs the English one. An empty Hindi address uses the English one.
    */
   externalUrl?: string | null;
   launchDate?: string | null;
@@ -388,7 +388,7 @@ export interface Product {
     plan?: (number | null) | Plan;
     channel?: ('stable' | 'beta') | null;
     /**
-     * Optional. Overrides the scheduler link in Site settings.
+     * Optional. Overrides the scheduler link in Site settings. An empty Hindi address uses the English one.
      */
     url?: string | null;
   };
@@ -401,7 +401,7 @@ export interface Product {
     plan?: (number | null) | Plan;
     channel?: ('stable' | 'beta') | null;
     /**
-     * Optional. Overrides the scheduler link in Site settings.
+     * Optional. Overrides the scheduler link in Site settings. An empty Hindi address uses the English one.
      */
     url?: string | null;
   };
@@ -412,7 +412,10 @@ export interface Product {
     | {
         kind: 'docs' | 'microsoft-store' | 'play-store' | 'app-store' | 'github' | 'status' | 'other';
         label?: string | null;
-        url: string;
+        /**
+         * An empty Hindi address uses the English one.
+         */
+        url?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -2106,7 +2109,10 @@ export interface DataRequest {
 export interface ShortLink {
   id: number;
   slug: string;
-  destination: string;
+  /**
+   * An empty Hindi address uses the English one.
+   */
+  destination?: string | null;
   /**
    * Added to the destination unless it already sets that parameter.
    */

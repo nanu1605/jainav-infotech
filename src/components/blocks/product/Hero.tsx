@@ -32,6 +32,8 @@ export async function ProductHero({
   const t = await getTranslations('ui.productHero')
   const image = media(block.media) ?? media(product.heroMedia)
   const logo = media(product.logo)
+  // A link's address is required in English, and Hindi falls back to it.
+  const links = product.secondaryLinks?.flatMap((l) => (l.url ? [{ ...l, url: l.url }] : []))
   // The signature animation takes the media's place (spec §14).
   const animation = block.animation && block.animation !== 'none' ? block.animation : null
   const samples = block.samples?.flatMap((s) => {
@@ -73,9 +75,9 @@ export async function ProductHero({
               locale={locale}
             />
           </div>
-          {!!product.secondaryLinks?.length && (
+          {!!links?.length && (
             <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              {product.secondaryLinks.map((l) => (
+              {links.map((l) => (
                 <li key={l.id ?? l.url}>
                   <a
                     href={l.url}

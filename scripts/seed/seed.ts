@@ -18,6 +18,19 @@ const context = { disableRevalidate: true }
 
 export type SeedSummary = { created: string[]; skipped: string[] }
 
+/**
+ * Localized web addresses inside rows and groups (docs/decisions.md, "Per-language link
+ * addresses"). The Hindi update leaves them out of the English rows it copies, so Hindi has no
+ * address of its own and falls back to the English one until an editor sets a Hindi address.
+ */
+const FALLBACK_TO_ENGLISH: Partial<Record<CollectionSlug, readonly string[]>> = {
+  products: ['primaryButton.url', 'secondaryButton.url', 'secondaryLinks.url'],
+}
+
+/** The Hindi update for a just-created English document (see withHindi). */
+export const hindiUpdate = (collection: CollectionSlug, en: unknown, hi: HiPatch) =>
+  withHindi(en, hi, { unset: FALLBACK_TO_ENGLISH[collection] })
+
 type Entry<S extends CollectionSlug> = {
   collection: S
   label: string
@@ -72,7 +85,7 @@ async function ensure<S extends CollectionSlug>(
       collection,
       id: doc.id,
       locale: 'hi',
-      data: { ...(withHindi(doc, hi) as object), ...hiRaw },
+      data: { ...(hindiUpdate(collection, doc, hi) as object), ...hiRaw },
       draft,
       depth: 0,
       context,
