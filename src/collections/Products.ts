@@ -142,8 +142,13 @@ export const Products: CollectionConfig = {
             {
               name: 'externalUrl',
               type: 'text',
+              // Per language, so a Hindi page can link to the product's own Hindi site.
+              localized: true,
               validate: httpUrl,
-              admin: { description: "The product's own website. Required for a Visit button." },
+              admin: {
+                description:
+                  "The product's own website. A Visit button needs the English one. An empty Hindi address uses the English one.",
+              },
             },
             {
               type: 'row',
@@ -221,9 +226,14 @@ export const Products: CollectionConfig = {
                     {
                       name: 'url',
                       type: 'text',
+                      localized: true,
+                      // Required in English only (defaultLocaleRequiredPlugin).
                       required: true,
                       validate: httpUrl,
-                      admin: { width: '40%' },
+                      admin: {
+                        width: '40%',
+                        description: 'An empty Hindi address uses the English one.',
+                      },
                     },
                   ],
                 },

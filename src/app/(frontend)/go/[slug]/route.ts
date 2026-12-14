@@ -30,7 +30,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     overrideAccess: true,
   })
   const link = docs[0]
-  if (!link) return new Response('Not found', { status: 404 })
+  // The destination is required in English only; a link without one has nowhere to go.
+  if (!link?.destination) return new Response('Not found', { status: 404 })
 
   if (req.method !== 'HEAD') after(() => countEvent(payload, 'go-click', slug.data))
   return new Response(null, {

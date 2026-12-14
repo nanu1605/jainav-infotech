@@ -26,7 +26,16 @@ export const ShortLinks: CollectionConfig = {
   },
   fields: [
     { name: 'slug', type: 'text', required: true, unique: true, validate: linkSlug },
-    { name: 'destination', type: 'text', required: true, validate: httpUrl },
+    {
+      name: 'destination',
+      type: 'text',
+      // /go/{slug}?lang=hi follows the Hindi address. Required in English only
+      // (defaultLocaleRequiredPlugin).
+      localized: true,
+      required: true,
+      validate: httpUrl,
+      admin: { description: 'An empty Hindi address uses the English one.' },
+    },
     {
       name: 'utm',
       label: 'UTM defaults',
