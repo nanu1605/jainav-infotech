@@ -67,7 +67,7 @@
     "react-email": "6.11.16",
     "react-hook-form": "7.92.0",
     "semver": "^7.8.6",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "tailwind-merge": "3.7.1",
     "zod": "4.6.7"
   },
