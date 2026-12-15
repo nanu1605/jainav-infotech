@@ -16,6 +16,7 @@ import * as migration_20261101_060337_store_chargeback from './20261101_060337_s
 import * as migration_20261102_135031_launch_grievance_officer from './20261102_135031_launch_grievance_officer';
 import * as migration_20261107_053201_payload_3_92 from './20261107_053201_payload_3_92';
 import * as migration_20261214_090916_localized_link_urls from './20261214_090916_localized_link_urls';
+import * as migration_20261214_220217_drop_shared_link_urls from './20261214_220217_drop_shared_link_urls';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261214_090916_localized_link_urls.up,
     down: migration_20261214_090916_localized_link_urls.down,
-    name: '20261214_090916_localized_link_urls'
+    name: '20261214_090916_localized_link_urls',
+  },
+  {
+    up: migration_20261214_220217_drop_shared_link_urls.up,
+    down: migration_20261214_220217_drop_shared_link_urls.down,
+    name: '20261214_220217_drop_shared_link_urls'
   },
 ];

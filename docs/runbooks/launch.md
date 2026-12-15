@@ -142,8 +142,10 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
       2026-11-28.
 - [x] A restore test succeeds on the server: on 2026-11-29, from the first production backup
       ([backups.md](backups.md#monthly-restore-test-spec-184)).
-- [ ] After a second deploy, `journalctl CONTAINER_NAME=jainav-app-1` still shows the first
-      deploy's lines ([monitoring.md](monitoring.md#logs)).
+- [x] After a second deploy, `journalctl CONTAINER_NAME=jainav-app-1` still shows the first
+      deploy's lines ([monitoring.md](monitoring.md#logs)). Checked on 2026-12-15, after v1.0.1:
+      the v1.0.0 container's lines, from 2026-11-28 06:01 UTC to 2026-12-14 21:16 UTC (4,852
+      lines), were there next to the new container's.
 - [x] `sudo hostwatch check` is clean, and its heartbeat reaches the monitor. On 2026-11-28 its
       runs raised no alerts, and the heartbeat monitor was up.
 - [x] The home page's footer shows the CIN, registered office, email, phone and Grievance Officer,
