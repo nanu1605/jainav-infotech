@@ -1,5 +1,7 @@
 import type { Block } from 'payload'
 
+import { lucideIconName } from '@/fields/validators'
+
 export const FeatureGrid: Block = {
   slug: 'featureGrid',
   interfaceName: 'ProductFeatureGridBlock',
@@ -14,6 +16,7 @@ export const FeatureGrid: Block = {
         {
           name: 'icon',
           type: 'text',
+          validate: lucideIconName,
           admin: { description: 'Lucide icon name, e.g. shield-check.' },
         },
         { name: 'title', type: 'text', localized: true, required: true },

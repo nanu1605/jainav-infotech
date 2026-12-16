@@ -1,7 +1,7 @@
 import type { TextFieldSingleValidation } from 'payload'
 import { describe, expect, it } from 'vitest'
 
-import { whatsappNumber } from '@/fields/validators'
+import { lucideIconName, whatsappNumber } from '@/fields/validators'
 
 // Just enough of Payload's validate options for the chained built-in text validator.
 const options = {
@@ -20,4 +20,24 @@ describe('whatsappNumber', () => {
       expect(whatsappNumber(value, options)).not.toBe(true)
     },
   )
+})
+
+describe('lucideIconName', () => {
+  it.each(['shield-check', 'gamepad-2', 'link-2', '', undefined])('accepts %j', (value) => {
+    expect(lucideIconName(value, options)).toBe(true)
+  })
+
+  it.each([
+    ['not-an-icon', /No Lucide icon/],
+    ['icon', /No Lucide icon/],
+    ['shield-check-icon', /No Lucide icon/],
+    ['Shield Check', /kebab-case/],
+    ['shield_check', /kebab-case/],
+  ])('rejects %j', (value, message) => {
+    expect(lucideIconName(value, options)).toMatch(message)
+  })
+
+  it('keeps the built-in required check', () => {
+    expect(lucideIconName('', { ...options, required: true })).not.toBe(true)
+  })
 })

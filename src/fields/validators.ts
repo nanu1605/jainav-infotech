@@ -2,6 +2,8 @@ import type { NumberFieldSingleValidation, TextFieldSingleValidation } from 'pay
 import { number as validateNumber, text as validateText } from 'payload/shared'
 import { valid as validSemver } from 'semver'
 
+import { lucideNameStatus } from '@/lib/lucideIcon'
+
 // A custom `validate` replaces Payload's built-in one, so each validator chains it at the end
 // to keep `required`, min/max and length checks.
 
@@ -47,6 +49,19 @@ export const whatsappNumber: TextFieldSingleValidation = (value, options) =>
   value && !/^[1-9]\d{9,14}$/.test(value)
     ? 'Digits only, starting with the country code, e.g. 919876543210'
     : validateText(value, options)
+
+/**
+ * Lucide icon by its kebab-case name. The old name of a renamed icon passes too: it still renders,
+ * and a document saved before the rename must stay publishable.
+ */
+export const lucideIconName: TextFieldSingleValidation = (value, options) => {
+  if (value && lucideNameStatus(value) === 'unknown') {
+    return /^[a-z0-9-]+$/.test(value)
+      ? 'No Lucide icon has this name: copy it from lucide.dev/icons, e.g. shield-check'
+      : 'Use the kebab-case name from lucide.dev/icons, e.g. shield-check'
+  }
+  return validateText(value, options)
+}
 
 /** YYYY-MM-DD, used for IST business dates stored as text (spec §3). */
 export const isoDate: TextFieldSingleValidation = (value, options) =>

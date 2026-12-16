@@ -3,7 +3,7 @@ import { slugField, type CollectionConfig } from 'payload'
 import { contentEditors, publishedOrStaff, staff } from '@/access/roles'
 import { pageBlocks } from '@/blocks/page'
 import { hiStatusField } from '@/fields/hiStatus'
-import { integer } from '@/fields/validators'
+import { integer, lucideIconName } from '@/fields/validators'
 import { revalidateCollection } from '@/hooks/revalidate'
 import { publicPath } from '@/lib/routes'
 
@@ -43,6 +43,7 @@ export const Services: CollectionConfig = {
             {
               name: 'icon',
               type: 'text',
+              validate: lucideIconName,
               admin: {
                 description: 'Lucide icon name in kebab-case, e.g. cloud-cog (lucide.dev/icons).',
               },
