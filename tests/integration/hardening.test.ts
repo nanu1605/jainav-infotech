@@ -3,9 +3,10 @@ import { createHash } from 'node:crypto'
 
 import { sql } from '@payloadcms/db-postgres'
 import { defaultStackParser } from '@sentry/nextjs'
-import { getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
+import { getPayload, type Field, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { lucideIconName } from '@/fields/validators'
 import { scrubEvent } from '@/lib/scrub'
 import type { User } from '@/payload-types'
 import config from '@/payload.config'
@@ -855,5 +856,96 @@ describe('audit log', () => {
       '[draft saved]',
     ])
     expect(log.docs[0]?.actorEmail).toBe(users.editor.email)
+  })
+})
+
+describe('CMS icon names', () => {
+  const textFieldsNamedIcon = (fields: Field[], path: string): { path: string; field: Field }[] =>
+    fields.flatMap((field) => {
+      const here = 'name' in field && field.name ? `${path}.${field.name}` : path
+      const own = field.type === 'text' && field.name === 'icon' ? [{ path: here, field }] : []
+      if (field.type === 'tabs') {
+        return [
+          ...own,
+          ...field.tabs.flatMap((tab) =>
+            textFieldsNamedIcon(
+              tab.fields,
+              'name' in tab && tab.name ? `${here}.${tab.name}` : here,
+            ),
+          ),
+        ]
+      }
+      if (field.type === 'blocks') {
+        return [
+          ...own,
+          ...(field.blocks ?? []).flatMap((block) =>
+            textFieldsNamedIcon(block.fields, `${here}.${block.slug}`),
+          ),
+        ]
+      }
+      return 'fields' in field ? [...own, ...textFieldsNamedIcon(field.fields, here)] : own
+    })
+
+  it('checks every text field named icon as a Lucide name', () => {
+    const fields = [
+      ...payload.config.collections.flatMap((c) => textFieldsNamedIcon(c.fields, c.slug)),
+      ...payload.config.globals.flatMap((g) => textFieldsNamedIcon(g.fields, g.slug)),
+    ]
+    expect(fields.map((f) => f.path)).toEqual(
+      expect.arrayContaining([
+        'pages.layout.principles.items.icon',
+        'products.layout.featureGrid.items.icon',
+        'products.layout.useCases.items.icon',
+        'services.icon',
+      ]),
+    )
+    const unchecked = fields.filter(
+      (f) => (f.field as { validate?: unknown }).validate !== lucideIconName,
+    )
+    expect(unchecked.map((f) => f.path)).toEqual([])
+  })
+
+  it('publishes only Lucide names, old names of renamed icons included; drafts save as typed', async () => {
+    const service = await payload.create({
+      collection: 'services',
+      draft: true,
+      data: {
+        title: `Icons ${run}`,
+        summary: 'Icon names',
+        icon: 'not-an-icon',
+        hiStatus: 'missing',
+      },
+      ...as('editor'),
+    })
+    cleanup.push({ collection: 'services', id: service.id })
+    await expect(
+      payload.update({
+        collection: 'services',
+        id: service.id,
+        data: { _status: 'published' },
+        ...as('editor'),
+      }),
+    ).rejects.toThrow(/icon/i)
+    const published = await payload.update({
+      collection: 'services',
+      id: service.id,
+      data: { icon: 'link-2', _status: 'published' },
+      ...as('editor'),
+    })
+    expect(published.icon).toBe('link-2')
+  })
+
+  it('checks the icons inside product blocks on publish', async () => {
+    await expect(
+      payload.update({
+        collection: 'products',
+        id: productId,
+        data: {
+          layout: [{ blockType: 'featureGrid', items: [{ title: 'Row', icon: 'Shield Check' }] }],
+          _status: 'published',
+        },
+        ...as('editor'),
+      }),
+    ).rejects.toThrow(/icon/i)
   })
 })
