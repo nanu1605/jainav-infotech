@@ -973,6 +973,21 @@ The `-` is the tools image the environment's last deploy recorded in `images.env
 reference as `<tag>@sha256:<digest>`; a bare tag is refused. Env-file values with `$` or a
 backslash must be in single quotes, as Compose reads them.
 
+After a change to `scripts/seed/legal/`, a server keeps its old legal drafts, because the seed
+never overwrites a document. Once a deploy has brought a tools image with the new text, update the
+drafts:
+
+```bash
+sudo app-compose jainav tools staging - pnpm seed:legal-refresh        # writes nothing
+sudo app-compose jainav tools staging - pnpm seed:legal-refresh apply
+```
+
+The first prints, for each page, how many versions it has and, for each language, a short hash of
+the stored draft and of the file. The seed saves two versions of a page; a higher count means
+someone saved it since, so look at its Versions tab in the admin before `apply`. `apply` saves a new draft where the hashes differ, keeping the old one in the
+page's versions, and leaves alone any page that has ever been published: that one changes in the
+admin.
+
 `import:release` imported a VYRO release from GitHub `nanu1605/vyro-releases`: it checked the
 installer's SHA-256 against `SHA256SUMS.txt` and GitHub, took the updater signature from
 `latest.json`, uploaded the installer to R2 and saved the release as a draft. It is unused since

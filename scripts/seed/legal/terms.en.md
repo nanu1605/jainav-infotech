@@ -1,4 +1,4 @@
-These Terms are the agreement between you and Jainav Infotech Private Limited ("we") for using this website. They also cover accounts and anything you buy here. Our [Privacy Policy](/legal/privacy) explains how we handle personal data.
+These Terms are the agreement between you and Jainav Infotech Private Limited ("we") for using this website, jainavinfotech.in. They also cover accounts and anything you buy here. On our products' own websites, such as [clokrix.jainavinfotech.in](https://clokrix.jainavinfotech.in), their own terms apply, not these Terms. Our [Privacy Policy](/legal/privacy) explains how we handle personal data.
 
 ## Who we are
 
@@ -16,9 +16,9 @@ If you use the site for a business, you confirm that you may accept these Terms 
 
 Some of our apps are free. Where this site offers one for download, you need no account and pay nothing.
 
-Each free app has its own license. That license, not these Terms, decides what you may do with the app and its code, and nothing in these Terms limits it. For example, Clokrix's source code is published under your choice of the [MIT](https://opensource.org/license/mit) or [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) license.
+Each free app has its own license. That license, not these Terms, decides what you may do with the app and its code, and nothing in these Terms limits it.
 
-Licenses like these say the software comes "as is", without warranty, and they limit liability.
+That license may say the software comes "as is", without warranty, and limit liability. Open source licenses such as [MIT](https://opensource.org/license/mit) and [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) do both.
 
 ## Accounts
 
@@ -30,7 +30,7 @@ You can delete your account from its Settings page. If you cannot use that page,
 
 ## Paid plans
 
-This section applies only if you buy a paid plan through this site. Our [product pages](/products) show what is on offer.
+This section applies only if you buy a paid plan through this site's checkout. Our [product pages](/products) show what is on offer. If a product page sends you to another website to buy, as the Clokrix page does, you buy there, under that website's terms.
 
 ### Price and tax
 
@@ -44,7 +44,7 @@ If a payment fails, you can try again. If money left your account but you did no
 
 ### Accepting these Terms
 
-Before you pay, you must tick a box that starts unticked. Ticking it means you accept these Terms and the End User License Agreement (EULA) for that plan. The checkout links to both. We cannot create an order unless the box is ticked. We keep a record with your order: the Terms and EULA version numbers, the time, and a hashed form of your IP address.
+Before you pay, you must tick a box that starts unticked. Ticking it means you accept these Terms and the End User License Agreement (EULA) for the product you are buying. The checkout links to both. We cannot create an order unless the box is ticked. We keep a record with your order: the Terms and EULA version numbers, the time, and a hashed form of your IP address.
 
 ### When the contract is formed
 
@@ -81,7 +81,7 @@ We also [build custom software](/services) for clients. A separate written agree
 
 ## Links to other websites
 
-This site links to services we do not run, such as WhatsApp and Google Maps. We do not control them, and their own terms and privacy notices apply there. MenuMesh, Clokrix and Baby have or will have their own websites, and the terms shown on those websites apply there.
+This site links to services we do not run, such as WhatsApp and Google Maps. We do not control them, and their own terms and privacy notices apply there.
 
 ## Warranties and liability
 
@@ -100,7 +100,7 @@ Nothing in these Terms limits or excludes a right or liability that the law does
 
 ## Suspending or ending access
 
-We may block your access to the site or an account, or suspend or revoke a license, if we have reasonable cause. Examples are a breach of these Terms or the EULA, a fraudulent or disputed payment, a security risk, or a legal requirement. A full refund also revokes the license for that order. [Refunds and Cancellation](/legal/refunds-cancellation) explains refunds and payment disputes.
+We may block your access to the site or an account, or suspend or revoke a license, if we have reasonable cause. Examples are a breach of these Terms or of a EULA you accepted, a fraudulent payment, a security risk, or a legal requirement. If a dispute opens on a payment, we can suspend the license it paid for, and if the dispute ends with your money returned, we can revoke it. A full refund also revokes the license for that order. [Refunds and Cancellation](/legal/refunds-cancellation) explains refunds and payment disputes.
 
 When we suspend, revoke or reinstate a license, we email you, unless you have deleted your account. If you think we got it wrong, reply to that email.
 
@@ -112,14 +112,16 @@ We may change these Terms. This page shows the current version and its effective
 
 ## Law and courts
 
-Indian law governs these Terms. A dispute that may be brought in the courts at Indore, Madhya Pradesh, goes to those courts. {{CONFIRM_WITH_LAWYER}}
+Indian law governs these Terms. A dispute that may be brought in the courts at Indore, Madhya Pradesh, goes to those courts.
 
 This does not affect your right to:
 
-- go to a consumer commission where you live or work
+- go to a consumer commission where the law allows, including where you live or work
 - file a consumer complaint through [e-Jagriti](https://e-jagriti.gov.in)
 - call the National Consumer Helpline on 1915
 - complain to the Data Protection Board of India
+
+If a court or consumer commission decides that part of these Terms is invalid or unfair, that part does not apply, and the rest still does.
 
 ## Complaints
 

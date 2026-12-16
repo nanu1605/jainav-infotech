@@ -12,8 +12,10 @@ Phase 6 in order (spec §20). Each step names who does it. Details are in the ot
   - CIN, registered office, GSTIN; the incorporation date is optional and still unset;
   - phone and email addresses, business days;
   - the Grievance Officer's name and title.
-- [ ] Legal texts reviewed, ideally by a lawyer: drafts are in `scripts/seed/legal/`, and the seed
-      loads them. The refund window is 7 days (2026-11-26); fill the other `{{PLACEHOLDERS}}`.
+- [ ] Legal texts: the Owner approved them on 2026-12-16, and no `{{PLACEHOLDERS}}` are left ([decisions](../decisions.md), "Legal pages approved"). The texts
+      are in `scripts/seed/legal/`; `pnpm seed:legal-refresh` brings a server's unpublished drafts
+      up to date ([server.md §8](server.md#8-one-off-commands)). Left: a native Hindi read, then the
+      Owner publishes all six pages together.
       There is no EULA to review: since 2026-11-27 Clokrix is sold and licensed on its own site,
       and the seed has no EULA ([decisions](../decisions.md), "Clokrix sells on its own site").
 
@@ -97,8 +99,8 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
 9. **Legal pages:**
    - on staging, in a fresh browser profile, list the cookies and storage on the main pages and
      compare them with the Cookie Policy: the development check can't see Cloudflare or Umami;
-   - the Owner publishes the reviewed texts with their effective date (spec §8.13), and sets the
-     Terms version in Commerce settings to match. The seed has had no EULA since 2026-11-27, so
+   - the Owner publishes the reviewed texts with their version (the seed's 0.1 marks a draft) and
+     effective date (spec §8.13), and sets the Terms version in Commerce settings to match. The seed has had no EULA since 2026-11-27, so
      there is none to hold back;
    - Razorpay's activation asks for About us, Contact us, Pricing, Terms, Privacy and Refunds, plus
      a sample invoice. Shipping stays live too. The activation itself waits for a product this
