@@ -1,8 +1,8 @@
-We are Jainav Infotech Private Limited. This page explains how cancelling and refunds work if you buy a paid plan on this website. In short: ask within 7 days of purchase and we refund you for any reason. After that, we fix or refund anything defective, deficient, not genuine, not as described or agreed, not delivered or delivered late. Nothing here takes away a right the law gives you, including under the Consumer Protection Act.
+We are Jainav Infotech Private Limited. This page explains how cancelling and refunds work if you buy a paid plan on this website. In short: ask within 7 days of purchase and we refund you for any reason. After that, we fix or refund, as you choose, anything defective, deficient, not genuine, not as described or agreed, not delivered or delivered late. Nothing here takes away a right the law gives you, including under the Consumer Protection Act.
 
 ## Who this page covers
 
-It applies whether you buy for yourself or for a business. It does not cover project work we agree separately, or anything bought on a product's own website, such as [menumesh.in](https://menumesh.in) or [clokrix.jainavinfotech.in](https://clokrix.jainavinfotech.in). For a purchase on a product's own website, follow that website's policy, or [contact us](/contact?topic=support) if you cannot find it.
+It applies whether you buy for yourself or for a business. It does not cover project work we agree separately, or anything bought on a product's own website, such as [menumesh.in](https://menumesh.in) or [clokrix.jainavinfotech.in](https://clokrix.jainavinfotech.in), even when we are the seller there. For a purchase on a product's own website, follow that website's policy, which can differ from this one, or [contact us](/contact?topic=support) if you cannot find it.
 
 Free downloads and anything else we give you free involve no payment, so there is nothing to refund. If a free app gives you trouble, [tell us](/contact?topic=support).
 
@@ -25,7 +25,7 @@ After that window, we will still put it right if the license or software is:
 - not as described or not as agreed
 - not delivered, or delivered late (see [how delivery works](/legal/shipping-delivery))
 
-We can fix the problem or refund you. If we cannot fix it within a reasonable time, or the fix does not work, we refund you. Where the law lets you choose a refund instead of a fix, the choice is yours.
+You choose whether we fix the problem or refund you. If you choose a fix and we cannot fix it within a reasonable time, or the fix does not work, you can still choose a refund.
 
 A duplicate payment is always refunded. If it is on the same order, the order and license stay as they are, and we email you once it is done. There is no credit note, because that payment has no invoice. If it created a second order, we refund that order as below, and only its license is affected.
 
@@ -39,7 +39,7 @@ We aim to answer within 4 working days, and never later than one month.
 
 We handle each request by hand, and our system starts no refund on its own.
 
-The money goes back to your original payment method through Razorpay, our checkout's payment service. We start the refund within 7 days of approving it, and banks usually take 5 to 10 working days more. If the refund is for a case we always put right, we aim to get the money to you within 30 days of your request. {{CONFIRM_WITH_LAWYER}} If the original method can no longer take it, we arrange another route with you.
+The money goes back to your original payment method through Razorpay, our checkout's payment service. We start the refund within 7 days of approving it, and banks usually take 5 to 10 working days more. If the refund is for a case we always put right, we get the money to you within 30 days of your request. If the original method can no longer take it, we arrange another route with you.
 
 When Razorpay confirms the refund has been processed:
 
@@ -58,7 +58,7 @@ Nothing on this page stops you raising a dispute or chargeback with your bank.
 
 When a dispute opens on a paid order's payment, the order shows as Disputed in your account, and we suspend its active license and email you. A suspended key cannot be activated. A dispute on a duplicate payment changes neither the order nor the license.
 
-When the dispute ends, the order stops showing Disputed: it goes back to Paid or Partly refunded, or shows Reversed by your bank if the bank returned your money. The license does not change by itself. It stays suspended until we reinstate or revoke it, and we email you either way. If the dispute ends with your money returned, we can revoke it.
+When the dispute ends, the order stops showing Disputed: it goes back to Paid or Partly refunded, or shows Reversed by your bank if the bank returned your money. The license does not change by itself. It stays suspended until we reinstate or revoke it, and we email you either way. If the dispute ends with the payment staying with us, we reinstate it, unless our Terms of Service give another reason to revoke it. If it ends with your money returned, we can revoke it.
 
 ## Contact and complaints
 

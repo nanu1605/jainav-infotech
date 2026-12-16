@@ -739,7 +739,7 @@ The restore test and a real restore put the backup private key on a ramfs. Each 
 
 - **The CA's answer, through Tanishq:** every sale carries GST at 18%, from the first one, under SAC 998313.
 - **In the repository:** the seed fills `sacCode` with 998313, and the Commerce settings field names it. "Charge GST" stays off in the seed, so local runs and the store e2e keep their tax-free checkout ("We don't charge GST at the moment"). A real database turns it on by hand, with the rate at 18: Settings → Commerce settings, Owner only, after the company GSTIN is in Site settings. The store on this site is still closed, so nothing a visitor sees changes.
-- **Still open with the CA:** the export treatment (`{{CONFIRM_WITH_CA}}`), the invoice format and signature line, how long orders and invoices are kept (the Privacy draft's `{{CONFIRM_WITH_CA}}`), credit notes, CGST rule 56, lost chargebacks and the report's columns.
+- **Still open with the CA:** the export treatment (`{{CONFIRM_WITH_CA}}`), the invoice format and signature line, how long orders and invoices are kept (the Privacy page's "at least eight financial years" holds whatever the answer, see "Legal pages approved"), credit notes, CGST rule 56, lost chargebacks and the report's columns.
 
 ## DMARC at quarantine (2026-12-11)
 
@@ -791,6 +791,17 @@ A draft of MenuMesh's page, in English and Hindi, went to MenuMesh on 2026-12-11
 - **Done on 2026-12-15:** staging (02:35 IST) and production (03:06 IST, after v1.0.1 was deployed at 02:50 IST) were edited by hand to the seed's copy in both languages and published, and both were checked against the seed.
 - **A local database seeded earlier keeps the old page too:** edit it the same way, or start over (an empty database, then `pnpm payload migrate`, `pnpm seed` and `pnpm seed:publish`).
 - **Test:** `tests/integration/seed.test.ts` creates the seed's MenuMesh under a slug of its own and pins its links, card titles and closing band in both languages, that the Hindi update sets addresses only where the Hindi patch does, and that publishing points the short link's Hindi destination at `https://menumesh.in/hi`.
+
+## Legal pages approved (2026-12-16)
+
+- **The Owner approved the revised legal texts on 2026-12-16.** No `{{PLACEHOLDERS}}` are left in the six pages.
+- **Scope:** Privacy, Terms and Refunds each cover this website, jainavinfotech.in. A product's own website (menumesh.in, clokrix.jainavinfotech.in) has its own terms and policies, even where the company sells there.
+- **Privacy:** "We do not sell your personal data" (confirmed by the Owner as practice); HetrixTools among the recipients, for its uptime checks and the status page; orders, invoices and credit notes kept at least eight financial years after the one they relate to (Companies Act s.128(5)), which stays true whatever the CA answers about record keeping; the backup key kept neither on the server nor with the backups.
+- **Terms:** Indore's courts only for disputes that may be brought there, with every consumer route left open; a severability line; a dispute on a payment can suspend the license it paid for, and money returned through the dispute can lead to revoking it; the EULA accepted at checkout is the one for the product bought.
+- **Refunds:** in the cases we always put right, the money reaches the buyer within 30 days of the request (CPA s.2(47)(viii)); after the refund window the buyer chooses between a fix and a refund; a license suspended for a dispute is reinstated when the payment stays with us, unless the Terms give another reason to revoke it.
+- **Kept as they were:** the 7-day refund window, grievances acknowledged in 48 hours and resolved in one month, the complaint copy sent with the Grievance Officer's first reply, and the server-log and analytics periods.
+- **Servers get the new text with `pnpm seed:legal-refresh`** (`scripts/seed/legal-refresh.ts`, [server.md §8](runbooks/server.md#8-one-off-commands)), because the seed never overwrites a document. It writes nothing without `apply`. With it, it saves a new draft of each page that has never been published and whose text differs; published pages change in the admin. It compares the rich text without the random `id` the Markdown converter gives every link.
+- **Publishing waits for a native Hindi read** of the changed sentences. Then the Owner publishes all six pages together, which counts as approval (spec §8.13), and sets each page's version (the seed's 0.1 marks a draft) and effective date as they go live.
 
 ## Monthly restore tests (from 2026-12)
 

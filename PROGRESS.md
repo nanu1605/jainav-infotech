@@ -77,7 +77,7 @@ In the repository (done; rehearsed locally, see docs/runbooks/server.md#rehearsa
 - [x] Security headers / CSP (§16); `pnpm audit` in CI; Dependabot.
 - [x] VYRO release import (`pnpm import:release`); v0.3.0 verified (SHA-256 `0dacbbaa…25dd3`) and imported into dev as a draft. Unused since 2026-11-27: Clokrix downloads from its own site.
 - [x] Runbooks: `docs/runbooks/` (launch, server, cloudflare, backups, monitoring).
-- [x] Legal drafts in English and draft Hindi (`scripts/seed/legal/`), not yet approved; data map corrected against the code.
+- [x] Legal drafts in English and draft Hindi (`scripts/seed/legal/`), approved by the Owner on 2026-12-16; data map corrected against the code.
 
 On the server and in accounts (needs Tanishq's inputs; order in docs/runbooks/launch.md):
 
@@ -90,7 +90,7 @@ On the server and in accounts (needs Tanishq's inputs; order in docs/runbooks/la
 - [x] Sentry project, Umami website, HetrixTools monitors, heartbeats and status page; an uptime alert arrives. By email, not Telegram: HetrixTools' free plan alerts only by email, and Tanishq chose that over a paid plan on 2026-11-29 (docs/decisions.md, "HetrixTools alerts by email"). The website monitors' test alert on 2026-11-28 arrived. The two website monitors and the status page since 2026-11-28 (docs/runbooks/monitoring.md).
 - [x] A real restore test on the server: passed on 2026-11-29 with the first production backup (2026-11-28T2100Z), both databases and the settings archive (docs/runbooks/backups.md, "Monthly restore test").
 - [x] SPF / DKIM / DMARC; mail-tester ≥ 9/10. Our DMARC record replaced GoDaddy's on 2026-11-28, and the first production mail scored 10/10. It moved to `p=quarantine` on 2026-12-11.
-- [ ] Legal review (docs/decisions.md, "Legal drafts"): blanks filled, then the Owner publishes every legal page (§8.13; the seed has had no EULA since 2026-11-27). Final content check. The company blanks and the refund window (7 days) are filled (2026-11-26); the lawyer's and the CA's are left.
+- [ ] Legal review (docs/decisions.md, "Legal drafts"): blanks filled, then the Owner publishes every legal page (§8.13; the seed has had no EULA since 2026-11-27). Final content check. The company blanks and the refund window (7 days) were filled on 2026-11-26; on 2026-12-16 the Owner approved the revised texts, which leave no blank (docs/decisions.md, "Legal pages approved"). Left: a native Hindi read, the servers' drafts (`pnpm seed:legal-refresh`), then the Owner publishes all six pages together.
 - [x] Clokrix (formerly VYRO) download: done by linking to the Clokrix site's download, `https://clokrix.jainavinfotech.in/download`, which always serves the newest build; nothing is imported (2026-11-27, docs/decisions.md "Clokrix sells on its own site").
 - [x] Staging's Clokrix updated to the new seed (Tanishq, 2026-11-27, with the steps in docs/decisions.md, "Clokrix sells on its own site"): `/products/clokrix` shows Visit Clokrix, Buy Pro and Download, `/clokrix`, `/vyro` and `/products/vyro` redirect to it, `/go/clokrix` opens the Clokrix site, and Custom software & SaaS lists Clokrix again.
 - [x] From the Clokrix team (2026-11-27, for version 2.5.5): the version-0.2 CPU figure is gone, motherboard sensors cover boards with Nuvoton or ITE chips, fan and pump control stays on the MSI B650M GAMING PLUS WIFI, and setup installs PawnIO and PresentMon. The seed's page now groups its features into Free and Pro (docs/decisions.md, "Clokrix sells on its own site").

@@ -1,4 +1,4 @@
-We are Jainav Infotech Private Limited, CIN U62099MP2026PTC087972. We collect and keep the personal data described here. This policy covers this website, our store and our licensing service. It does not cover what an app does on your device. MenuMesh, Clokrix and Baby have or will have their own websites and policies. If you use one and cannot find its policy, [ask us](/contact?topic=support).
+We are Jainav Infotech Private Limited, CIN U62099MP2026PTC087972. We collect and keep the personal data described here. This policy covers this website, jainavinfotech.in, including its store and licensing service. It does not cover what an app does on your device, or a product's own website, such as [menumesh.in](https://menumesh.in) or [clokrix.jainavinfotech.in](https://clokrix.jainavinfotech.in). MenuMesh, Clokrix and Baby have or will have their own websites and policies, and each website's policy covers what is collected there. If you use one and cannot find its policy, [ask us](/contact?topic=support).
 
 In short: we use your data to reply to you, run your account, orders and licenses if you have them, keep this site working and see how it is used, and, only if you choose, email you news. Some is collected even if you only read our pages (see Technical data). The companies under Who receives it get some of it. To ask what we hold, correct it, ask us to delete it or complain, use [Privacy Requests and Grievances](/legal/privacy-requests).
 
@@ -34,7 +34,9 @@ If you create an account or buy a paid plan:
 
 ### Licenses and trials
 
-If you hold a license or use a trial through our licensing service:
+This website does not handle Clokrix licenses, devices or trials. For those, see Clokrix's own website and its policy.
+
+If you hold a license or use a trial through this website's licensing service:
 
 - **License:** the key (stored as a hash, an encrypted copy and its last four characters), product, plan, status, update period, your account and order, and staff notes. Why: to provide the license, show your key and give support.
 - **Devices:** a device identifier (stored only as a hash), device name, operating system, app version, and first-seen, last-seen and deactivation times. Why: to apply the device limit, show your devices and email you about new activations. Anyone with your key who reaches the limit can see your active devices' names and last-seen times, so keep it private.
@@ -52,6 +54,8 @@ For cookies and browser storage, see the [Cookie Policy](/legal/cookies).
 
 ## Who receives it
 
+We do not sell your personal data.
+
 - **Our staff:** all staff can see form data and CVs and download form data as a file. Only owner and support staff see privacy requests, accounts, orders and licenses. If you gave a phone number, staff may call or WhatsApp you to reply.
 - **Cloudflare:** all site traffic is decrypted there and encrypted again, so it handles your IP address, browser details and everything you send, to deliver and protect the site. It also stores CVs, invoice PDFs and encrypted backups.
 - **Hostinger:** runs the server that holds our database and logs.
@@ -60,6 +64,7 @@ For cookies and browser storage, see the [Cookie Policy](/legal/cookies).
 - **Razorpay:** only when you pay. It receives the amount, order number, your name, email and phone, and what you enter in its window.
 - **Telegram:** staff alerts such as the form type, job, budget band, or order or ticket number, with no contact details or messages.
 - **Sentry:** when switched on, the error reports described under Technical data.
+- **HetrixTools:** checks that our site is up, and these checks give it none of your data. It also runs our status page at status.jainavinfotech.in. If you open that page, HetrixTools gets your IP address and browser details.
 - **Google Maps:** only after you click Show map on the [contact page](/contact). Google then gets your IP address and browser details.
 - **WhatsApp:** nothing from this website until you click a WhatsApp button, whose message can include the page address.
 - **Video and scheduling services:** an embedded video or calendar on a product page loads as it nears your screen, without a click, giving that service your IP address and browser details. A booking link sends nothing until you click it.
@@ -67,7 +72,7 @@ For cookies and browser storage, see the [Cookie Policy](/legal/cookies).
 
 ## Outside India
 
-Our server is in Mumbai, India. We ask Cloudflare to store files in its Asia-Pacific region, which can be outside India. The other providers named here may also handle your data in other countries, which we cannot yet list in full.
+Our server is in Mumbai, India. We ask Cloudflare to store files and backups in its Asia-Pacific region, which can be outside India. Companies named under Who receives it, such as Cloudflare, Resend, GoDaddy, Sentry, Telegram, Google and WhatsApp, may also handle your data in other countries. Who receives it describes what each one gets.
 
 ## How long we keep it
 
@@ -75,7 +80,7 @@ Our server is in Mumbai, India. We ask Cloudflare to store files in its Asia-Pac
 - **Privacy requests:** kept as a record, with no fixed period or automatic deletion yet.
 - **Sign-in codes, sessions and abuse limits:** codes last 10 minutes, sessions about 30 days after last use or until you sign out, and abuse-limit records about two hours. Automatic jobs remove them.
 - **Store account:** your details until you delete the account, then a basic record with no end date. Inactive accounts do not expire.
-- **Orders, invoices and credit notes:** as long as tax and company law require, currently eight financial years {{CONFIRM_WITH_CA}}. Deletion after that is a target, not an automatic job.
+- **Orders, invoices and credit notes:** as long as tax and company law require, which is at least eight financial years from the end of the financial year they relate to. Deletion after that is a target, not an automatic job.
 - **What we keep of Razorpay's payment messages:** a daily job deletes it 90 days after receipt.
 - **License, device and trial records:** no end date at present, so a license keeps working and a device cannot restart a trial.
 - **Server logs:** about six months (between 180 and 187 days).
@@ -88,7 +93,7 @@ Our server is in Mumbai, India. We ask Cloudflare to store files in its Asia-Pac
 - Connections to the site use HTTPS.
 - Our admin area needs a staff login and a separate Cloudflare check.
 - CVs and invoice PDFs are in private storage, and staff reach them through links that last 5 minutes.
-- Backups are encrypted, with the key kept offline.
+- Backups are encrypted, and the key that opens them is kept neither on our server nor with the backups.
 - Access controls protect the live database.
 
 We will tell you and the authorities about a personal data breach as the law requires.
