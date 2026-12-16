@@ -17,7 +17,7 @@ Phase 6 in order (spec §20). Each step names who does it. Details are in the ot
       `scripts/seed/legal/`; `pnpm seed:legal-refresh` brings a server's unpublished drafts up to
       date ([server.md §8](server.md#8-one-off-commands)); staging and production were refreshed
       on 2026-12-16, and the Owner published all six that day (version 1.0). Their Hindi status
-      stays Draft until it is marked Ready.
+      is Ready, and the Terms version in Commerce settings matches.
       There is no EULA to review: since 2026-11-27 Clokrix is sold and licensed on its own site,
       and the seed has no EULA ([decisions](../decisions.md), "Clokrix sells on its own site").
 
