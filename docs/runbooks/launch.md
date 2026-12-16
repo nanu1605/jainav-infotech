@@ -161,7 +161,10 @@ steps are in [server.md](server.md) and [edge.md](edge.md); this list gives the 
 - [x] mail-tester scores at least 9/10, and the emails' header icon shows in the first production
       mail. mail-tester gave 10/10 on 2026-11-28, and the icon showed in a production newsletter
       confirmation in Gmail on 2026-11-29.
-- [ ] The pages Razorpay checks are live (step 9).
+- [ ] The pages Razorpay checks are live (step 9). On 2026-12-16, About us, Contact us, Terms,
+      Privacy, Refunds and Shipping were live in English and Hindi. Pricing is not: only a
+      product this store sells gets a pricing page, and there is none yet
+      ([After launch](#after-launch-tanishq)).
 - [x] Lighthouse on the production URLs: `LHCI_BASE_URL=https://jainavinfotech.in pnpm lhci` (spec
       §15; Phase 5 measured locally only). On 2026-11-28: 100 in all four categories, LCP 1.1–1.2 s.
 
