@@ -29,6 +29,7 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed/run.ts",
     "seed:publish": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed/publish.ts",
     "seed:store": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed/store.ts",
+    "seed:legal-refresh": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed/legal-refresh.ts",
     "import:release": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import-release.ts",
     "gen:licensing-keys": "tsx scripts/gen-licensing-keys.ts",
     "license-test-client": "tsx scripts/license-test-client.ts",
