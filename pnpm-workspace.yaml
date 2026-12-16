@@ -24,6 +24,9 @@ overrides:
   # Clears GHSA-cf2h-pxjq-68xw and GHSA-3924-r96c-gp9w on the 11.x line only, which only glob 14
   # uses. Other parents keep minimatch 3 and 10.
   'minimatch@>=11.0.0 <11.0.10': 11.0.10
+  # Clears GHSA-rfgr-cjwv-66j6 on the 6.x line only: Babel (styled-jsx's peer under Next) and the
+  # eslint import and react plugins load semver 6 at build and lint time. semver 7.8.6 is fixed.
+  'semver@>=6.0.0 <6.3.2': 6.3.2
   # Clears GHSA-834v-8h66-3h79 and GHSA-c8p4-j97h-3vg8. An exception to the two-week rule, and
   # outside @lexical/headless's ^20.9.0, but nothing here loads the `./dom` entry that imports it
   # (docs/decisions.md). Drop this once Payload moves to Lexical 0.53 or later, which needs ^21.0.4.
