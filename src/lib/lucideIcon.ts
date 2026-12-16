@@ -45,8 +45,10 @@ export function lucideIcon(name: string | null | undefined): LucideIcon | undefi
 }
 
 /**
- * Whether an exact kebab-case name is a Lucide icon's `current` name, the old name of a
- * `renamed` one (it still renders), or `unknown`.
+ * Whether a lowercase kebab-case name finds a Lucide icon under its `current` component name or
+ * under the old name of a `renamed` one (it still renders), or is `unknown`. Names are matched the
+ * way Lucide turns them into component names, so a hyphen before a digit may be left out:
+ * "gamepad2" finds gamepad-2 and draws the same icon.
  */
 export function lucideNameStatus(name: string): 'current' | 'renamed' | 'unknown' {
   if (!KEBAB.test(name)) return 'unknown'

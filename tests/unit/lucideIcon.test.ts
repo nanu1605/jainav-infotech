@@ -62,6 +62,11 @@ describe('lucideNameStatus', () => {
     expect(lucideNameStatus('not-an-icon')).toBe('unknown')
   })
 
+  it('matches names as Lucide does, so a hyphen before a digit may be left out', () => {
+    expect(lucideNameStatus('gamepad2')).toBe('current')
+    expect(lucideIcon('gamepad2')).toBe(icons.Gamepad2)
+  })
+
   it.each([
     'Shield-Check',
     'shield_check',
@@ -69,7 +74,7 @@ describe('lucideNameStatus', () => {
     'shield check',
     'shield--check',
     '-shield',
-  ])('wants the exact kebab-case name, not %j', (name) => {
+  ])('wants a lowercase kebab-case name, not %j', (name) => {
     expect(lucideNameStatus(name)).toBe('unknown')
   })
 })
