@@ -396,6 +396,12 @@ Since Dependabot alerts were turned on (2026-12-11), they have listed medium and
 - **The tools image keeps every dependency,** development ones included, so these packages are on the production server too. It runs only seed, migration and import commands, which load none of them except fast-uri, through Payload's Ajv.
 - **semver 6.3.2, on the 6.x line only (alert #15, 2026-12-16)** (GHSA-rfgr-cjwv-66j6, a ReDoS in range parsing): an exact override (`semver@>=6.0.0 <6.3.2`) moves the only semver 6 copy up from 6.3.1. Only build and lint tools load it: Babel (`@babel/core`, styled-jsx's optional peer under Next, and eslint-plugin-react-hooks' compiler) and the eslint import and react plugins. Next's server traces include neither Babel nor semver 6, so the app image doesn't carry it, and the app's own semver, 7.8.6, is the advisory's fixed 7.x release. 6.3.2 was 43.6 days old; the resolve, with `minimumReleaseAge` at 14 days, also dropped `@types/fontkit`'s duplicate `@types/node` 24.19.2 for the 24.19.4 already locked.
 
+## A critical Vite advisory (2026-12-17)
+
+- **vite 7.3.8 (alert #16)** (GHSA-p4f5-76q4-ffq7, critical): a Vite dev server reachable over the network runs code it is sent. The advisory came out on 2026-12-16, and CI's audit step, which fails on high and critical advisories in production dependencies, failed with it. pnpm counts Vite as a production dependency because `@sentry/nextjs` brings `@sentry/cloudflare`, which takes Vite as an optional peer, and the project has Vite through its test tools (vitest and vite-tsconfig-paths).
+- **Nothing here starts a Vite dev server.** Next has its own. Vitest runs Vite's transforms inside its own process, and we use neither its browser mode nor its UI. Nothing the app runs imports Vite. The tools image keeps every dependency, so it carries Vite too, but it only runs seed, migration and import commands.
+- **7.3.8 was 37 days old,** so an exact override (`vite@>=7.0.0 <7.3.8`) takes it under the two-week rule. Its dependency ranges are the same as 7.3.7's: the only new lockfile entry is Vite itself, and the other changed lines are peer suffixes.
+
 ## Legal drafts (2026-11-01)
 
 Spec §8.13 has Phase 3 draft the legal pages, but the seed only held a one-line placeholder. All seven now have draft text in English and draft Hindi. They are not approved: the Owner publishes after review, ideally with a lawyer, and publishing counts as approval.
