@@ -12,11 +12,12 @@ Phase 6 in order (spec §20). Each step names who does it. Details are in the ot
   - CIN, registered office, GSTIN; the incorporation date is optional and still unset;
   - phone and email addresses, business days;
   - the Grievance Officer's name and title.
-- [ ] Legal texts: the Owner approved them on 2026-12-16, and no `{{PLACEHOLDERS}}` are left
+- [x] Legal texts: the Owner approved them on 2026-12-16, and no `{{PLACEHOLDERS}}` are left
       ([decisions](../decisions.md), "Legal pages approved"). The texts are in
       `scripts/seed/legal/`; `pnpm seed:legal-refresh` brings a server's unpublished drafts up to
       date ([server.md §8](server.md#8-one-off-commands)); staging and production were refreshed
-      on 2026-12-16. Left: a native Hindi read, then the Owner publishes all six pages together.
+      on 2026-12-16, and the Owner published all six that day (version 1.0). Their Hindi status
+      stays Draft until it is marked Ready.
       There is no EULA to review: since 2026-11-27 Clokrix is sold and licensed on its own site,
       and the seed has no EULA ([decisions](../decisions.md), "Clokrix sells on its own site").
 
