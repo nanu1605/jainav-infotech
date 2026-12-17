@@ -401,6 +401,7 @@ Since Dependabot alerts were turned on (2026-12-11), they have listed medium and
 - **vite 7.3.8 (alert #16)** (GHSA-p4f5-76q4-ffq7, critical): a Vite dev server reachable over the network runs code it is sent. The advisory came out on 2026-12-16, and CI's audit step, which fails on high and critical advisories in production dependencies, failed with it. pnpm counts Vite as a production dependency because `@sentry/nextjs` brings `@sentry/cloudflare`, which takes Vite as an optional peer, and the project has Vite through its test tools (vitest and vite-tsconfig-paths).
 - **Nothing here starts a Vite dev server.** Next has its own. Vitest runs Vite's transforms inside its own process, and we use neither its browser mode nor its UI. Nothing the app runs imports Vite. The tools image keeps every dependency, so it carries Vite too, but it only runs seed, migration and import commands.
 - **7.3.8 was 37 days old,** so an exact override (`vite@>=7.0.0 <7.3.8`) takes it under the two-week rule. Its dependency ranges are the same as 7.3.7's: the only new lockfile entry is Vite itself, and the other changed lines are peer suffixes.
+- **Production has semver 6.3.2 and vite 7.3.8 since v1.0.4 (2026-12-17).** Before that, its tools image held semver 6.3.1 and vite 7.3.7; its app image holds neither.
 
 ## Legal drafts (2026-11-01)
 
@@ -817,6 +818,7 @@ A draft of MenuMesh's page, in English and Hindi, went to MenuMesh on 2026-12-11
 - **Publishing checks the name** (`lucideIconName` in `src/fields/validators.ts`): it must be a Lucide icon's name in lowercase kebab-case, current or old. Names are matched the way Lucide turns them into component names, so a hyphen before a digit may be left out (`gamepad2` passes for `gamepad-2` and draws the same icon). An old name passes because it renders, and because a document saved before a rename must stay publishable. Drafts save without the check (Payload skips validation for drafts), so a mistyped name stops only the publish, with the field marked.
 - **An unknown name still renders nothing,** as before, and the server logs `icon: no Lucide icon is named "…"` once per name and server process (for up to 100 names), so a name that stops working after a Lucide update shows up among the app's warnings.
 - **The seed uses current names only** (`tests/unit/lucideIcon.test.ts`), so a Lucide update that renames a seeded icon fails CI. A major Lucide release may drop old names: before taking one, list the names in the live content (`/api/pages`, `/api/products` and `/api/services` with `depth=0&limit=200&locale=all`, every `icon` key).
+- **In production since v1.0.4 (2026-12-17).** Just before the release, all 50 icon values in production's published content (41 names) were current names and passed the check. Afterwards, 12 pages in English and Hindi drew the same 293 icons as before; only `app-window`, which Lucide 1.85.0 redrew, looks different, on the Clokrix and Baby pages. Drafts that were never published and older versions can't be read without signing in, so a bad name in one of them shows up only when someone publishes it.
 
 ## Monthly restore tests (from 2026-12)
 
