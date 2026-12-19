@@ -1,6 +1,6 @@
 # Personal data map (spec §16, India's DPDP Act)
 
-What the website collects about people, why, where it is kept, who can see it and how long it stays. Update this file whenever a form, collection or third-party service that touches personal data changes. Retention periods are defaults until the legal review (spec §16).
+What the website collects about people, why, where it is kept, who can see it and how long it stays. Update this file whenever a form, collection or third-party service that touches personal data changes. The Privacy Policy states the retention periods: change it whenever one changes ([retention.md](runbooks/retention.md)).
 
 ## Collected through the website (Phase 4)
 

@@ -163,7 +163,7 @@ In the repository (done; see docs/decisions.md, "The store against the legal dra
 
 With inputs (steps in docs/runbooks/retention.md):
 
-- [ ] From the lawyer: a period for closed privacy requests, and for analytics. Then set them and change the Privacy Policy.
+- [ ] Periods for closed privacy requests and for analytics: set them and change the Privacy Policy in the same sitting.
 - [ ] From the CA: the period for orders and invoices, then turn on their removal; how a lost chargeback is recorded.
 
 ### Phase 10 — Store go-live
