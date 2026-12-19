@@ -163,7 +163,7 @@ In the repository (done; see docs/decisions.md, "The store against the legal dra
 
 With inputs (steps in docs/runbooks/retention.md):
 
-- [ ] Periods for closed privacy requests and for analytics: set them and change the Privacy Policy in the same sitting.
+- [x] Periods for closed privacy requests (36 months after closing) and for analytics (396 days), set on 2026-12-20 with Privacy Policy 1.1.
 - [ ] From the CA: the period for orders and invoices, then turn on their removal; how a lost chargeback is recorded.
 
 ### Phase 10 — Store go-live
