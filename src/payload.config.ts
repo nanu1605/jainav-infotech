@@ -3,13 +3,12 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { resendAdapter } from '@payloadcms/email-resend'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import type { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
-import { buildConfig, type RootLivePreviewConfig } from 'payload'
+import { buildConfig, type EmailAdapter, type RootLivePreviewConfig } from 'payload'
 import sharp from 'sharp'
 
 import { contentEditors, staff } from './access/roles'
@@ -51,6 +50,7 @@ import { revalidateCollection } from './hooks/revalidate'
 import { jobs } from './jobs'
 import { outboxAdapter } from './lib/outbox'
 import { watchIdleConnections } from './lib/postgresPool'
+import type { ResendAdapterArgs } from './lib/resend'
 import { docPaths, publicPath, type RoutedCollection } from './lib/routes'
 import { migrations } from './migrations'
 import { auditPlugin } from './plugins/audit'
@@ -114,6 +114,21 @@ const livePreviewURL: NonNullable<RootLivePreviewConfig['url']> = async ({
     locale.code === 'en' ? pagePath : `/${locale.code}${pagePath === '/' ? '' : pagePath}`
   return `${SITE_URL}/api/v1/preview?path=${encodeURIComponent(localized)}`
 }
+
+/**
+ * Resend's adapter (src/lib/resend.ts), loaded at the first send: it is server-only, and outside
+ * Next (the Payload CLI: migrate, seed, run) that package can't be resolved, so a static import
+ * would stop every CLI command.
+ */
+const resendEmail =
+  (args: ResendAdapterArgs): EmailAdapter =>
+  (init) => ({
+    name: 'resend-rest',
+    defaultFromAddress: args.defaultFromAddress,
+    defaultFromName: args.defaultFromName,
+    sendEmail: async (message) =>
+      (await import('./lib/resend')).resendAdapter(args)(init).sendEmail(message),
+  })
 
 const generateURL: GenerateURL = ({ doc, collectionConfig, locale }) => {
   const toPath = collectionConfig?.slug && publicPath[collectionConfig.slug as RoutedCollection]
@@ -243,7 +258,7 @@ export default buildConfig({
   editor: lexicalEditor(),
   // Resend when configured (spec §2); otherwise development writes emails to .outbox/.
   email: process.env.RESEND_API_KEY
-    ? resendAdapter({
+    ? resendEmail({
         apiKey: process.env.RESEND_API_KEY,
         defaultFromAddress: process.env.EMAIL_FROM || '',
         defaultFromName: 'Jainav Infotech',
