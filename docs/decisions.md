@@ -825,6 +825,7 @@ A draft of MenuMesh's page, in English and Hindi, went to MenuMesh on 2026-12-11
 - **Closed privacy requests go 36 months after closing, and Umami's visit data after 396 days.** Privacy Policy 1.1 states both, effective 2026-12-20, and both were set in the same sitting (Settings → Retention settings, and `UMAMI_RETENTION_DAYS` in `/srv/jainav/.env`). Three years covers the two-year limit for consumer complaints with a year to spare and matches the three-year limit for civil claims; 396 days (about 13 months) allows a comparison with the same month a year earlier.
 - **The erasure bullet points to How long we keep it** for the records that stay, privacy requests included.
 - **Hand edits leave a formatting flag.** The admin editor adds `textFormat` to list nodes when it saves, so `pnpm seed:legal-refresh` prints different hashes for the Privacy Policy although its text equals the files: compare with `id` and `textFormat` dropped.
+- **The seed files hold Privacy Policy 1.1, and production's tools image has them since v1.0.5 (2026-12-21).** The live pages had already been edited by hand on 2026-12-20, so the release changed no text.
 
 ## Retries for outbound calls (2026-12-20)
 
@@ -836,6 +837,7 @@ A draft of MenuMesh's page, in English and Hindi, went to MenuMesh on 2026-12-11
 - **Jobs keep their own five retries.** Order, refund, license, device, waitlist and privacy-request emails are sent from Payload jobs, and the adapter's retries run inside each job attempt. The worst case adds about 35 s to a job attempt (three 10 s limits and up to 4.8 s of waits; at most 50 s if Resend asks twice for a 10 s wait), far inside the 12-minute claims ("License and device emails", Phase 8). The idempotency key covers the attempts of one send. A job attempt that fails after them sends again with a new key, so an email that Resend sent while all three answers were lost can still arrive twice, as a lost answer could before. That includes a waitlist email: a failed send releases the address's claim.
 - **Emails sent in `after()`** (sign-in codes, form alerts and auto-replies, license status emails; "Notifications run in `after()`", Phase 4) now get these retries without moving to the queue. A send that still fails is logged, as before.
 - **Send a test to me** (waitlist emails) is the one send a request waits for. It sends both versions one after the other, so when Resend can't be reached the Owner can wait about 70 s for the error (35 s per email). Cloudflare waits 100 s for an answer and Caddy sets no limit. A test changes nothing, so a request cut off would do no harm.
+- **In production since v1.0.5 (2026-12-21).** Before that, production's Turnstile check made one attempt with a 5 s limit, and its emails went through `@payloadcms/email-resend`. The release changed no content: the public API answers were byte-identical before and after it.
 
 ## Monthly restore tests (from 2026-12)
 
