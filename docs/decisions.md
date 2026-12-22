@@ -20,7 +20,7 @@ Non-obvious choices and deviations from `JAINAV_WEBSITE_SPEC.md`. Newest at the 
 
 - **Next.js 16.3.8 instead of 16.2.x (deviation).** The latest stable Payload 3.x is 3.90.2, and `@payloadcms/next@3.90.2` declares `next: >=16.3.3 <17` as a peer dependency, so 16.2.x is unsupported. `create-payload-app@3.90.2` pins 16.3.3; we use the latest patch in that line (16.3.8; 16.4.2 since "October advisories" below; 16.4.6 since "Early updates" below). Spec §0.5: follow the library.
 - **Payload 3.90.2** (3.92.0 since "October advisories" below; 3.93.0 since "Early updates"; 3.94.2 since "Payload 3.94.2 came in before the two-week rule allowed it"). Payload 4 is in beta (`4.0.0-beta.1`); stay on 3.x until 4 is stable.
-- **pnpm 12.** The local toolchain is pnpm 12.4.1; `packageManager` pins it so CI uses the same version. pnpm 12 blocks dependency build scripts unless approved: `pnpm-workspace.yaml` → `allowBuilds` lists `esbuild`, `@swc/core`, `unrs-resolver`, `@parcel/watcher`.
+- **pnpm 12.** The local toolchain is pnpm 12.28.0 (12.4.1 until 2026-12-23); `packageManager` pins it so CI uses the same version. pnpm 12 blocks dependency build scripts unless approved: `pnpm-workspace.yaml` → `allowBuilds` lists `esbuild`, `@swc/core`, `unrs-resolver`, `@parcel/watcher`.
 - **Postgres 17** (`postgres:17-alpine`) for dev and CI; spec requires 16+. Dependabot ignores Postgres majors: the 18 image moves the data directory and can't open 17 data without a dump and restore (or `pg_upgrade`), so a major upgrade is a planned migration, not a version bump.
 - **Build without a database works with plain `next build`.** With `SKIP_DB_AT_BUILD=1` the `[locale]` layout's `generateStaticParams` returns `[]`; Payload routes are dynamic and don't touch the DB at build. Payload's "experimental build mode" fallback was not needed.
 - **`prodMigrations` wired from day one** with an initial migration (`src/migrations/`). Development still uses schema push.
@@ -418,6 +418,16 @@ Next.js 16.5.2 (2026-12-15) is a security release. It fixes eight advisories, fi
 - **Share images have a new renderer.** 16.5.2 draws `/og/*.png` with resvg instead of sharp. On 2026-12-22 the site's and the three products' images looked the same as production's: under 1% of the pixels differed, none strongly.
 - **In production since v1.0.6 (2026-12-22),** with Dependabot's six updates of that week (`next-intl` 4.16.4, `tailwind-merge` 3.7.3, `@hookform/resolvers` 7.0.12, `setup-node` 7.2.0 and the dev tools among them). The release changed no content: the public API answers were byte-identical before and after it.
 - **Next 16.5 has a flaw that our public pages avoid.** On a build made with a database, clicking a link while the page's own part is being prefetched leaves the page blank if that request fails. We saw it on a local build. It has the same cause as vercel/next.js#103027 (open), which reports it for pages with a loading screen. The Docker image builds without a database, so for public pages it prefetches only the route tree, and the click sends a request of its own. Account and checkout pages also prefetch their title. Test this again before building the image with a database, and before the store opens.
+
+## Advisories for pnpm and domutils (2026-12-23)
+
+Three advisories came out on 2026-12-22, and CI's audit step failed with them on every branch, whatever it changed: one critical for pnpm itself, which pnpm 12 lists in the lockfile as a dependency, and two high for domutils.
+
+- **pnpm 12.28.0** (GHSA-jg5c-8mvg-5wph, critical, fixed in 12.10.0): a dependency whose version holds `../` could write files outside pnpm's store. It needs the global virtual store, which is off here, and a fresh resolve; CI and the images install from the frozen lockfile. 12.28.0 was 15 days old, the newest release that passes the two-week rule.
+- **domutils 4.1.2** (GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr, high, fixed in 4.1.0): `removeSubsets()` and `getFeed()` do far too much work on hostile documents. domutils comes only with react-email, whose plain-text renderer (`html-to-text`) calls neither function and reads only our own email templates. There is no fix for domutils 3, so an exact override (`domutils@>=1.3.0 <=4.0.2`) takes 4.1.2, 18 days old. That is outside htmlparser2 10's `^3.2.2`, and version 4 ships only as an ES module.
+- **Checked:** the 84 HTML and text outputs of the email tests are byte-identical before and after, and a production build sent through the contact form in both languages made its emails (they stopped only at the missing Resend key).
+- **The lockfile was resolved in two steps,** the override with pnpm 12.4.1 and then the pnpm version, with `minimumReleaseAge` at 14 days for both runs and only Next.js 16.5.2 excluded (the exception above). Done in one step, pnpm 12.28.0 also moved lightningcss and dropped optional peers of the test tools. The only changes are domutils with its helpers (dom-serializer, domelementtype, domhandler and an entities of its own) and pnpm.
+- **Drop the override** once html-to-text moves to htmlparser2 11 or later.
 
 ## Legal drafts (2026-11-01)
 
