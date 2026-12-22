@@ -415,6 +415,7 @@ Next.js 16.5.2 (2026-12-15) is a security release. It fixes eight advisories, fi
   - One is about the build, and its condition holds here (GHSA-ccxq-p9j9-rxm5): `next/font/google` downloads the fonts while the image builds, and trusted certificates from a compromised authority. An attacker would have to intercept GitHub's build machine.
 - **CI and Dependabot didn't report them.** They are published in Next's repository, but GitHub's advisory database, which both read, didn't list them yet on 2026-12-22.
 - **Only `next` and its own `@next/*` packages are under 14 days old.** The lockfile was resolved with pnpm's `minimumReleaseAge` at 14 days for that one run, with only those excluded; every other changed line is a peer suffix. `eslint-config-next` stays at 16.5.1, because 16.5.2 changes only its version number.
+- **Share images have a new renderer.** 16.5.2 draws `/og/*.png` with resvg instead of sharp. On 2026-12-22 the site's and the three products' images looked the same as production's: under 1% of the pixels differed, none strongly.
 - **Next 16.5 has a flaw that our image avoids** (vercel/next.js#103027, open). On a build made with a database, clicking a link while the page's own part is being prefetched leaves the page blank if that request fails. We saw it on a local build. The Docker image builds without a database, so it prefetches only the route tree, and the click sends a request of its own. Test this again before building the image with a database.
 
 ## Legal drafts (2026-11-01)
