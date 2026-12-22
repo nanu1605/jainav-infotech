@@ -19,14 +19,66 @@ export type SeedDoc<S extends CollectionSlug> = {
 
 const draftHi = { hiStatus: 'draft' } as const
 
+// ─── Rich text ───────────────────────────────────────────────────────────────
+
+// Lexical nodes as the admin's editor stores them, for the few lines of rich text in a product's
+// page (the legal pages have Markdown files instead).
+type RichTextNode = { [key: string]: unknown; type: string; version: number }
+const textNode = (text: string): RichTextNode => ({
+  type: 'text',
+  version: 1,
+  text,
+  format: 0,
+  style: '',
+  mode: 'normal',
+  detail: 0,
+})
+const element = (type: string, children: RichTextNode[], rest: Record<string, unknown> = {}) => ({
+  type,
+  version: 1,
+  format: '' as const,
+  indent: 0,
+  direction: null,
+  ...rest,
+  children,
+})
+const link = (label: string, url: string) =>
+  element('link', [textNode(label)], {
+    version: 3,
+    fields: { linkType: 'custom', newTab: false, url },
+  })
+const heading = (text: string) => element('heading', [textNode(text)], { tag: 'h2' })
+const paragraph = (...parts: (string | RichTextNode)[]) =>
+  element(
+    'paragraph',
+    parts.map((part) => (typeof part === 'string' ? textNode(part) : part)),
+    { textFormat: 0, textStyle: '' },
+  )
+const richText = (...children: RichTextNode[]) => ({ root: element('root', children) })
+
+/**
+ * The Hindi words of a rich text, matched to the English nodes by position like any other row:
+ * one list per heading or paragraph, where a string is a piece of text and [label] a link's label.
+ */
+const richTextHi = (...blocks: (string | [string])[][]): HiPatch => ({
+  root: {
+    children: blocks.map((parts) => ({
+      children: parts.map((part) =>
+        typeof part === 'string' ? { text: part } : { children: [{ text: part[0] }] },
+      ),
+    })),
+  },
+})
+
 // ─── Products ────────────────────────────────────────────────────────────────
 
 // Product copy checked against each product's own code, site and releases on 2026-10-16
 // (MenuMesh: its repo and menumesh.in; Baby: nanu1605/baby v6.0.1; Clokrix, then called VYRO:
-// nanu1605/vyro and vyro-releases v0.3.0). Clokrix was rechecked on 2026-11-27 against its own
-// site (clokrix.jainavinfotech.in), the Clokrix team's website copy and the team's answers for
-// version 2.5.5. MenuMesh was rechecked on 2026-12-14 (see its entry). MenuMesh's Hindi follows
-// MenuMesh's own approved words and spelling (ग्राहक, डिश, हिन्दी).
+// nanu1605/vyro and vyro-releases v0.3.0). Clokrix was rechecked on 2026-11-27 (version 2.5.5)
+// and on 2026-12-23 (version 3.6) against its own site (clokrix.jainavinfotech.in), its
+// repository's documents and the Clokrix team's update for this website. MenuMesh was rechecked
+// on 2026-12-14 (see its entry). MenuMesh's Hindi follows MenuMesh's own approved words and
+// spelling (ग्राहक, डिश, हिन्दी).
 export const products: SeedDoc<'products'>[] = [
   {
     en: {
@@ -491,10 +543,10 @@ export const products: SeedDoc<'products'>[] = [
       slug: 'clokrix',
       tagline: 'Know your machine.',
       summary:
-        'A light Windows hardware monitor: animated CPU and GPU speedometers, sensors for each part of your PC, history, health and alerts. It reads the sensors directly, with no other hardware monitoring app.',
+        'A light hardware monitor for Windows and Mac: CPU and GPU speedometers, live sensors, history, health checks, insights and alerts. On Windows it tunes your games too. No other monitoring app needed.',
       type: 'desktop',
       category: 'pc-tools',
-      platforms: ['windows'],
+      platforms: ['windows', 'macos'],
       status: 'live',
       // Clokrix is sold, downloaded and updated on its own site, not here (Tanishq, 2026-11-27).
       hostingMode: 'external',
@@ -502,9 +554,21 @@ export const products: SeedDoc<'products'>[] = [
       accentColor: '#4CC9F0', // Clokrix's app accent
       primaryButton: { type: 'visit' },
       secondaryLinks: [
-        { kind: 'other', label: 'Buy Pro', url: 'https://clokrix.jainavinfotech.in/buy' },
+        // This page sells the Windows key; the Mac's has a page of its own, linked below.
+        {
+          kind: 'other',
+          label: 'Buy Pro for Windows',
+          url: 'https://clokrix.jainavinfotech.in/buy',
+        },
         // Always the newest build, the one the app updates from.
-        { kind: 'other', label: 'Download', url: 'https://clokrix.jainavinfotech.in/download' },
+        {
+          kind: 'other',
+          label: 'Download for Windows',
+          url: 'https://clokrix.jainavinfotech.in/download',
+        },
+        // The page, not the disk image: it says how to open Clokrix the first time, and sells the
+        // Mac's key.
+        { kind: 'other', label: 'Clokrix for Mac', url: 'https://clokrix.jainavinfotech.in/mac' },
       ],
       featured: true,
       sortOrder: 2,
@@ -514,31 +578,49 @@ export const products: SeedDoc<'products'>[] = [
           blockType: 'productHero',
           eyebrow: 'Clokrix by Jainav',
           heading: 'Know your machine.',
-          subheading: 'Live temperatures, fan speeds, voltages and clocks in a light, fast app.',
+          subheading:
+            'Live temperatures, clocks and fan speeds, with history, health and insights, in one light app for Windows and Mac. On Windows it also measures frame rates, tunes your games and saves clips of them.',
           animation: 'vyro',
         },
-        // The Clokrix team's answers for 2.5.5 (2026-11-27): Free is the Dashboard and Settings,
-        // everything else is Pro, so the grids say which is which.
+        // The seed uploads the pictures (clokrixScreenshots, below) and puts them in here.
+        { blockType: 'screenshots', heading: 'Inside Clokrix on Windows', images: [] },
+        // Free is the Dashboard and Settings, everything else is Pro, and only some of Pro works
+        // on a Mac, so the grids say which is which.
         {
           blockType: 'featureGrid',
-          heading: 'Free: your PC at a glance',
+          heading: 'Free: your computer at a glance',
+          intro: 'The Dashboard and Settings are free, on Windows and on Mac.',
           items: [
             {
               icon: 'gauge',
               title: 'Live dashboard',
-              text: 'Animated CPU and GPU speedometers and every sensor, with layouts you edit.',
+              text: 'Animated CPU and GPU speedometers and live readings, in layouts you edit.',
             },
             {
               icon: 'thermometer',
               title: 'Temperatures',
-              text: 'GPU and drives. CPU on AMD Ryzen and Intel Core. DDR5 memory on Ryzen 7000 and later, and DDR4 modules that have a sensor on AM4 and Intel 12th to 14th gen. The motherboard on boards with Nuvoton or ITE chips.',
+              text: 'On Windows: GPU and drives. CPU on AMD Ryzen and Intel Core. DDR5 memory on Ryzen 7000 and later, and DDR4 modules that have a sensor on AM4 and Intel 12th to 14th gen. The motherboard on boards with Nuvoton or ITE chips.',
             },
             {
               icon: 'fan',
               title: 'Fan and pump speeds',
-              text: 'GPU fans, plus motherboard fans and pumps on boards with Nuvoton chips (many MSI, most ASUS, many ASRock) or ITE chips (Gigabyte).',
+              text: 'On Windows: GPU fans, plus motherboard fans and pumps on boards with Nuvoton chips (many MSI, most ASUS, many ASRock) or ITE chips (Gigabyte).',
             },
-            { icon: 'zap', title: 'Voltages and clocks' },
+            {
+              icon: 'zap',
+              title: 'Voltages and clocks',
+              text: 'Voltages on Windows, clocks on Windows and Mac.',
+            },
+            {
+              icon: 'laptop',
+              title: 'On a Mac',
+              text: 'The chip’s load, clocks, temperatures and power, fan speeds where it has fans, memory, storage and network, as macOS gives them.',
+            },
+            {
+              icon: 'palette',
+              title: 'A window of glass',
+              text: 'Choose how much of what’s behind the window shows, Frosted or Clear, and any accent colour.',
+            },
             {
               icon: 'scan-search',
               title: 'Reads sensors directly',
@@ -546,45 +628,92 @@ export const products: SeedDoc<'products'>[] = [
             },
             {
               icon: 'feather',
-              title: 'Light on your PC',
-              text: 'It animates only while readings change, pauses its window when closed to the tray, and shows its own CPU and memory use on the Dashboard.',
+              title: 'Light on your computer',
+              text: 'It animates only while readings change, and shows its own CPU and memory use on the Dashboard. On Windows, it pauses its window when closed to the tray.',
             },
           ],
         },
         {
           blockType: 'featureGrid',
-          heading: 'Pro: every part of Clokrix',
-          intro: 'Every PC gets Pro free for 7 days from Clokrix’s first start.',
+          heading: 'Pro: on Windows and Mac',
+          intro:
+            'Every PC and Mac gets Pro free for 7 days from Clokrix’s first start, with no card needed.',
           items: [
-            { icon: 'cpu', title: 'Full system information' },
-            { icon: 'monitor', title: 'Single and multi-monitor details' },
+            {
+              icon: 'heart-pulse',
+              title: 'Health checks and alerts',
+              text: 'What needs a look, in plain words. Set a limit for any sensor and get a notification when a reading crosses it. On Windows, also why the PC restarted.',
+            },
+            {
+              icon: 'lightbulb',
+              title: 'Insights and a Performance Score',
+              text: 'What is unusual and why, and a score from the past week with what each fix would add to it.',
+            },
             {
               icon: 'chart-line',
               title: '7 days of history',
-              text: 'Charts from the last 5 minutes to the last 7 days, recorded by the Clokrix Sensor Service even while the app is closed. Free keeps recording too, so your history is there when you get Pro.',
+              text: 'Charts from the last 5 minutes to the last 7 days. On Windows, the Clokrix Sensor Service records them even while the app is closed. Free keeps recording too, so your history is there when you get Pro.',
             },
             {
-              icon: 'bell',
-              title: 'Health checks and alerts',
-              text: 'Set a limit for any sensor and get a Windows notification when a reading crosses it.',
+              icon: 'calendar-check',
+              title: 'Weekly report',
+              text: 'On Monday mornings: your score then and now, the hottest moment and what’s worth a look.',
             },
             {
-              icon: 'sliders-horizontal',
-              title: 'Fan control and GPU tuning',
-              text: 'Your own fan curves and GPU tuning, with safety limits. One click returns the fans to the BIOS settings and the GPU to stock. Fan and pump control on the MSI B650M GAMING PLUS WIFI for now, with more boards as each is checked.',
+              icon: 'settings-2',
+              title: 'Windows and macOS settings',
+              text: 'Change power and sleep, displays, startup apps, sound, Wi-Fi and DNS from Clokrix. Every change is listed with what it was before, and an Undo.',
             },
-            { icon: 'app-window', title: 'Desktop widgets' },
-            { icon: 'smartphone', title: 'Phone app', text: 'Your PC’s readings on your phone.' },
+            {
+              icon: 'cpu',
+              title: 'Every part of your computer',
+              text: 'Processes, storage, network, displays and devices, and what a laptop’s battery still holds of its first capacity. On Windows, also your PC in 3-D with its temperatures.',
+            },
+            {
+              icon: 'timer',
+              title: 'Benchmark',
+              text: 'Measures your computer against itself: processor, graphics, memory and storage.',
+            },
+            {
+              icon: 'app-window',
+              title: 'Desktop widgets',
+              text: 'Live readings on your desktop.',
+            },
+            {
+              icon: 'smartphone',
+              title: 'Phone app',
+              text: 'Readings, alerts and controls on your phone, at home or away.',
+            },
           ],
         },
         {
           blockType: 'featureGrid',
-          heading: 'Pro: made for gaming',
+          heading: 'Pro on Windows: made for gaming',
           items: [
             {
               icon: 'gamepad-2',
               title: 'Frame rate and overlay',
               text: 'FPS, 1% lows and frame time, measured with Intel’s PresentMon. The overlay shows over borderless and windowed games, not exclusive fullscreen, and nothing is injected into the game.',
+            },
+            {
+              icon: 'wand-sparkles',
+              title: 'Game tuning',
+              text: 'Set the FPS you want. When a game runs under it, Clokrix says what holds it back, suggests what to change and tunes the game at the press of a button. One Undo puts it all back.',
+            },
+            {
+              icon: 'search-check',
+              title: 'Hidden slowdown check',
+              text: 'Finds what quietly costs every game speed: memory below its rated speed, a display below its fastest refresh rate, an old graphics driver and more. Each says how to put it right.',
+            },
+            {
+              icon: 'library-big',
+              title: 'Game library',
+              text: 'Your Steam, Epic Games, GOG and Ubisoft Connect games in one place. Play starts one through its store. Tune and play gives it Windows’ fastest settings first.',
+            },
+            {
+              icon: 'clapperboard',
+              title: 'Game clips',
+              text: 'Press Alt + F8 and the last moments of your game become a video, with its sound. It’s off until you turn it on, and clips stay on your PC.',
             },
             {
               icon: 'repeat',
@@ -596,7 +725,37 @@ export const products: SeedDoc<'products'>[] = [
               title: 'Session replay',
               text: 'Replay your last 100 game sessions: frame rate, frame time, usage, temperatures and power on one timeline, with markers for drops, stutters and heat or power limits.',
             },
-            { icon: 'timer', title: 'Benchmark' },
+            {
+              icon: 'steering-wheel',
+              title: 'Your phone as a steering wheel',
+              text: 'Hold it sideways and turn. Racing games see a controller, with the pedals under your thumbs.',
+            },
+            {
+              icon: 'keyboard',
+              title: 'Lights in your game’s colour',
+              text: 'Your keyboard and case take the colour glowing most on the screen, through OpenRGB or MSI Center.',
+            },
+          ],
+        },
+        {
+          blockType: 'featureGrid',
+          heading: 'Pro on Windows: your whole PC',
+          items: [
+            {
+              icon: 'brush-cleaning',
+              title: 'Bloatware',
+              text: 'How many unwanted apps and services are running, and the memory they use. Choose which to stop, turn off or remove. Your own programs and Windows’ security are never listed.',
+            },
+            {
+              icon: 'monitor',
+              title: 'Sensor screen',
+              text: 'Live readings full screen on a second or in-case display: large dials, the time, and the frame rate while you play.',
+            },
+            {
+              icon: 'sliders-horizontal',
+              title: 'Fan control and GPU tuning',
+              text: 'Your own fan curves, and GPU tuning on NVIDIA RTX 20 to 50, AMD Radeon RX 6000 to 9000 and Intel Arc cards, with safety limits. One click returns the fans to the BIOS settings and the GPU to stock. Fan and pump control on the MSI B650M GAMING PLUS WIFI for now, with more boards as each is checked. Changes are at your own risk: higher clocks can crash a game or the PC, and may affect the card’s warranty.',
+            },
           ],
         },
         {
@@ -606,26 +765,38 @@ export const products: SeedDoc<'products'>[] = [
             {
               label: 'Windows',
               minimum: 'Windows 10 (21H2) or Windows 11, 64-bit (x64)',
-              recommended: 'Windows 11',
+              recommended: 'Windows 11 22H2 or later, for the see-through window',
             },
+            { label: 'Mac', minimum: 'Apple silicon (M1 or later), macOS 14 Sonoma or later' },
             {
-              label: 'CPU sensors',
+              label: 'CPU sensors on Windows',
               minimum: 'Any 64-bit CPU: usage and clocks',
-              recommended:
-                'AMD Ryzen: also temperature, power and voltage; Intel Core: also temperature',
+              recommended: 'AMD Ryzen or Intel Core: also temperature, power and voltage',
             },
             {
-              label: 'Motherboard sensors',
+              label: 'Motherboard sensors on Windows',
               minimum:
                 'A board with a Nuvoton chip (many MSI, most ASUS, many ASRock) or an ITE chip (Gigabyte)',
               recommended: 'MSI B650M GAMING PLUS WIFI: also fan and pump control',
             },
-            { label: 'Install', minimum: 'Administrator rights' },
-            { label: 'Disk space', minimum: 'Up to 200 MB for history and game sessions' },
+            {
+              label: 'Install',
+              minimum: 'Windows: administrator rights. Mac: allow it once in System Settings',
+            },
+            {
+              label: 'Internet',
+              minimum: 'To turn Pro on. On a monthly plan, also at least once a month',
+            },
+            {
+              label: 'Disk space',
+              minimum: 'Up to 200 MB for history and game sessions, plus any game clips you save',
+            },
           ],
         },
         {
-          // As the Clokrix site's home and /buy pages state them (2026-11-27); Pro is bought there.
+          // As the Clokrix site and its team's update state them (2026-12-23); Pro is bought there.
+          // No tier is highlighted: the badge would recommend Windows over a Mac, or the reverse.
+          // No full-pricing link: the tiers have every price, and each key has a page of its own.
           blockType: 'pricing',
           heading: 'Free and Pro',
           source: 'manual',
@@ -636,30 +807,74 @@ export const products: SeedDoc<'products'>[] = [
               features: [
                 { text: 'The Dashboard, with its layouts and editing, and Settings' },
                 {
-                  text: 'Pro free for 7 days on every PC from Clokrix’s first start, with no card needed',
+                  text: 'Pro free for 7 days on every PC and Mac from Clokrix’s first start, with no card needed. The app counts down the time left',
                 },
               ],
             },
             {
-              name: 'Pro',
-              price: '₹10,000',
-              highlight: true,
+              name: 'Pro for Windows',
+              price: '₹199 a month',
               features: [
-                { text: 'Once, for life, including all taxes ($100 outside India)' },
+                { text: 'Charged automatically every month until you cancel' },
+                { text: 'Or ₹10,000 once, for life. Both prices include all taxes' },
                 {
-                  text: 'Everything in Free, plus health and alerts, insights, history, system details for every part of your PC, gaming, the benchmark, fan control, GPU tuning, desktop widgets, the game overlay, profiles and the phone app',
+                  text: 'Outside India: $5.99 a month, or $100 once, in US dollars, with no tax added',
                 },
+                { text: 'Everything in Free, plus every Pro feature above' },
                 { text: 'One PC at a time: you can move it to another PC once every 30 days' },
-                { text: 'Every update, for good: one payment, not a subscription' },
+                { text: 'Every update for as long as you have Pro' },
+                {
+                  text: 'Cancel a monthly plan at any time, in Clokrix or on its website: Pro stays on until the end of the month you’ve paid for, and the app counts down the time left',
+                },
+                {
+                  text: 'Full refund for any reason if you ask within 3 days of buying, or 14 days if you live in the EU or the UK. On a monthly plan, this covers the first month’s payment only',
+                },
+              ],
+            },
+            {
+              name: 'Pro for Mac',
+              price: '₹299 a month',
+              features: [
+                { text: 'Charged automatically every month until you cancel' },
+                { text: 'Or ₹15,000 once, for life. Both prices include all taxes' },
+                {
+                  text: 'Outside India: $8.99 a month, or $180 once, in US dollars, with no tax added',
+                },
+                {
+                  text: 'Everything in Free, plus the features under “Pro: on Windows and Mac”. Those under “Pro on Windows” don’t work on a Mac',
+                },
+                {
+                  text: 'One Mac at a time, with a licence key of its own: a Windows key doesn’t work on a Mac, nor a Mac key on a PC',
+                },
+                { text: 'The same updates, moves, cancelling and refunds as Pro for Windows' },
               ],
             },
           ],
-          fullPricingUrl: 'https://clokrix.jainavinfotech.in/buy',
+        },
+        {
+          // The Clokrix team asked for links to these pages instead of copies of them.
+          blockType: 'richText',
+          content: richText(
+            heading('Before you buy'),
+            paragraph(
+              'Clokrix Pro is sold by Jainav Infotech on Clokrix’s own website, where its own terms apply. Read the ',
+              link('terms of sale', 'https://clokrix.jainavinfotech.in/terms'),
+              ', the ',
+              link('privacy page', 'https://clokrix.jainavinfotech.in/privacy'),
+              ' and the ',
+              link('refunds page', 'https://clokrix.jainavinfotech.in/refunds'),
+              ', then buy ',
+              link('Pro for Windows', 'https://clokrix.jainavinfotech.in/buy'),
+              ' or ',
+              link('Pro for Mac', 'https://clokrix.jainavinfotech.in/buy?p=mac'),
+              '.',
+            ),
+          ),
         },
         {
           blockType: 'ctaBand',
           heading: 'Get Clokrix',
-          text: 'Clokrix is free to download from its own website. The installer isn’t code-signed yet, so Windows SmartScreen may warn before it runs. Setup also installs the PawnIO driver (CPU, motherboard and memory sensors; it stays if Clokrix is removed) and Intel’s PresentMon (frame rates).',
+          text: 'Clokrix is free to download from its own website. The Windows installer isn’t code-signed yet, so SmartScreen may warn before it runs. Setup also installs the PawnIO driver (CPU, motherboard and memory sensors; it stays if Clokrix is removed) and Intel’s PresentMon (frame rates). On a Mac, Clokrix isn’t notarised by Apple, so macOS asks you to allow it once.',
           useProductButtons: true,
         },
       ],
@@ -667,68 +882,119 @@ export const products: SeedDoc<'products'>[] = [
     hi: {
       tagline: 'अपनी मशीन को जानिए।',
       summary:
-        'Windows के लिए एक हल्का हार्डवेयर मॉनिटर: एनिमेटेड CPU और GPU स्पीडोमीटर, आपके PC के हर हिस्से के सेंसर, हिस्ट्री, हेल्थ चेक और अलर्ट। यह सेंसर सीधे पढ़ता है, किसी दूसरे हार्डवेयर मॉनिटरिंग ऐप के बिना।',
-      secondaryLinks: [{ label: 'Pro ख़रीदें' }, { label: 'डाउनलोड करें' }],
+        'Windows और Mac के लिए एक हल्का हार्डवेयर मॉनिटर: CPU और GPU स्पीडोमीटर, लाइव सेंसर, हिस्ट्री, हेल्थ चेक, इनसाइट्स और अलर्ट। Windows पर यह आपके गेम भी ट्यून करता है। किसी दूसरे मॉनिटरिंग ऐप की ज़रूरत नहीं।',
+      secondaryLinks: [
+        { label: 'Windows के लिए Pro ख़रीदें' },
+        { label: 'Windows के लिए डाउनलोड करें' },
+        { label: 'Mac के लिए Clokrix' },
+      ],
       layout: [
         {
           eyebrow: 'Clokrix, Jainav की ओर से',
           heading: 'अपनी मशीन को जानिए।',
-          subheading: 'लाइव तापमान, फ़ैन स्पीड, वोल्टेज और क्लॉक, एक हल्के और तेज़ ऐप में।',
+          subheading:
+            'लाइव तापमान, क्लॉक और फ़ैन स्पीड, साथ में हिस्ट्री, हेल्थ चेक और इनसाइट्स, Windows और Mac के लिए एक ही हल्के ऐप में। Windows पर यह फ़्रेम रेट भी मापता है, आपके गेम ट्यून करता है और उनकी क्लिप सेव करता है।',
         },
+        { heading: 'Windows पर Clokrix, अंदर से' },
         {
-          heading: 'फ़्री: आपका PC, एक नज़र में',
+          heading: 'फ़्री: आपका कंप्यूटर, एक नज़र में',
+          intro: 'डैशबोर्ड और सेटिंग्स मुफ़्त हैं, Windows पर भी और Mac पर भी।',
           items: [
             {
               title: 'लाइव डैशबोर्ड',
-              text: 'एनिमेटेड CPU और GPU स्पीडोमीटर और हर सेंसर, ऐसे लेआउट में जिन्हें आप बदल सकते हैं।',
+              text: 'एनिमेटेड CPU और GPU स्पीडोमीटर और लाइव रीडिंग, ऐसे लेआउट में जिन्हें आप बदल सकते हैं।',
             },
             {
               title: 'तापमान',
-              text: 'GPU और ड्राइव। AMD Ryzen और Intel Core पर CPU। Ryzen 7000 और उसके बाद के प्रोसेसर पर DDR5 मेमोरी, और AM4 व Intel की 12वीं से 14वीं पीढ़ी पर सेंसर वाले DDR4 मॉड्यूल। Nuvoton या ITE चिप वाले बोर्ड पर मदरबोर्ड।',
+              text: 'Windows पर: GPU और ड्राइव। AMD Ryzen और Intel Core पर CPU। Ryzen 7000 और उसके बाद के प्रोसेसर पर DDR5 मेमोरी, और AM4 व Intel की 12वीं से 14वीं पीढ़ी पर सेंसर वाले DDR4 मॉड्यूल। Nuvoton या ITE चिप वाले बोर्ड पर मदरबोर्ड।',
             },
             {
               title: 'फ़ैन और पंप की स्पीड',
-              text: 'GPU फ़ैन, और Nuvoton चिप (कई MSI, ज़्यादातर ASUS, कई ASRock) या ITE चिप (Gigabyte) वाले बोर्ड पर मदरबोर्ड के फ़ैन और पंप भी।',
+              text: 'Windows पर: GPU फ़ैन, और Nuvoton चिप (कई MSI, ज़्यादातर ASUS, कई ASRock) या ITE चिप (Gigabyte) वाले बोर्ड पर मदरबोर्ड के फ़ैन और पंप भी।',
             },
-            { title: 'वोल्टेज और क्लॉक' },
+            {
+              title: 'वोल्टेज और क्लॉक',
+              text: 'वोल्टेज Windows पर, क्लॉक Windows और Mac दोनों पर।',
+            },
+            {
+              title: 'Mac पर',
+              text: 'चिप का लोड, क्लॉक, तापमान और पावर, फ़ैन हों तो उनकी स्पीड, और मेमोरी, स्टोरेज व नेटवर्क, जैसा macOS बताता है।',
+            },
+            {
+              title: 'काँच जैसी विंडो',
+              text: 'चुनें कि विंडो के आर-पार कितना दिखे, धुँधला (Frosted) या साफ़ (Clear), और एक्सेंट का रंग कौन-सा हो।',
+            },
             {
               title: 'सेंसर सीधे पढ़ता है',
               text: 'किसी दूसरे हार्डवेयर मॉनिटरिंग ऐप की ज़रूरत नहीं।',
             },
             {
-              title: 'आपके PC पर हल्का',
-              text: 'यह तभी एनिमेट करता है जब रीडिंग बदलती है, विंडो को ट्रे में बंद करने पर उसे रोक देता है, और डैशबोर्ड पर अपना CPU और मेमोरी इस्तेमाल दिखाता है।',
+              title: 'आपके कंप्यूटर पर हल्का',
+              text: 'यह तभी एनिमेट करता है जब रीडिंग बदलती है, और डैशबोर्ड पर दिखाता है कि यह ख़ुद कितना CPU और कितनी मेमोरी ले रहा है। Windows पर विंडो को ट्रे में बंद करने पर यह उसे रोक देता है।',
             },
           ],
         },
         {
-          heading: 'प्रो: Clokrix का हर हिस्सा',
-          intro: 'हर PC पर Clokrix के पहली बार शुरू होने से 7 दिन तक प्रो मुफ़्त।',
+          heading: 'प्रो: Windows और Mac पर',
+          intro: 'हर PC और Mac पर Clokrix के पहली बार शुरू होने से 7 दिन तक प्रो मुफ़्त, कार्ड की ज़रूरत नहीं।',
           items: [
-            { title: 'पूरी सिस्टम जानकारी' },
-            { title: 'सिंगल और मल्टी-मॉनिटर जानकारी' },
-            {
-              title: '7 दिन की हिस्ट्री',
-              text: 'पिछले 5 मिनट से 7 दिन तक के चार्ट, जिन्हें Clokrix Sensor Service ऐप बंद होने पर भी रिकॉर्ड करती है। फ़्री वर्ज़न में भी रिकॉर्डिंग चलती रहती है, इसलिए प्रो लेने पर आपकी हिस्ट्री पहले से मौजूद मिलती है।',
-            },
             {
               title: 'हेल्थ चेक और अलर्ट',
-              text: 'किसी भी सेंसर की सीमा तय करें; रीडिंग उसे पार करे तो Windows नोटिफ़िकेशन मिलेगा।',
+              text: 'किस चीज़ पर ध्यान देना है, आसान शब्दों में। किसी भी सेंसर की सीमा तय करें; रीडिंग उसे पार करे तो नोटिफ़िकेशन मिलेगा। Windows पर यह भी कि PC रीस्टार्ट क्यों हुआ।',
             },
             {
-              title: 'फ़ैन कंट्रोल और GPU ट्यूनिंग',
-              text: 'सुरक्षा सीमाओं के साथ अपने फ़ैन कर्व और GPU ट्यूनिंग। एक क्लिक में फ़ैन BIOS सेटिंग पर और GPU स्टॉक सेटिंग पर लौट आते हैं। फ़ैन और पंप कंट्रोल अभी MSI B650M GAMING PLUS WIFI पर; जैसे-जैसे दूसरे बोर्ड जाँचे जाएँगे, वे भी जुड़ते जाएँगे।',
+              title: 'इनसाइट्स और परफ़ॉर्मेंस स्कोर',
+              text: 'क्या असामान्य है और क्यों, और पिछले 7 दिन के हिसाब से एक स्कोर, जिसमें दिखता है कि हर सुधार से वह कितना बढ़ेगा।',
             },
-            { title: 'डेस्कटॉप विजेट' },
-            { title: 'फ़ोन ऐप', text: 'आपके PC की रीडिंग, आपके फ़ोन पर।' },
+            {
+              title: '7 दिन की हिस्ट्री',
+              text: 'पिछले 5 मिनट से 7 दिन तक के चार्ट। Windows पर Clokrix Sensor Service इन्हें ऐप बंद होने पर भी रिकॉर्ड करती है। फ़्री वर्ज़न में भी रिकॉर्डिंग चलती रहती है, इसलिए प्रो लेने पर आपकी हिस्ट्री पहले से मौजूद मिलती है।',
+            },
+            {
+              title: 'साप्ताहिक रिपोर्ट',
+              text: 'हर सोमवार सुबह: आपका स्कोर पहले और अब, कंप्यूटर सबसे ज़्यादा गर्म कब हुआ, और किस पर ध्यान देना चाहिए।',
+            },
+            {
+              title: 'Windows और macOS की सेटिंग्स',
+              text: 'पावर और स्लीप, डिस्प्ले, स्टार्टअप ऐप, साउंड, Wi-Fi और DNS, सब Clokrix से बदलें। हर बदलाव सूची में दिखता है, साथ में यह भी कि पहले क्या था, और Undo से वापस हो जाता है।',
+            },
+            {
+              title: 'आपके कंप्यूटर का हर हिस्सा',
+              text: 'प्रोसेस, स्टोरेज, नेटवर्क, डिस्प्ले और डिवाइस, और यह भी कि लैपटॉप की बैटरी में शुरुआती क्षमता का कितना हिस्सा बचा है। Windows पर आपका PC 3-D में भी, उसके तापमान के साथ।',
+            },
+            {
+              title: 'बेंचमार्क',
+              text: 'प्रोसेसर, ग्राफ़िक्स, मेमोरी और स्टोरेज की परफ़ॉर्मेंस मापता है, और उसकी तुलना आपके ही कंप्यूटर के पिछले नतीजे से करता है।',
+            },
+            { title: 'डेस्कटॉप विजेट', text: 'आपके डेस्कटॉप पर लाइव रीडिंग।' },
+            {
+              title: 'फ़ोन ऐप',
+              text: 'रीडिंग, अलर्ट और कंट्रोल आपके फ़ोन पर, चाहे आप घर पर हों या बाहर।',
+            },
           ],
         },
         {
-          heading: 'प्रो: गेमिंग के लिए',
+          heading: 'Windows पर प्रो: गेमिंग के लिए',
           items: [
             {
               title: 'फ़्रेम रेट और ओवरले',
               text: 'FPS, 1% low और फ़्रेम टाइम, Intel के PresentMon से मापे हुए। ओवरले बॉर्डरलेस और विंडो मोड वाले गेम के ऊपर दिखता है, एक्सक्लूसिव फ़ुलस्क्रीन पर नहीं, और गेम के अंदर कुछ नहीं डाला जाता।',
+            },
+            {
+              title: 'गेम ट्यूनिंग',
+              text: 'तय करें कि आपको कितना FPS चाहिए। गेम उससे कम पर चले, तो Clokrix बताता है कि उसे क्या रोक रहा है, क्या बदलना चाहिए, और एक बटन दबाते ही गेम ट्यून कर देता है। एक Undo से सब पहले जैसा हो जाता है।',
+            },
+            {
+              title: 'धीमेपन की छिपी वजहों की जाँच',
+              text: 'वे चीज़ें ढूँढता है जो चुपचाप हर गेम को धीमा करती हैं: अपनी तय स्पीड से कम पर चल रही मेमोरी, अपने सबसे तेज़ रिफ़्रेश रेट से कम पर चल रहा डिस्प्ले, पुराना ग्राफ़िक्स ड्राइवर और दूसरी चीज़ें। हर एक के साथ उसे ठीक करने का तरीका भी।',
+            },
+            {
+              title: 'गेम लाइब्रेरी',
+              text: 'आपके Steam, Epic Games, GOG और Ubisoft Connect के गेम एक ही जगह। Play बटन गेम को उसके स्टोर से शुरू करता है। Tune and play बटन पहले गेम को Windows की सबसे तेज़ सेटिंग्स देता है, फिर उसे शुरू करता है।',
+            },
+            {
+              title: 'गेम क्लिप',
+              text: 'Alt + F8 दबाएँ, और गेम के पिछले कुछ पल आवाज़ के साथ वीडियो बन जाते हैं। जब तक आप इसे चालू न करें, यह बंद रहता है, और क्लिप आपके PC पर ही रहती हैं।',
             },
             {
               title: 'अपने-आप बदलने वाली गेम प्रोफ़ाइल',
@@ -738,7 +1004,31 @@ export const products: SeedDoc<'products'>[] = [
               title: 'सेशन रीप्ले',
               text: 'अपने पिछले 100 गेम सेशन दोबारा देखें: फ़्रेम रेट, फ़्रेम टाइम, इस्तेमाल, तापमान और पावर एक ही टाइमलाइन पर, फ़्रेम ड्रॉप, स्टटर और हीट या पावर लिमिट के मार्कर के साथ।',
             },
-            { title: 'बेंचमार्क' },
+            {
+              title: 'आपका फ़ोन, स्टीयरिंग व्हील',
+              text: 'फ़ोन को आड़ा पकड़ें और घुमाएँ। रेसिंग गेम को वह एक कंट्रोलर लगता है, और पेडल आपके अँगूठों के नीचे होते हैं।',
+            },
+            {
+              title: 'गेम के रंग की लाइटें',
+              text: 'आपका कीबोर्ड और PC कैबिनेट वही रंग ले लेते हैं जो स्क्रीन पर सबसे ज़्यादा चमक रहा हो, OpenRGB या MSI Center के ज़रिए।',
+            },
+          ],
+        },
+        {
+          heading: 'Windows पर प्रो: आपका पूरा PC',
+          items: [
+            {
+              title: 'ब्लोटवेयर',
+              text: 'कितने अनचाहे ऐप और सर्विस चल रहे हैं और कितनी मेमोरी ले रहे हैं। चुनें कि किसे रोकना, बंद करना या हटाना है। आपके अपने प्रोग्राम और Windows की सिक्योरिटी इस सूची में कभी नहीं आते।',
+            },
+            {
+              title: 'सेंसर स्क्रीन',
+              text: 'दूसरे डिस्प्ले या PC कैबिनेट में लगे डिस्प्ले पर फ़ुल स्क्रीन लाइव रीडिंग: बड़े डायल, समय, और खेलते समय फ़्रेम रेट।',
+            },
+            {
+              title: 'फ़ैन कंट्रोल और GPU ट्यूनिंग',
+              text: 'सुरक्षा सीमाओं के साथ अपने फ़ैन कर्व, और NVIDIA RTX 20 से 50, AMD Radeon RX 6000 से 9000 और Intel Arc कार्ड पर GPU ट्यूनिंग। एक क्लिक में फ़ैन BIOS सेटिंग पर और GPU स्टॉक सेटिंग पर लौट आते हैं। फ़ैन और पंप कंट्रोल अभी MSI B650M GAMING PLUS WIFI पर; जैसे-जैसे दूसरे बोर्ड जाँचे जाएँगे, वे भी जुड़ते जाएँगे। बदलाव आपकी अपनी ज़िम्मेदारी पर हैं: ज़्यादा क्लॉक से गेम या PC क्रैश हो सकता है, और कार्ड की वारंटी पर असर पड़ सकता है।',
+            },
           ],
         },
         {
@@ -747,21 +1037,35 @@ export const products: SeedDoc<'products'>[] = [
             {
               label: 'Windows',
               minimum: 'Windows 10 (21H2) या Windows 11, 64-bit (x64)',
-              recommended: 'Windows 11',
+              recommended: 'आर-पार दिखने वाली विंडो के लिए Windows 11 22H2 या उसके बाद का वर्ज़न',
             },
             {
-              label: 'CPU सेंसर',
+              label: 'Mac',
+              minimum: 'Apple silicon (M1 या उसके बाद), macOS 14 Sonoma या उसके बाद का वर्ज़न',
+            },
+            {
+              label: 'Windows पर CPU सेंसर',
               minimum: 'कोई भी 64-bit CPU: इस्तेमाल और क्लॉक',
-              recommended: 'AMD Ryzen: साथ में तापमान, पावर और वोल्टेज; Intel Core: साथ में तापमान',
+              recommended: 'AMD Ryzen या Intel Core: साथ में तापमान, पावर और वोल्टेज',
             },
             {
-              label: 'मदरबोर्ड सेंसर',
+              label: 'Windows पर मदरबोर्ड सेंसर',
               minimum:
                 'Nuvoton चिप (कई MSI, ज़्यादातर ASUS, कई ASRock) या ITE चिप (Gigabyte) वाला बोर्ड',
               recommended: 'MSI B650M GAMING PLUS WIFI: साथ में फ़ैन और पंप कंट्रोल',
             },
-            { label: 'इंस्टॉल', minimum: 'एडमिनिस्ट्रेटर अनुमति' },
-            { label: 'डिस्क स्पेस', minimum: 'हिस्ट्री और गेम सेशन के लिए 200 MB तक' },
+            {
+              label: 'इंस्टॉल',
+              minimum: 'Windows: एडमिनिस्ट्रेटर अनुमति। Mac: System Settings में एक बार अनुमति दें',
+            },
+            {
+              label: 'इंटरनेट',
+              minimum: 'प्रो चालू करने के लिए। मासिक प्लान में हर महीने कम से कम एक बार भी',
+            },
+            {
+              label: 'डिस्क स्पेस',
+              minimum: 'हिस्ट्री और गेम सेशन के लिए 200 MB तक, और आपकी सेव की गई गेम क्लिप के लिए अलग से',
+            },
           ],
         },
         {
@@ -773,29 +1077,122 @@ export const products: SeedDoc<'products'>[] = [
               features: [
                 { text: 'डैशबोर्ड (उसके लेआउट और एडिटिंग के साथ) और सेटिंग्स' },
                 {
-                  text: 'हर PC पर Clokrix के पहली बार शुरू होने से 7 दिन तक प्रो मुफ़्त, कार्ड की ज़रूरत नहीं',
+                  text: 'हर PC और Mac पर Clokrix के पहली बार शुरू होने से 7 दिन तक प्रो मुफ़्त, कार्ड की ज़रूरत नहीं। ऐप बचा हुआ समय दिखाता रहता है',
                 },
               ],
             },
             {
-              name: 'प्रो',
-              price: '₹10,000',
+              name: 'Windows के लिए प्रो',
+              price: '₹199 प्रति माह',
               features: [
-                { text: 'एक बार, हमेशा के लिए, सभी टैक्स सहित (भारत के बाहर $100)' },
+                { text: 'रद्द करने तक हर महीने भुगतान अपने-आप होता है' },
+                { text: 'या ₹10,000 एक बार, हमेशा के लिए। दोनों कीमतों में सभी टैक्स शामिल हैं' },
                 {
-                  text: 'फ़्री का सब कुछ, साथ में हेल्थ चेक और अलर्ट, इनसाइट्स, हिस्ट्री, आपके PC के हर हिस्से की सिस्टम जानकारी, गेमिंग, बेंचमार्क, फ़ैन कंट्रोल, GPU ट्यूनिंग, डेस्कटॉप विजेट, गेम ओवरले, प्रोफ़ाइल और फ़ोन ऐप',
+                  text: 'भारत के बाहर: $5.99 प्रति माह, या $100 एक बार, अमेरिकी डॉलर में, ऊपर से कोई टैक्स नहीं',
                 },
+                { text: 'फ़्री का सब कुछ, साथ में ऊपर बताए गए सभी प्रो फ़ीचर' },
                 { text: 'एक समय में एक PC पर: हर 30 दिन में एक बार इसे दूसरे PC पर ले जा सकते हैं' },
-                { text: 'हर अपडेट, हमेशा के लिए: एक ही भुगतान, कोई सब्सक्रिप्शन नहीं' },
+                { text: 'जब तक आपके पास प्रो है, तब तक हर अपडेट' },
+                {
+                  text: 'मासिक प्लान कभी भी रद्द करें, Clokrix में या उसकी वेबसाइट पर: जिस महीने का भुगतान हो चुका है, उसके आख़िर तक प्रो चालू रहता है, और ऐप बचा हुआ समय दिखाता रहता है',
+                },
+                {
+                  text: 'ख़रीदने के 3 दिन के अंदर माँगने पर, वजह चाहे जो हो, पूरा रिफ़ंड; अगर आप EU या UK में रहते हैं, तो 14 दिन के अंदर। मासिक प्लान में यह सिर्फ़ पहले महीने के भुगतान पर लागू है',
+                },
+              ],
+            },
+            {
+              name: 'Mac के लिए प्रो',
+              price: '₹299 प्रति माह',
+              features: [
+                { text: 'रद्द करने तक हर महीने भुगतान अपने-आप होता है' },
+                { text: 'या ₹15,000 एक बार, हमेशा के लिए। दोनों कीमतों में सभी टैक्स शामिल हैं' },
+                {
+                  text: 'भारत के बाहर: $8.99 प्रति माह, या $180 एक बार, अमेरिकी डॉलर में, ऊपर से कोई टैक्स नहीं',
+                },
+                {
+                  text: 'फ़्री का सब कुछ, साथ में “प्रो: Windows और Mac पर” वाले फ़ीचर। “Windows पर प्रो” वाले फ़ीचर Mac पर नहीं चलते',
+                },
+                {
+                  text: 'एक समय में एक Mac पर, अपनी अलग लाइसेंस कुंजी के साथ: Windows वाली कुंजी Mac पर नहीं चलती, और Mac वाली कुंजी PC पर नहीं',
+                },
+                { text: 'अपडेट, दूसरे Mac पर ले जाना, रद्द करना और रिफ़ंड: सब Windows वाले प्रो जैसा' },
               ],
             },
           ],
         },
         {
+          content: richTextHi(
+            ['ख़रीदने से पहले'],
+            [
+              'Clokrix Pro को Jainav Infotech, Clokrix की अपनी वेबसाइट पर बेचता है, और वहाँ उसी वेबसाइट की शर्तें लागू होती हैं। पहले ',
+              ['बिक्री की शर्तें'],
+              ', ',
+              ['गोपनीयता पेज'],
+              ' और ',
+              ['रिफ़ंड पेज'],
+              ' पढ़ें, फिर ',
+              ['Windows के लिए प्रो'],
+              ' या ',
+              ['Mac के लिए प्रो'],
+              ' ख़रीदें।',
+            ],
+          ),
+        },
+        {
           heading: 'Clokrix पाएँ',
-          text: 'Clokrix अपनी वेबसाइट पर मुफ़्त डाउनलोड के लिए उपलब्ध है। इंस्टॉलर अभी कोड-साइन नहीं है, इसलिए चलाने से पहले Windows SmartScreen चेतावनी दिखा सकता है। सेटअप PawnIO ड्राइवर (CPU, मदरबोर्ड और मेमोरी के सेंसर के लिए; Clokrix हटाने पर भी यह बना रहता है) और Intel का PresentMon (फ़्रेम रेट के लिए) भी इंस्टॉल करता है।',
+          text: 'Clokrix अपनी वेबसाइट पर मुफ़्त डाउनलोड के लिए उपलब्ध है। Clokrix का Windows वाला इंस्टॉलर अभी कोड-साइन नहीं है, इसलिए चलाने से पहले SmartScreen चेतावनी दिखा सकता है। सेटअप PawnIO ड्राइवर (CPU, मदरबोर्ड और मेमोरी के सेंसर के लिए; Clokrix हटाने पर भी यह बना रहता है) और Intel का PresentMon (फ़्रेम रेट के लिए) भी इंस्टॉल करता है। Mac पर Clokrix, Apple से नोटराइज़ नहीं है, इसलिए macOS एक बार आपसे इसकी अनुमति माँगता है।',
         },
       ],
+    },
+  },
+]
+
+/**
+ * Clokrix's screenshots, from its own site (2026-12-23), made with simulated readings. The seed
+ * uploads them when it creates Clokrix and puts them in its page's "Inside Clokrix" gallery.
+ */
+export const clokrixScreenshots: { file: string; alt: { en: string; hi: string } }[] = [
+  {
+    file: 'clokrix-dashboard.webp',
+    alt: {
+      en: 'The Dashboard: CPU and GPU speedometers over live readings',
+      hi: 'डैशबोर्ड: CPU और GPU स्पीडोमीटर, और उनके नीचे लाइव रीडिंग',
+    },
+  },
+  {
+    file: 'clokrix-gaming.webp',
+    alt: {
+      en: 'Gaming: a game’s frame rates and frame times, and what limits them',
+      hi: 'Gaming: गेम के फ़्रेम रेट और फ़्रेम टाइम, और उन्हें क्या रोक रहा है',
+    },
+  },
+  {
+    file: 'clokrix-insights.webp',
+    alt: {
+      en: 'Insights: the Performance Score in a ring, with how to raise it',
+      hi: 'Insights: एक घेरे में परफ़ॉर्मेंस स्कोर, और उसे बढ़ाने के तरीके',
+    },
+  },
+  {
+    file: 'clokrix-health.webp',
+    alt: {
+      en: 'Health: what needs a look, part by part, and why the PC restarted',
+      hi: 'Health: PC के किस हिस्से पर ध्यान देना है, और PC रीस्टार्ट क्यों हुआ',
+    },
+  },
+  {
+    file: 'clokrix-system.webp',
+    alt: {
+      en: 'System: the power mode and plan, screen and sleep times, and startup apps',
+      hi: 'System: पावर मोड और प्लान, स्क्रीन और स्लीप का समय, और स्टार्टअप ऐप',
+    },
+  },
+  {
+    file: 'clokrix-appearance.webp',
+    alt: {
+      en: 'Settings, Appearance: themes and a colour circle for the accent',
+      hi: 'Settings में Appearance: थीम, और एक्सेंट चुनने के लिए रंगों का घेरा',
     },
   },
 ]
@@ -932,7 +1329,7 @@ export const founder: SeedDoc<'team'> = {
     role: 'Founder',
     // From Tanishq's resume and the MenuMesh and VYRO (now Clokrix) repos (2026-10-16); written
     // without pronouns.
-    bio: 'Tanishq Jain founded Jainav Infotech and builds its products. MenuMesh is a QR table-ordering platform for restaurants, built with Next.js and Supabase, that takes an order from the guest’s phone through the kitchen to a GST bill. Clokrix is a light Windows hardware monitor written in Rust and Svelte, with live sensors, history, health alerts and in-game frame rates. Baby is a voice assistant for Windows that keeps speech recognition and memory on the PC.\n\nBefore Jainav, Tanishq spent a year and a half as a software engineer at Bosch Global Software Technologies in Bangalore, building CI/CD pipelines and moving services to Docker and Kubernetes, then built a complete online counselling platform as a freelancer, from bookings to Razorpay payments. Tanishq was selected for Google Summer of Code 2022 (the PEcAn project) and studied Computer Science and Engineering at Bangalore Institute of Technology.',
+    bio: 'Tanishq Jain founded Jainav Infotech and builds its products. MenuMesh is a QR table-ordering platform for restaurants, built with Next.js and Supabase, that takes an order from the guest’s phone through the kitchen to a GST bill. Clokrix is a light hardware monitor for Windows and Mac, written in Rust and Svelte, with live sensors, history, health alerts and, on Windows, in-game frame rates. Baby is a voice assistant for Windows that keeps speech recognition and memory on the PC.\n\nBefore Jainav, Tanishq spent a year and a half as a software engineer at Bosch Global Software Technologies in Bangalore, building CI/CD pipelines and moving services to Docker and Kubernetes, then built a complete online counselling platform as a freelancer, from bookings to Razorpay payments. Tanishq was selected for Google Summer of Code 2022 (the PEcAn project) and studied Computer Science and Engineering at Bangalore Institute of Technology.',
     quote:
       'If a hardware monitor slows down the game it’s measuring, it isn’t doing its job. I try to hold everything I build to tests that simple.',
     links: [
@@ -944,7 +1341,7 @@ export const founder: SeedDoc<'team'> = {
   },
   hi: {
     role: 'संस्थापक',
-    bio: 'तनिष्क जैन Jainav Infotech के संस्थापक हैं, और इसके प्रोडक्ट इन्हीं के बनाए हैं। MenuMesh रेस्टोरेंट के लिए QR टेबल-ऑर्डरिंग प्लैटफ़ॉर्म है, जो Next.js और Supabase पर बना है और ऑर्डर को ग्राहक के फ़ोन से किचन होते हुए GST बिल तक ले जाता है। Clokrix, Rust और Svelte में लिखा एक हल्का Windows हार्डवेयर मॉनिटर है, जिसमें लाइव सेंसर, हिस्ट्री, हेल्थ अलर्ट और गेम के फ़्रेम रेट दिखते हैं। Baby, Windows के लिए वॉइस असिस्टेंट है, जो स्पीच रिकग्निशन और मेमोरी PC पर ही रखता है।\n\nJainav से पहले तनिष्क ने बेंगलुरु में Bosch Global Software Technologies में डेढ़ साल सॉफ़्टवेयर इंजीनियर के रूप में काम किया: CI/CD पाइपलाइन बनाईं और सर्विसेज़ को Docker और Kubernetes पर चलाया। फिर फ़्रीलांसर के तौर पर एक पूरा ऑनलाइन काउंसलिंग प्लैटफ़ॉर्म बनाया, बुकिंग से लेकर Razorpay पेमेंट तक। Google Summer of Code 2022 (PEcAn प्रोजेक्ट) में तनिष्क का चयन हुआ था, और पढ़ाई Bangalore Institute of Technology से कंप्यूटर साइंस एंड इंजीनियरिंग में की।',
+    bio: 'तनिष्क जैन Jainav Infotech के संस्थापक हैं, और इसके प्रोडक्ट इन्हीं के बनाए हैं। MenuMesh रेस्टोरेंट के लिए QR टेबल-ऑर्डरिंग प्लैटफ़ॉर्म है, जो Next.js और Supabase पर बना है और ऑर्डर को ग्राहक के फ़ोन से किचन होते हुए GST बिल तक ले जाता है। Clokrix एक हल्का हार्डवेयर मॉनिटर है, जो Windows और Mac पर चलता है और Rust व Svelte में लिखा गया है। इसमें लाइव सेंसर, हिस्ट्री और हेल्थ अलर्ट हैं, और Windows पर गेम के फ़्रेम रेट भी दिखते हैं। Baby, Windows के लिए वॉइस असिस्टेंट है, जो स्पीच रिकग्निशन और मेमोरी PC पर ही रखता है।\n\nJainav से पहले तनिष्क ने बेंगलुरु में Bosch Global Software Technologies में डेढ़ साल सॉफ़्टवेयर इंजीनियर के रूप में काम किया: CI/CD पाइपलाइन बनाईं और सर्विसेज़ को Docker और Kubernetes पर चलाया। फिर फ़्रीलांसर के तौर पर एक पूरा ऑनलाइन काउंसलिंग प्लैटफ़ॉर्म बनाया, बुकिंग से लेकर Razorpay पेमेंट तक। Google Summer of Code 2022 (PEcAn प्रोजेक्ट) में तनिष्क का चयन हुआ था, और पढ़ाई Bangalore Institute of Technology से कंप्यूटर साइंस एंड इंजीनियरिंग में की।',
     quote:
       'अगर हार्डवेयर मॉनिटर उसी गेम को धीमा कर दे जिसे वह माप रहा है, तो वह अपना काम ठीक से नहीं कर रहा। मेरी कोशिश रहती है कि मैं जो भी बनाऊँ, वह ऐसी ही सीधी कसौटियों पर खरा उतरे।',
   },

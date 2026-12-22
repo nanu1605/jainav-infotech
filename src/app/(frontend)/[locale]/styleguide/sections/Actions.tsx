@@ -53,8 +53,8 @@ const COPY = {
   copySha: { en: 'Copy SHA-256 checksum', hi: 'SHA-256 चेकसम कॉपी करें' },
   plans: { en: 'Free and Pro plans', hi: 'Free और Pro प्लान' },
   plansHint: {
-    en: 'Clokrix comes in Free and Pro. Pro is a one-time purchase.',
-    hi: 'Clokrix के दो प्लान हैं: Free और Pro। Pro एक ही बार ख़रीदना होता है।',
+    en: 'Clokrix comes in Free and Pro. Pro is paid by the month or once for life.',
+    hi: 'Clokrix के दो प्लान हैं: Free और Pro। Pro हर महीने या एक ही बार में हमेशा के लिए ख़रीदा जा सकता है।',
   },
   rust: { en: 'Rust + Tauri', hi: 'Rust + Tauri' },
   new: { en: 'New', hi: 'नया' },

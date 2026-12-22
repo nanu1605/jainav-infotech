@@ -6,7 +6,7 @@ import config from '@/payload.config'
 import type { Product, ProductFeatureGridBlock } from '@/payload-types'
 
 import { legalPages, products } from '../../scripts/seed/content'
-import { hindiUpdate, legalBody, seed } from '../../scripts/seed/seed'
+import { hindiUpdate, legalBody, seed, withScreenshots } from '../../scripts/seed/seed'
 
 let payload: Payload
 
@@ -82,36 +82,187 @@ describe('seed', () => {
     })
   })
 
-  it('shows Clokrix as an external product that links to its own site', async () => {
+  it("fills Clokrix's page for Windows and Mac, with links to its own site", async () => {
+    const seeded = products.find((doc) => doc.en.slug === 'clokrix')!
+    // Under a slug of its own, like MenuMesh below: the seed never overwrites an older Clokrix.
+    const slug = `clokrix-seed-${Date.now()}`
+    const created = await payload.create({
+      collection: 'products',
+      data: { ...structuredClone(await withScreenshots(payload, seeded.en)), slug },
+      draft: true,
+      locale: 'en',
+      depth: 0,
+      overrideAccess: true,
+    })
+    const gallery = (doc: Product) =>
+      doc.layout?.flatMap((block) =>
+        block.blockType === 'screenshots' ? (block.images ?? []).map((row) => row.image) : [],
+      ) as number[]
+    try {
+      const update = hindiUpdate('products', created, seeded.hi)
+      await payload.update({
+        collection: 'products',
+        id: created.id,
+        locale: 'hi',
+        data: update as Partial<Product>,
+        draft: true,
+        depth: 0,
+        overrideAccess: true,
+      })
+      const read = (locale: 'en' | 'hi') =>
+        payload.findByID({
+          collection: 'products',
+          id: created.id,
+          locale,
+          fallbackLocale: false,
+          draft: true,
+          depth: 0,
+          overrideAccess: true,
+        })
+      const [en, hi] = [await read('en'), await read('hi')]
+
+      const site = 'https://clokrix.jainavinfotech.in'
+      expect(en).toMatchObject({
+        platforms: ['windows', 'macos'],
+        hostingMode: 'external',
+        externalUrl: site,
+        primaryButton: { type: 'visit' },
+        secondaryLinks: [
+          { kind: 'other', label: 'Buy Pro for Windows', url: `${site}/buy` },
+          { kind: 'other', label: 'Download for Windows', url: `${site}/download` },
+          { kind: 'other', label: 'Clokrix for Mac', url: `${site}/mac` },
+        ],
+      })
+      expect(hi.secondaryLinks?.map((link) => link.label)).toEqual([
+        'Windows के लिए Pro ख़रीदें',
+        'Windows के लिए डाउनलोड करें',
+        'Mac के लिए Clokrix',
+      ])
+      // Hindi has no addresses of its own: its page and /go/clokrix?lang=hi use the English ones.
+      expect(hi.externalUrl ?? null).toBeNull()
+      expect(hi.secondaryLinks?.map((link) => link.url ?? null)).toEqual([null, null, null])
+
+      // Display-only tiers; Pro is bought, and Clokrix downloaded, on the Clokrix site.
+      const pricing = (doc: Product) => doc.layout?.find((block) => block.blockType === 'pricing')
+      expect(pricing(en)).toMatchObject({
+        source: 'manual',
+        tiers: [
+          { name: 'Free', price: '₹0' },
+          { name: 'Pro for Windows', price: '₹199 a month' },
+          { name: 'Pro for Mac', price: '₹299 a month' },
+        ],
+      })
+      expect(pricing(hi)).toMatchObject({
+        tiers: [
+          { name: 'फ़्री', price: '₹0' },
+          { name: 'Windows के लिए प्रो', price: '₹199 प्रति माह' },
+          { name: 'Mac के लिए प्रो', price: '₹299 प्रति माह' },
+        ],
+      })
+      // No "See full pricing": /buy shows only the Windows key's prices.
+      expect(pricing(en)?.fullPricingUrl ?? null).toBeNull()
+      // The same amounts in both languages, each on its own tier.
+      for (const doc of [en, hi]) {
+        const amounts = pricing(doc)?.tiers?.map((tier) =>
+          [tier.price, ...(tier.features ?? []).map((feature) => feature.text)]
+            .join(' ')
+            .match(/[₹$][\d,.]*\d/g),
+        )
+        expect(amounts).toEqual([
+          ['₹0'],
+          ['₹199', '₹10,000', '$5.99', '$100'],
+          ['₹299', '₹15,000', '$8.99', '$180'],
+        ])
+      }
+      expect(en.layout?.some((block) => block.blockType === 'download')).toBe(false)
+
+      // The terms, privacy and refunds pages are linked, not copied, in both languages.
+      const richText = (doc: Product) => {
+        const block = doc.layout?.find((b) => b.blockType === 'richText')
+        const json = JSON.stringify(block?.content)
+        return {
+          text: [...json.matchAll(/"text":"([^"]*)"/g)].map((match) => match[1]).join(''),
+          links: [...json.matchAll(/"url":"([^"]*)"/g)].map((match) => match[1]),
+        }
+      }
+      expect(richText(en).text).toBe(
+        'Before you buyClokrix Pro is sold by Jainav Infotech on Clokrix’s own website, where its own terms apply. Read the terms of sale, the privacy page and the refunds page, then buy Pro for Windows or Pro for Mac.',
+      )
+      expect(richText(hi).text).toContain('ख़रीदने से पहले')
+      expect(richText(hi).text).not.toMatch(/Before|Read/)
+      for (const doc of [en, hi]) {
+        expect(richText(doc).links).toEqual([
+          `${site}/terms`,
+          `${site}/privacy`,
+          `${site}/refunds`,
+          `${site}/buy`,
+          // Each key has a page of its own.
+          `${site}/buy?p=mac`,
+        ])
+      }
+
+      // Every English text on the page has a Hindi one of its own.
+      const localized = (value: unknown, path = ''): Record<string, string> =>
+        value && typeof value === 'object'
+          ? Object.assign(
+              {},
+              ...Object.entries(value).map(([key, v]) =>
+                typeof v === 'string'
+                  ? /^(eyebrow|heading|subheading|intro|title|text|label|minimum|recommended|name)$/.test(
+                      key,
+                    ) && { [`${path}${key}`]: v }
+                  : localized(v, `${path}${key}.`),
+              ),
+            )
+          : {}
+      const [enTexts, hiTexts] = [localized(en.layout), localized(hi.layout)]
+      expect(Object.keys(hiTexts)).toEqual(Object.keys(enTexts))
+      const same = Object.values(enTexts).filter((text) => Object.values(hiTexts).includes(text))
+      expect(same.sort()).toEqual(['Mac', 'Windows'])
+
+      // Six pictures, the same rows in both languages, described in each.
+      expect(gallery(en)).toHaveLength(6)
+      expect(gallery(hi)).toEqual(gallery(en))
+      for (const id of gallery(en)) {
+        const { alt } = (await payload.findByID({
+          collection: 'media',
+          id,
+          locale: 'all',
+          depth: 0,
+          overrideAccess: true,
+        })) as unknown as { alt: { en: string; hi: string } }
+        expect(alt.en).toBeTruthy()
+        expect(alt.hi).toMatch(/[\u0900-\u097F]/)
+      }
+
+      // The page publishes: every icon name and address passes the checks.
+      await payload.update({
+        collection: 'products',
+        id: created.id,
+        data: { _status: 'published' },
+        depth: 0,
+        context: { disableRevalidate: true },
+        overrideAccess: true,
+      })
+    } finally {
+      await payload.delete({ collection: 'products', id: created.id, overrideAccess: true })
+      await payload.delete({
+        collection: 'media',
+        where: { id: { in: gallery(created) } },
+        context: { disableRevalidate: true },
+        overrideAccess: true,
+      })
+      await payload.delete({
+        collection: 'short-links',
+        where: { slug: { equals: slug } },
+        overrideAccess: true,
+      })
+    }
+  })
+
+  it('sends the vanity and old Clokrix paths to its page', async () => {
     await seed(payload)
-    const [en, hi] = [await clokrix('en'), await clokrix('hi')]
-    expect(en).toMatchObject({
-      hostingMode: 'external',
-      externalUrl: 'https://clokrix.jainavinfotech.in',
-      primaryButton: { type: 'visit' },
-      secondaryLinks: [
-        { kind: 'other', label: 'Buy Pro', url: 'https://clokrix.jainavinfotech.in/buy' },
-        { kind: 'other', label: 'Download', url: 'https://clokrix.jainavinfotech.in/download' },
-      ],
-    })
-    expect(hi?.secondaryLinks?.map((link) => link.label)).toEqual(['Pro ख़रीदें', 'डाउनलोड करें'])
-    // Hindi has no addresses of its own: its page and /go/clokrix?lang=hi use the English ones.
-    expect(hi?.externalUrl ?? null).toBeNull()
-    expect(hi?.secondaryLinks?.map((link) => link.url ?? null)).toEqual([null, null])
-
-    // Display-only tiers; Pro is bought, and Clokrix downloaded, on the Clokrix site.
-    const pricing = (doc?: Product) => doc?.layout?.find((block) => block.blockType === 'pricing')
-    expect(pricing(en)).toMatchObject({
-      source: 'manual',
-      fullPricingUrl: 'https://clokrix.jainavinfotech.in/buy',
-      tiers: [
-        { name: 'Free', price: '₹0' },
-        { name: 'Pro', price: '₹10,000', highlight: true },
-      ],
-    })
-    expect(pricing(hi)).toMatchObject({ tiers: [{ name: 'फ़्री' }, { name: 'प्रो' }] })
-    expect(en?.layout?.some((block) => block.blockType === 'download')).toBe(false)
-
+    const product = await clokrix('en')
     const redirect = async (from: string) =>
       (
         await payload.find({
@@ -125,7 +276,7 @@ describe('seed', () => {
     for (const from of ['/clokrix', '/products/vyro']) {
       expect(await redirect(from), from).toMatchObject({
         type: '308',
-        to: { type: 'reference', reference: { relationTo: 'products', value: en?.id } },
+        to: { type: 'reference', reference: { relationTo: 'products', value: product?.id } },
       })
     }
     // A database seeded before the rename keeps its /vyro redirect to the old VYRO product (the
