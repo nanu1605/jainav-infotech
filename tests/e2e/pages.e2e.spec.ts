@@ -121,14 +121,29 @@ test('the external Clokrix page links to its own site', async ({ page, request }
   )
   // Secondary links end in visually hidden "(opens in a new tab)".
   for (const [name, href] of [
-    [/^Buy Pro\b/, 'https://clokrix.jainavinfotech.in/buy'],
-    [/^Download\b/, 'https://clokrix.jainavinfotech.in/download'],
+    [/^Buy Pro for Windows\b/, 'https://clokrix.jainavinfotech.in/buy'],
+    [/^Download for Windows\b/, 'https://clokrix.jainavinfotech.in/download'],
+    [/^Clokrix for Mac\b/, 'https://clokrix.jainavinfotech.in/mac'],
   ] as const) {
     const link = hero.getByRole('link', { name })
     await expect(link).toHaveAttribute('href', href)
     await expect(link).toHaveAttribute('target', '_blank')
   }
-  await expect(page.locator('#pricing')).toContainText('₹10,000')
+  for (const price of ['₹199 a month', '₹10,000 once', '₹299 a month', '₹15,000 once']) {
+    await expect(page.locator('#pricing')).toContainText(price)
+  }
+  // Its terms, privacy and refunds are linked, not copied, and each key's own buying page.
+  for (const [name, path] of [
+    ['terms of sale', 'terms'],
+    ['privacy page', 'privacy'],
+    ['refunds page', 'refunds'],
+    ['Pro for Mac', 'buy?p=mac'],
+  ] as const) {
+    await expect(page.getByRole('main').getByRole('link', { name })).toHaveAttribute(
+      'href',
+      `https://clokrix.jainavinfotech.in/${path}`,
+    )
+  }
   // No hosted sub-pages: pricing, downloads and the rest are on the Clokrix site.
   expect((await page.goto('/products/clokrix/pricing'))?.status()).toBe(404)
 

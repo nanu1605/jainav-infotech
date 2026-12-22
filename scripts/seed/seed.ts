@@ -39,6 +39,8 @@ type Entry<S extends CollectionSlug> = {
   hi: HiPatch
   /** Localized values written as a whole (rich text has no row ids to match). */
   hiRaw?: Record<string, unknown>
+  /** The English data to create instead of `en`, made only when it is needed (uploads pictures). */
+  prepare?: () => Promise<Entry<S>['en']>
   /** Draft-enabled collections are seeded as drafts: Appendix A content is "to confirm". */
   draft: boolean
 }
@@ -46,7 +48,7 @@ type Entry<S extends CollectionSlug> = {
 async function ensure<S extends CollectionSlug>(
   payload: Payload,
   summary: SeedSummary,
-  { collection, label, where, en, hi, hiRaw, draft }: Entry<S>,
+  { collection, label, where, en, hi, hiRaw, prepare, draft }: Entry<S>,
 ): Promise<number> {
   // Payload's per-collection option types don't narrow through a generic slug; the Entry type
   // above keeps the seed data itself type-checked, so the Local API is called untyped here.
@@ -72,7 +74,7 @@ async function ensure<S extends CollectionSlug>(
   const doc = await local.create({
     collection,
     // Clone: seed data shares row objects between documents, and Payload writes ids onto rows.
-    data: structuredClone(en),
+    data: structuredClone(prepare ? await prepare() : en),
     locale: 'en',
     draft,
     depth: 0,
@@ -110,8 +112,50 @@ export const legalBody = (
     markdown: readFileSync(new URL(`./legal/${slug}.${locale}.md`, import.meta.url), 'utf8'),
   })
 
-// Tanishq's portrait (2026-10-16), cropped to 4:5 at 1200 × 1500.
-const FOUNDER_PHOTO = fileURLToPath(new URL('./assets/tanishq-jain.jpg', import.meta.url))
+/** Uploads a picture from scripts/seed/assets, with its description in both languages. */
+async function uploadImage(
+  payload: Payload,
+  file: string,
+  alt: { en: string; hi: string },
+  focalPoint: { focalX?: number; focalY?: number } = {},
+): Promise<number> {
+  const { id } = await payload.create({
+    collection: 'media',
+    data: { alt: alt.en, ...focalPoint },
+    filePath: fileURLToPath(new URL(`./assets/${file}`, import.meta.url)),
+    locale: 'en',
+    depth: 0,
+    context,
+    overrideAccess: true,
+  })
+  await payload.update({
+    collection: 'media',
+    id,
+    data: { alt: alt.hi },
+    locale: 'hi',
+    depth: 0,
+    context,
+    overrideAccess: true,
+  })
+  return id
+}
+
+type ProductData = RequiredDataFromCollectionSlug<'products'>
+
+/** Clokrix's page with its screenshots, uploaded here, in the gallery the seed leaves empty. */
+export async function withScreenshots<D extends Partial<ProductData>>(
+  payload: Payload,
+  en: D,
+): Promise<D> {
+  const images: { image: number }[] = []
+  for (const { file, alt } of content.clokrixScreenshots) {
+    images.push({ image: await uploadImage(payload, `clokrix/${file}`, alt) })
+  }
+  const layout = en.layout?.map((block) =>
+    block.blockType === 'screenshots' ? { ...block, images } : block,
+  )
+  return { ...en, layout }
+}
 
 /**
  * The founder section's photo and quote, added once (the uploaded photo marks it done) and only
@@ -131,25 +175,14 @@ async function ensureFounderFeature(payload: Payload, summary: SeedSummary, foun
     summary.skipped.push(label)
     return
   }
-  const photo = await payload.create({
-    collection: 'media',
-    // Focal point on the face, for square and small crops.
-    data: { alt: 'Tanishq Jain', focalX: 50, focalY: 30 },
-    filePath: FOUNDER_PHOTO,
-    locale: 'en',
-    depth: 0,
-    context,
-    overrideAccess: true,
-  })
-  await payload.update({
-    collection: 'media',
-    id: photo.id,
-    data: { alt: 'तनिष्क जैन' },
-    locale: 'hi',
-    depth: 0,
-    context,
-    overrideAccess: true,
-  })
+  // Tanishq's portrait (2026-10-16), cropped to 4:5 at 1200 × 1500, with the focal point on the
+  // face for square and small crops.
+  const photo = await uploadImage(
+    payload,
+    'tanishq-jain.jpg',
+    { en: 'Tanishq Jain', hi: 'तनिष्क जैन' },
+    { focalX: 50, focalY: 30 },
+  )
   const quotes = { en: content.founder.en.quote, hi: content.founder.hi.quote as string }
   for (const locale of ['en', 'hi'] as const) {
     const founder = await payload.findByID({
@@ -161,7 +194,7 @@ async function ensureFounderFeature(payload: Payload, summary: SeedSummary, foun
       overrideAccess: true,
     })
     const data = {
-      ...(locale === 'en' && !founder.photo && { photo: photo.id }),
+      ...(locale === 'en' && !founder.photo && { photo }),
       ...(!founder.quote && { quote: quotes[locale] }),
     }
     if (Object.keys(data).length) {
@@ -213,6 +246,7 @@ export async function seed(payload: Payload): Promise<SeedSummary> {
       where: { slug: { equals: doc.en.slug } },
       draft: true,
       ...doc,
+      ...(doc.en.slug === 'clokrix' && { prepare: () => withScreenshots(payload, doc.en) }),
     })
   }
 
