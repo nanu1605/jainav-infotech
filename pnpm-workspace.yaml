@@ -35,9 +35,15 @@ overrides:
   # outside @lexical/headless's ^20.9.0, but nothing here loads the `./dom` entry that imports it
   # (docs/decisions.md). Drop this once Payload moves to Lexical 0.53 or later, which needs ^21.0.4.
   happy-dom: 21.0.4
+  # Clears GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr (high): too much work in removeSubsets() and
+  # getFeed() on hostile documents. domutils comes only with react-email's plain-text renderer,
+  # which calls neither and reads only our own templates. Outside htmlparser2 10's ^3.2.2, but every
+  # test email renders the same text (docs/decisions.md). Drop this once html-to-text moves to
+  # htmlparser2 11 or later.
+  'domutils@>=1.3.0 <=4.0.2': 4.1.2
 
 # braces (via sass, chokidar) has an advisory with no fixed release; Sass only compiles the admin's
 # styles at build time, never on visitor input. Drop this once a fix ships.
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     - GHSA-vfj7-8cjw-p6xm
