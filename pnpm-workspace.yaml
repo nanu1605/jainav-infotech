@@ -44,6 +44,6 @@ overrides:
 
 # braces (via sass, chokidar) has an advisory with no fixed release; Sass only compiles the admin's
 # styles at build time, never on visitor input. Drop this once a fix ships.
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     - GHSA-vfj7-8cjw-p6xm
