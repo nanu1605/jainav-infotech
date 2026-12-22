@@ -105,7 +105,7 @@ Non-obvious choices and deviations from `JAINAV_WEBSITE_SPEC.md`. Newest at the 
   - Remaining fixed cost: Next.js and React about 125 KB, the header's Radix NavigationMenu about 16 KB, next/image about 11 KB, tailwind-merge about 8.5 KB. A lighter desktop nav would bring it to about 175 KB (Phase 5 performance tuning).
   - Measured as the scripts the HTML references; the polyfill script is `noModule`, so modern browsers don't load it.
 - **Maintenance mode answers 200**, not 503: a statically rendered layout can't set the status. The Phase 6 deploy (Caddy or the proxy) should serve a 503 with `Retry-After` while it is on.
-- **Next.js quirk:** a render-time redirect (`/vyro`) repeats its identical `Location` header on the first, uncached response. Browsers accept identical duplicates, and cached responses have one header.
+- **Next.js quirk:** a render-time redirect (`/vyro`) repeats its identical `Location` header on the first, uncached response. Browsers accept identical duplicates, and cached responses have one header. Next 16.5 no longer repeats it.
 - **Long dev sessions can fail renders** with "context from NextIntlClientProvider was not found" after many hot reloads. A fresh `pnpm dev` (or removing `.next/dev`) clears it, and production builds are unaffected (the full e2e suite passed against `next start`).
 - **Review follow-ups not done in Phase 3:** video caption language is fixed to English (no per-file language field yet); English-fallback `lang` marking is per page or block, so a few Hindi UI labels inside fallback blocks may inherit `lang="en"`.
 
@@ -402,6 +402,20 @@ Since Dependabot alerts were turned on (2026-12-11), they have listed medium and
 - **Nothing here starts a Vite dev server.** Next has its own. Vitest runs Vite's transforms inside its own process, and we use neither its browser mode nor its UI. Nothing the app runs imports Vite. The tools image keeps every dependency, so it carries Vite too, but it only runs seed, migration and import commands.
 - **7.3.8 was 37 days old,** so an exact override (`vite@>=7.0.0 <7.3.8`) takes it under the two-week rule. Its dependency ranges are the same as 7.3.7's: the only new lockfile entry is Vite itself, and the other changed lines are peer suffixes.
 - **Production has semver 6.3.2 and vite 7.3.8 since v1.0.4 (2026-12-17).** Before that, its tools image held semver 6.3.1 and vite 7.3.7; its app image holds neither.
+
+## Next.js 16.5.2 came in before the two-week rule allowed it (2026-12-22)
+
+Next.js 16.5.2 (2026-12-15) is a security release. It fixes eight advisories, five high and three medium, that affect every 16.x release before it: production's 16.4.6, and the 16.5.0 that Dependabot's weekly update had just brought in. It was 6.5 days old, and on 2026-12-22 Tanishq chose to take it before it passed the rule. 16.5.3 only fixes a package we don't use, so it waits for the normal update.
+
+- **Nothing here lets a visitor reach the eight,** going by our code:
+  - Two crash the image optimizer with a crafted TIFF or PNG (GHSA-8887-pcm3-cj28, GHSA-7v27-pfr2-q832). Ours reads only the site's own media and our CDN, and only owners and content editors can upload there.
+  - One fills the memory through HEAD requests to a route that streams without end (GHSA-88fg-wmqf-r2vf). We have no such route.
+  - One runs script through a `<Link>` whose target a visitor controls (GHSA-v7pf-f7p7-pj9g). The language links use the current path, but the server redirects any path with `//` before a page renders.
+  - Three need a set-up we don't have: a build folder inside `public/` (GHSA-rq6j-fh97-5944), proxy matchers with query conditions (GHSA-v3w4-h9c5-whmh), or hosting on Vercel (GHSA-4f2j-f7g9-g3gf).
+  - One is about the build, and its condition holds here (GHSA-ccxq-p9j9-rxm5): `next/font/google` downloads the fonts while the image builds, and trusted certificates from a compromised authority. An attacker would have to intercept GitHub's build machine.
+- **CI and Dependabot didn't report them.** They are published in Next's repository, but GitHub's advisory database, which both read, didn't list them yet on 2026-12-22.
+- **Only `next` and its own `@next/*` packages are under 14 days old.** The lockfile was resolved with pnpm's `minimumReleaseAge` at 14 days for that one run, with only those excluded; every other changed line is a peer suffix. `eslint-config-next` stays at 16.5.1, because 16.5.2 changes only its version number.
+- **Next 16.5 has a flaw that our image avoids** (vercel/next.js#103027, open). On a build made with a database, clicking a link while the page's own part is being prefetched leaves the page blank if that request fails. We saw it on a local build. The Docker image builds without a database, so it prefetches only the route tree, and the click sends a request of its own. Test this again before building the image with a database.
 
 ## Legal drafts (2026-11-01)
 

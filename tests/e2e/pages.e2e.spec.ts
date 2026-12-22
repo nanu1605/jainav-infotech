@@ -105,7 +105,8 @@ test('Clokrix’s vanity and old paths redirect permanently and keep the languag
   ]) {
     const res = await request.get(from, { maxRedirects: 0 })
     expect(res.status(), from).toBe(308)
-    // A production cache miss repeats the (identical) Location header: compare the first value.
+    // Before Next 16.5, a production cache miss repeated the (identical) Location header:
+    // compare the first value.
     const location = res.headers().location!.split(',')[0]!.trim()
     expect(new URL(location, 'http://localhost:3000').pathname, from).toBe(to)
   }
