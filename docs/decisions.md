@@ -868,8 +868,8 @@ The Clokrix team sent an update for this website on 2026-12-23, and Tanishq aske
 - **Rich text in a product page.** The seed had none outside the legal pages. A few helpers in `content.ts` build the editor's nodes, and the Hindi words are matched to them by position, like every other row.
 - **No version number on the page.** It would go stale with each release, and on 2026-12-23 the update said 3.6.1 while the site still served 3.6.0.
 - **Unchanged:** the tagline, the hero animation, the sensor and board details, fan control on one board, and what setup installs. The installer still isn't code-signed (README, 2026-12-23), so the closing band keeps the SmartScreen note and adds the Mac's.
-- **The founder's line on the About page** calls Clokrix a monitor for Windows and Mac.
-- **Staging and production are edited in the admin,** because the seed only creates. Production's Clokrix is not deleted and seeded again, for the reasons in "MenuMesh is live".
+- **The founder's line on the About page** calls Clokrix a monitor for Windows and Mac in the seed. Production's still says Windows only.
+- **Staging and production are edited in the admin,** because the seed only creates. Production's Clokrix is not deleted and seeded again, for the reasons in "MenuMesh is live". Done on production on 2026-12-23 (04:24 IST): the pictures were uploaded, both languages were saved as a draft and compared with the seed part by part, then published. The public pages show every text of the seed and all six pictures. Staging still has the old page.
 - **Test:** `tests/integration/seed.test.ts` creates the seed's Clokrix under a slug of its own and pins its links, its prices in both languages, the linked pages, a Hindi text for every English one, the six pictures and that it publishes.
 
 ## Monthly restore tests (from 2026-12)
