@@ -92,14 +92,15 @@ export type RazorpayPayment = z.infer<typeof paymentSchema>
 /**
  * All we read of a payment's or a refund's notes is the order number our checkout (`order`) and our
  * refunds (`orderNumber`) put there. Other products can share the Razorpay account: whatever their
- * notes say is dropped. Empty notes are `[]`.
+ * notes say is dropped. Notes of any shape pass (empty ones are `[]`), so they never refuse an event:
+ * Razorpay switches a webhook off after a day of refusals.
  */
 export const notesSchema = z
-  .union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
-  .nullish()
+  .unknown()
+  .optional()
   .transform((notes): { orderNumber: string } | undefined => {
-    if (!notes || Array.isArray(notes)) return undefined
-    const number = notes.orderNumber ?? notes.order
+    const { orderNumber, order } = (notes ?? {}) as Record<string, unknown>
+    const number = orderNumber ?? order
     return typeof number === 'string' && ORDER_NUMBER.test(number)
       ? { orderNumber: number }
       : undefined

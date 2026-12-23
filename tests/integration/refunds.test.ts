@@ -548,6 +548,9 @@ describe('refunds (spec §11.6)', () => {
 
     // Redelivered, under the same or another event id: nothing new.
     const event = await delivered('refund.processed', secondId)
+    expect(event.payload).toMatchObject({
+      payload: { refund: { entity: { notes: { orderNumber: order.orderNumber } } } },
+    })
     await gw('replay', { event_id: event.eventId })
     expect(
       (await send('refund.processed', (event.payload as { payload: object }).payload)).status,
@@ -737,6 +740,22 @@ describe('refunds (spec §11.6)', () => {
             `Refund ${refund.entity.id} names order ${lost}, but its payment is on no order here: check it in Razorpay.\n${SITE_URL}`,
         ),
       )
+    })
+
+    it('takes an event whatever its notes look like', async () => {
+      for (const notes of [
+        undefined,
+        null,
+        'JO-0000000Z',
+        7,
+        ['JO-0000000Z'],
+        { orderNumber: 7 },
+      ]) {
+        const res = await send('refund.processed', elsewhere(notes as object, notes as object))
+        expect(res.status, JSON.stringify(notes)).toBe(200)
+      }
+      await settled()
+      expect(telegrams).toEqual([])
     })
 
     it('never picks an order by the payment’s notes, which the buyer’s browser sends', async () => {
