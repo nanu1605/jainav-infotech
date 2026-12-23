@@ -44,6 +44,9 @@ const couponCode = z.string().check(z.trim(), z.toUpperCase(), z.maxLength(32, '
 const slug = z.string().check(z.regex(/^[a-z0-9-]{1,100}$/, 'invalid'))
 const locale = z.enum(routing.locales)
 
+/** Our order numbers, like JO-7K2QDM9X (`newOrderNumber` in checkout.ts). */
+export const ORDER_NUMBER = /^JO-[0-9A-Z]{8}$/
+
 // ─── Account (spec §11.2) ──────────────────────────────────────────────────────────────────
 
 /** POST /api/v1/account/otp/request → `{ ok: true, resendIn }` (seconds until another code). */

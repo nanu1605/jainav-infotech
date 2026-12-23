@@ -6,6 +6,8 @@ import { z } from 'zod'
 
 import { SITE_URL } from '@/lib/seo'
 
+import { ORDER_NUMBER } from './schemas'
+
 /**
  * The stand-in gateway's keys (src/app/api/v1/dev/razorpay): development and tests use it while
  * RAZORPAY_KEY_ID is empty, the way Turnstile falls back to its test keys. Never in production.
@@ -87,13 +89,21 @@ export const paymentSchema = z.object({
 })
 export type RazorpayPayment = z.infer<typeof paymentSchema>
 
-/** All we read of a refund's notes is the order id our own refunds put there. Empty notes are `[]`. */
-const notesSchema = z
+/**
+ * All we read of a payment's or a refund's notes is the order number our checkout (`order`) and our
+ * refunds (`orderNumber`) put there. Other products can share the Razorpay account: whatever their
+ * notes say is dropped. Empty notes are `[]`.
+ */
+export const notesSchema = z
   .union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
   .nullish()
-  .transform((notes): { orderId?: unknown } =>
-    notes && !Array.isArray(notes) ? { orderId: notes.orderId } : {},
-  )
+  .transform((notes): { orderNumber: string } | undefined => {
+    if (!notes || Array.isArray(notes)) return undefined
+    const number = notes.orderNumber ?? notes.order
+    return typeof number === 'string' && ORDER_NUMBER.test(number)
+      ? { orderNumber: number }
+      : undefined
+  })
 
 export const refundSchema = z.object({
   id: z.string(),
@@ -173,8 +183,8 @@ export const fetchPayment = (cfg: RazorpayConfig, id: string) =>
   call(cfg, 'GET', `/payments/${encodeURIComponent(id)}`, paymentSchema)
 
 /**
- * Refunds API (spec §11.6): `amount` in paise. Notes carry our order id and number only: the
- * reason stays in our database.
+ * Refunds API (spec §11.6): `amount` in paise. Notes carry our order number only: the reason
+ * stays in our database.
  */
 export const createRefund = (
   cfg: RazorpayConfig,

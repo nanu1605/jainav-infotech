@@ -24,6 +24,7 @@ import {
 } from './razorpay'
 import {
   createSchema,
+  ORDER_NUMBER,
   quoteSchema,
   verifySchema,
   type CheckoutOptions,
@@ -388,7 +389,7 @@ export async function statusHandler(req: Request) {
   const customer = await requestCustomer(req)
   if (!customer) return json(401, { error: 'signedOut' })
   const number = new URL(req.url).searchParams.get('order') ?? ''
-  if (!/^JO-[0-9A-Z]{8}$/.test(number)) return json(404, { error: 'notFound' })
+  if (!ORDER_NUMBER.test(number)) return json(404, { error: 'notFound' })
   const payload = await getClient()
   const { docs } = await payload.find({
     collection: 'orders',

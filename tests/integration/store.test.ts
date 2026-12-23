@@ -919,7 +919,7 @@ describe('checkout (spec §11.3)', () => {
       amount: 100,
       currency: 'INR',
       status: 'created',
-      notes: { orderId: String(order.id), comment: 'Call Priya' },
+      notes: { orderNumber: order.orderNumber, comment: 'Call Priya' },
     }
     await send('refund.created', { refund: { entity: refund } })
     await settled()
@@ -947,7 +947,7 @@ describe('checkout (spec §11.3)', () => {
     ]) {
       expect(stored).not.toContain(detail)
     }
-    expect(stored).toContain(`"orderId":"${order.id}"`)
+    expect(stored).toContain(`"orderNumber":"${order.orderNumber}"`)
     const failed = docs.find((d) => d.event === 'payment.failed')!
     expect(failed.payload).toEqual({
       event: 'payment.failed',

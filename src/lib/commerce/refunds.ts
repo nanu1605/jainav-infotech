@@ -131,7 +131,7 @@ export const refundEndpoint: PayloadHandler = async (req) => {
     if (amount > left) throw new APIError(`At most ${formatINR('en', left)} can be refunded.`, 400)
     const refund = await createRefund(cfg, paymentId, {
       amount,
-      notes: { orderId: String(order.id), orderNumber: order.orderNumber },
+      notes: { orderNumber: order.orderNumber },
     })
     const entry: OrderEvent = {
       at: new Date().toISOString(),
