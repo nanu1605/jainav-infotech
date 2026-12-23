@@ -19,6 +19,7 @@ import { addOrderEvent, checkPayment, fulfilOrder, runQueuedJobs } from './fulfi
 import {
   disputeSchema,
   fetchPayment,
+  notesSchema,
   paymentSchema,
   RazorpayError,
   razorpayConfig,
@@ -41,7 +42,11 @@ const entity = <T extends z.ZodTypeAny>(schema: T) => z.object({ entity: schema 
 const envelope = z.object({
   event: z.string().max(100),
   payload: z.object({
-    payment: entity(paymentSchema.pick({ id: true, order_id: true, error_code: true })),
+    payment: entity(
+      paymentSchema
+        .pick({ id: true, order_id: true, error_code: true })
+        .extend({ notes: notesSchema }),
+    ),
     refund: entity(refundSchema),
     dispute: entity(disputeSchema),
   }),
@@ -133,14 +138,14 @@ export async function receiveWebhook(req: Request): Promise<Response> {
 
 const orderBy = async (
   payload: Payload,
-  field: 'id' | 'razorpayOrderId' | 'razorpayPaymentId',
+  field: 'orderNumber' | 'razorpayOrderId' | 'razorpayPaymentId',
   value: string | null | undefined,
 ) =>
-  value && (field !== 'id' || /^\d{1,10}$/.test(value))
+  value
     ? ((
         await payload.find({
           collection: 'orders',
-          where: { [field]: { equals: field === 'id' ? Number(value) : value } },
+          where: { [field]: { equals: value } },
           limit: 1,
           depth: 0,
           overrideAccess: true,
@@ -211,15 +216,20 @@ export async function processWebhookEvent(id: number) {
         const order =
           (await orderBy(payload, 'razorpayPaymentId', refund.payment_id)) ??
           (await orderBy(payload, 'razorpayOrderId', payment?.order_id)) ??
-          (await orderBy(payload, 'id', String(refund.notes.orderId ?? '')))
+          (await orderBy(payload, 'orderNumber', refund.notes?.orderNumber))
         if (!order) {
-          if (event === 'refund.processed') {
-            await sendTelegram(`Refund ${refund.id} matches no order: check it in Razorpay.`).catch(
-              (error: unknown) =>
-                console.error(
-                  'webhooks: alert failed:',
-                  error instanceof Error ? error.message : error,
-                ),
+          // Another product's refund on the same Razorpay account is none of our business. One that
+          // names an order of ours is, say an order lost in a restore. The payment's notes come from
+          // the buyer's browser, so they can raise this alert but never pick the order.
+          const named = refund.notes?.orderNumber ?? payment?.notes?.orderNumber
+          if (event === 'refund.processed' && named) {
+            await sendTelegram(
+              `Refund ${refund.id} names order ${named}, but its payment is on no order here: check it in Razorpay.`,
+            ).catch((error: unknown) =>
+              console.error(
+                'webhooks: alert failed:',
+                error instanceof Error ? error.message : error,
+              ),
             )
           }
           break

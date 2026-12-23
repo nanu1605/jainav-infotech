@@ -548,6 +548,9 @@ describe('refunds (spec §11.6)', () => {
 
     // Redelivered, under the same or another event id: nothing new.
     const event = await delivered('refund.processed', secondId)
+    expect(event.payload).toMatchObject({
+      payload: { refund: { entity: { notes: { orderNumber: order.orderNumber } } } },
+    })
     await gw('replay', { event_id: event.eventId })
     expect(
       (await send('refund.processed', (event.payload as { payload: object }).payload)).status,
@@ -677,6 +680,95 @@ describe('refunds (spec §11.6)', () => {
     await settled()
     expect(mailsTo(order, /didn't go through/)).toHaveLength(1)
     expect(telegrams).toHaveLength(1)
+  })
+
+  // Razorpay sends this webhook every product's events on the account, not only the store's.
+  describe('with other products on the same Razorpay account', () => {
+    /** A refund of a payment the store never took, as Razorpay sends it. */
+    const elsewhere = (notes: object, paymentNotes: object = []) => {
+      const id = `develsewhere${++sends}`
+      return {
+        refund: {
+          entity: {
+            id: `rfnd_${id}`,
+            payment_id: `pay_${id}`,
+            amount: 19_900,
+            currency: 'INR',
+            status: 'processed',
+            notes,
+          },
+        },
+        payment: {
+          entity: {
+            id: `pay_${id}`,
+            order_id: `order_${id}`,
+            error_code: null,
+            notes: paymentNotes,
+          },
+        },
+      }
+    }
+
+    it('leaves their refunds alone, even one whose notes hold an order id of ours', async () => {
+      const { order } = await buy('elsewhere')
+      for (const event of ['refund.created', 'refund.processed', 'refund.failed']) {
+        const entities = elsewhere(
+          { orderId: String(order.id), orderNumber: 'TABLE-1042', comment: 'Call Priya' },
+          { order: 'TABLE-1042' },
+        )
+        expect((await send(event, entities)).status).toBe(200)
+        await settled()
+        const stored = await delivered(event, entities.refund.entity.id)
+        expect(stored.status).toBe('ignored')
+        expect(JSON.stringify(stored.payload)).not.toMatch(/notes|TABLE|Priya/)
+      }
+      expect(await orderById(order.id)).toEqual(order)
+      expect(telegrams).toEqual([])
+      expect(sent).toEqual([])
+    })
+
+    it('alerts a refund that names an order of ours the store doesn’t have', async () => {
+      const lost = 'JO-0000000Z'
+      const refunds = [elsewhere({ orderNumber: lost }), elsewhere([], { order: lost })]
+      for (const entities of refunds) {
+        await send('refund.processed', entities)
+        await settled()
+      }
+      expect(telegrams).toEqual(
+        refunds.map(
+          ({ refund }) =>
+            `Refund ${refund.entity.id} names order ${lost}, but its payment is on no order here: check it in Razorpay.\n${SITE_URL}`,
+        ),
+      )
+    })
+
+    it('takes an event whatever its notes look like', async () => {
+      for (const notes of [
+        undefined,
+        null,
+        'JO-0000000Z',
+        7,
+        ['JO-0000000Z'],
+        { orderNumber: 7 },
+      ]) {
+        const res = await send('refund.processed', elsewhere(notes as object, notes as object))
+        expect(res.status, JSON.stringify(notes)).toBe(200)
+      }
+      await settled()
+      expect(telegrams).toEqual([])
+    })
+
+    it('never picks an order by the payment’s notes, which the buyer’s browser sends', async () => {
+      const { order } = await buy('forged')
+      const entities = elsewhere([], { order: order.orderNumber })
+      await send('refund.processed', entities)
+      await send('refund.failed', entities)
+      await settled()
+      expect(await orderById(order.id)).toEqual(order)
+      expect(sent).toEqual([])
+      expect(telegrams).toHaveLength(1)
+      expect(telegrams[0]).toContain(`names order ${order.orderNumber}, but`)
+    })
   })
 
   it('refunds a duplicate payment with one click, without a credit note', async () => {

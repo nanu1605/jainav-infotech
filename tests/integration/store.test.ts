@@ -33,7 +33,7 @@ const webhookRoute = (await import('@/app/api/v1/webhooks/razorpay/route')).POST
 const gateway = await import('@/app/api/v1/dev/razorpay/[...path]/route')
 const { fulfilOrder } = await import('@/lib/commerce/fulfil')
 const { reconcileOrders } = await import('@/lib/commerce/reconcile')
-const { DEV_GATEWAY, hmacHex } = await import('@/lib/commerce/razorpay')
+const { DEV_GATEWAY, hmacHex, notesSchema } = await import('@/lib/commerce/razorpay')
 const { SITE_URL } = await import('@/lib/seo')
 
 let payload: Payload
@@ -541,6 +541,8 @@ describe('checkout (spec §11.3)', () => {
       acceptance: { termsVersion: '1.0', eulaVersion: '1.0' },
     })
     expect(order.acceptance.ipHash).toMatch(/^[a-f0-9]{64}$/)
+    // Razorpay sends these back with the payment, and the webhook reads our number from them.
+    expect(notesSchema.parse(body.razorpay.notes)).toEqual({ orderNumber: body.order.number })
   })
 
   it('refuses the order without the acceptance box or with non-Latin billing text', async () => {
@@ -919,7 +921,7 @@ describe('checkout (spec §11.3)', () => {
       amount: 100,
       currency: 'INR',
       status: 'created',
-      notes: { orderId: String(order.id), comment: 'Call Priya' },
+      notes: { orderNumber: order.orderNumber, comment: 'Call Priya' },
     }
     await send('refund.created', { refund: { entity: refund } })
     await settled()
@@ -947,7 +949,7 @@ describe('checkout (spec §11.3)', () => {
     ]) {
       expect(stored).not.toContain(detail)
     }
-    expect(stored).toContain(`"orderId":"${order.id}"`)
+    expect(stored).toContain(`"orderNumber":"${order.orderNumber}"`)
     const failed = docs.find((d) => d.event === 'payment.failed')!
     expect(failed.payload).toEqual({
       event: 'payment.failed',
