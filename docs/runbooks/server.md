@@ -1,6 +1,7 @@
 # Server: set up, deploy, roll back
 
-One VPS (Hostinger KVM 4, Ubuntu 24.04, 16 GB) is shared with a second private app, MenuMesh.
+One VPS (Hostinger KVM 4, Ubuntu 24.04, 16 GB) is shared with a second private app, MenuMesh, and
+with Beckon's test server (docs/decisions.md, "Beckon on the shared server").
 Jainav runs in `/srv/jainav`: the production and staging apps, one Postgres server (databases
 `jainav`, `jainav_staging`, `umami`), Umami and the backup job. One Caddy, the edge project in
 `/srv/edge`, serves every app and accepts connections only from Cloudflare

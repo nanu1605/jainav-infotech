@@ -538,6 +538,201 @@ export const products: SeedDoc<'products'>[] = [
     },
   },
   {
+    // Checked against Beckon's phase 3 report of 2026-12-28 (docs/decisions.md, "Beckon, coming
+    // soon"). The logo is uploaded in the admin: a local page can't show a product logo yet.
+    en: {
+      name: 'Beckon',
+      slug: 'beckon',
+      tagline: 'Talk to your PC, and it gets things done.',
+      summary:
+        'Beckon is a voice assistant for Windows, coming soon from Jainav Infotech. Ask in English, Hindi or Hinglish: it opens apps, finds files, writes documents, sets reminders and explains what’s on your screen. By default, it asks before it moves or deletes your files.',
+      type: 'desktop',
+      category: 'assistants',
+      platforms: ['windows'],
+      status: 'coming-soon',
+      hostingMode: 'external',
+      externalUrl: null,
+      accentColor: '#2FE0A0', // Beckon's jade
+      // Coming soon turns every button into "Join the waitlist" (spec §8.5).
+      primaryButton: { type: 'download', channel: 'beta' },
+      featured: false,
+      sortOrder: 4,
+      ...draftHi,
+      layout: [
+        {
+          blockType: 'productHero',
+          eyebrow: 'Beckon by Jainav',
+          heading: 'Talk to your PC, and it gets things done.',
+          subheading:
+            'A voice assistant for Windows that understands English, Hindi and Hinglish. A phone app is planned too.',
+          animation: 'none',
+        },
+        {
+          blockType: 'featureGrid',
+          heading: 'What Beckon can do',
+          intro: 'All of this is built into our test version. Details may change before launch.',
+          items: [
+            {
+              icon: 'app-window',
+              title: 'Opens, closes and switches apps',
+              text: 'Call them by their usual names, in English or Hindi.',
+            },
+            {
+              icon: 'folder-search',
+              title: 'Finds your files',
+              text: 'Ask for “the PDFs from yesterday”. You choose which folders it may look in.',
+            },
+            {
+              icon: 'file-pen-line',
+              title: 'Writes files for you',
+              text: 'Notes, Word, Excel and PDF files, and email drafts. You send the emails yourself.',
+            },
+            {
+              icon: 'monitor',
+              title: 'Explains what’s on your screen',
+              text: 'It looks only when you ask, and we don’t save the picture.',
+            },
+            {
+              icon: 'globe',
+              title: 'Answers from the web',
+              text: 'Weather, news, prices and scores, with the source shown.',
+            },
+            {
+              icon: 'bell-ring',
+              title: 'Sets reminders and timers',
+              text: 'Once set, they show on your PC, even if the internet drops.',
+            },
+            {
+              icon: 'sliders-horizontal',
+              title: 'Controls sound, screen and power',
+              text: 'Volume, music, lock, sleep and shut down, plus brightness and Bluetooth where your PC allows.',
+            },
+            {
+              icon: 'languages',
+              title: 'English, Hindi and Hinglish',
+              text: 'Switch between them in the middle of a sentence.',
+            },
+            {
+              icon: 'shield-check',
+              title: 'Asks before risky steps',
+              text: 'It asks before moving, deleting or shutting down, unless you turn that off. Moves and deletions can usually be undone for 30 days.',
+            },
+          ],
+        },
+        {
+          blockType: 'howItWorks',
+          heading: 'How it works',
+          steps: [
+            { title: 'Press the shortcut', text: 'Or type, if you’d rather not talk.' },
+            { title: 'Say what you need', text: 'In English, Hindi or Hinglish.' },
+            {
+              title: 'Approve risky steps',
+              text: 'A card shows what will happen, and you hold a button to allow it.',
+            },
+          ],
+        },
+        {
+          blockType: 'featureGrid',
+          heading: 'What you’ll need',
+          items: [
+            {
+              icon: 'laptop',
+              title: 'A Windows PC',
+              text: 'Windows 11. Support for Windows 10 (22H2) is planned too. No admin rights needed.',
+            },
+            {
+              icon: 'wifi',
+              title: 'Internet',
+              text: 'Your voice and requests are processed online, by our server, AI providers and search services.',
+            },
+            {
+              icon: 'user-round',
+              title: 'An account',
+              text: 'Sign in with Google or your email. For people aged 18 or older.',
+            },
+          ],
+        },
+      ],
+    },
+    hi: {
+      tagline: 'अपने PC से बात करें, काम हो जाएगा।',
+      summary:
+        'Beckon Windows के लिए वॉइस असिस्टेंट है, जो Jainav Infotech की ओर से जल्द आ रहा है। अंग्रेज़ी, हिंदी या हिंग्लिश में कहें: यह ऐप खोलता है, फ़ाइलें ढूँढता है, डॉक्यूमेंट बनाता है, रिमाइंडर लगाता है और समझाता है कि आपकी स्क्रीन पर क्या है। आपकी फ़ाइलें हटाने या दूसरी जगह ले जाने से पहले यह डिफ़ॉल्ट रूप से आपसे पूछता है।',
+      layout: [
+        {
+          eyebrow: 'Beckon, Jainav की ओर से',
+          heading: 'अपने PC से बात करें, काम हो जाएगा।',
+          subheading:
+            'Windows के लिए वॉइस असिस्टेंट, जो अंग्रेज़ी, हिंदी और हिंग्लिश समझता है। फ़ोन ऐप की भी योजना है।',
+        },
+        {
+          heading: 'Beckon क्या कर सकता है',
+          intro: 'यह सब हमारे टेस्ट वर्ज़न में मौजूद है। लॉन्च से पहले कुछ बातें बदल सकती हैं।',
+          items: [
+            {
+              title: 'ऐप खोलता, बंद करता और बदलता है',
+              text: 'ऐप को उनके आम नाम से बुलाएँ, अंग्रेज़ी या हिंदी में।',
+            },
+            {
+              title: 'आपकी फ़ाइलें ढूँढता है',
+              text: 'कहें “कल वाली PDF फ़ाइलें”। किन फ़ोल्डरों में देखना है, यह आप चुनते हैं।',
+            },
+            {
+              title: 'आपके लिए फ़ाइलें बनाता है',
+              text: 'नोट, Word, Excel और PDF फ़ाइलें, और ईमेल के ड्राफ़्ट। ईमेल आप ख़ुद भेजते हैं।',
+            },
+            {
+              title: 'समझाता है कि आपकी स्क्रीन पर क्या है',
+              text: 'सिर्फ़ आपके पूछने पर देखता है, और हम तस्वीर सेव नहीं करते।',
+            },
+            { title: 'वेब से जवाब देता है', text: 'मौसम, ख़बरें, कीमतें और स्कोर, स्रोत के साथ।' },
+            {
+              title: 'रिमाइंडर और टाइमर लगाता है',
+              text: 'एक बार लगाने के बाद ये आपके PC पर दिखते हैं, इंटरनेट चला जाए तब भी।',
+            },
+            {
+              title: 'आवाज़, स्क्रीन और पावर संभालता है',
+              text: 'वॉल्यूम, म्यूज़िक, लॉक, स्लीप और शट डाउन। जहाँ PC में सुविधा हो, वहाँ ब्राइटनेस और Bluetooth भी।',
+            },
+            { title: 'अंग्रेज़ी, हिंदी और हिंग्लिश', text: 'वाक्य के बीच में भी भाषा बदल सकते हैं।' },
+            {
+              title: 'जोखिम वाले काम से पहले पूछता है',
+              text: 'फ़ाइल हटाने, दूसरी जगह ले जाने या PC बंद करने से पहले पूछता है, जब तक आप पूछने का विकल्प बंद न कर दें। हटाई या ले जाई गई फ़ाइलें आम तौर पर 30 दिन तक वापस ला सकते हैं।',
+            },
+          ],
+        },
+        {
+          heading: 'यह कैसे काम करता है',
+          steps: [
+            { title: 'शॉर्टकट दबाएँ', text: 'या बोलना न चाहें तो टाइप करें।' },
+            { title: 'अपना काम बताएँ', text: 'अंग्रेज़ी, हिंदी या हिंग्लिश में।' },
+            {
+              title: 'जोखिम वाले काम को मंज़ूरी दें',
+              text: 'एक कार्ड बताता है कि क्या होगा, और मंज़ूरी देने के लिए आप बटन दबाए रखते हैं।',
+            },
+          ],
+        },
+        {
+          heading: 'आपको क्या चाहिए होगा',
+          items: [
+            {
+              title: 'Windows PC',
+              text: 'Windows 11। Windows 10 (22H2) के लिए भी सपोर्ट की योजना है। एडमिन अधिकार ज़रूरी नहीं।',
+            },
+            {
+              title: 'इंटरनेट',
+              text: 'आपकी आवाज़ और रिक्वेस्ट हमारे सर्वर, AI प्रोवाइडरों और सर्च सेवाओं के ज़रिए ऑनलाइन प्रोसेस होती हैं।',
+            },
+            {
+              title: 'अकाउंट',
+              text: 'Google या अपने ईमेल से साइन इन करें। 18 साल या उससे ज़्यादा उम्र के लोगों के लिए।',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     en: {
       name: 'Clokrix',
       slug: 'clokrix',

@@ -1,7 +1,7 @@
 /**
  * Phase 3 public pages (spec §20): every route in both languages, SEO tags per spec §6, product
  * buttons, redirects, feeds and axe. Needs the seeded, published local content (globalSetup).
- * Clokrix, MenuMesh and Baby are external products, so the hosted sub-pages are the Sample App's,
+ * Clokrix, MenuMesh, Baby and Beckon are external products, so the hosted sub-pages are the Sample App's,
  * which `pnpm seed:store` adds (development and e2e only).
  */
 import AxeBuilder from '@axe-core/playwright'
@@ -20,6 +20,7 @@ const ROUTES = [
   '/products/sample-app/docs',
   '/products/sample-app/support',
   '/products/baby',
+  '/products/beckon',
   '/services',
   '/services/custom-software',
   '/about',
@@ -205,6 +206,23 @@ test('a beta with no published build shows only the waitlist', async ({ page }) 
   await expect(page.getByRole('link', { name: /^Visit / })).toHaveCount(0)
   // External products have no hosted sub-pages.
   expect((await page.goto('/products/baby/pricing'))?.status()).toBe(404)
+})
+
+test('a coming-soon product has its tag in the list and on its page, and only the waitlist', async ({
+  page,
+}) => {
+  await page.goto('/products')
+  const card = page.getByRole('listitem').filter({
+    has: page.getByRole('heading', { name: 'Beckon', exact: true }),
+  })
+  await expect(card.getByText('Coming soon')).toBeVisible()
+  await card.getByRole('link', { name: 'Beckon' }).click()
+  await expect(page).toHaveURL(/\/products\/beckon$/)
+  await expect(page.getByRole('main').getByText('Coming soon', { exact: true })).toBeVisible()
+  await expect(page.locator('#waitlist')).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: /^(Visit|Download)/ })).toHaveCount(
+    0,
+  )
 })
 
 test('language switch on a product page keeps the page', async ({ page }) => {
