@@ -6,6 +6,8 @@
 import config from '@payload-config'
 import { getPayload, type CollectionSlug } from 'payload'
 
+import { redirects } from './content'
+
 const host = new URL(process.env.DATABASE_URL ?? 'postgres://invalid').hostname
 if (process.env.NODE_ENV === 'production' || !['localhost', '127.0.0.1', '::1'].includes(host)) {
   throw new Error(`seed:publish only runs against a local database (DATABASE_URL host: ${host}).`)
@@ -21,6 +23,10 @@ const COLLECTIONS: CollectionSlug[] = [
   'legal-pages',
 ]
 
+// Products the seed redirects away from (renamed or discontinued). A published page wins over a
+// redirect, so one that was unpublished stays a draft.
+const redirected = new Set(redirects.map(({ from }) => from))
+
 const payload = await getPayload({ config })
 let published = 0
 const skipped: string[] = []
@@ -34,6 +40,10 @@ for (const collection of COLLECTIONS) {
     where: { _status: { equals: 'draft' } },
   })
   for (const doc of docs) {
+    if (collection === 'products' && 'slug' in doc && redirected.has(`/products/${doc.slug}`)) {
+      skipped.push(`${collection}#${doc.id}: /products/${doc.slug} redirects to another product`)
+      continue
+    }
     try {
       // Update merges into the latest version (the draft) for every locale, then publishes it.
       await payload.update({

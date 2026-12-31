@@ -73,8 +73,8 @@ const richTextHi = (...blocks: (string | [string])[][]): HiPatch => ({
 // ─── Products ────────────────────────────────────────────────────────────────
 
 // Product copy checked against each product's own code, site and releases on 2026-10-16
-// (MenuMesh: its repo and menumesh.in; Baby: nanu1605/baby v6.0.1; Clokrix, then called VYRO:
-// nanu1605/vyro and vyro-releases v0.3.0). Clokrix was rechecked on 2026-11-27 (version 2.5.5)
+// (MenuMesh: its repo and menumesh.in; Clokrix, then called VYRO: nanu1605/vyro and
+// vyro-releases v0.3.0). Clokrix was rechecked on 2026-11-27 (version 2.5.5)
 // and on 2026-12-23 (version 3.6) against its own site (clokrix.jainavinfotech.in), its
 // repository's documents and the Clokrix team's update for this website. MenuMesh was rechecked
 // on 2026-12-14 (see its entry). MenuMesh's Hindi follows MenuMesh's own approved words and
@@ -289,255 +289,6 @@ export const products: SeedDoc<'products'>[] = [
     },
   },
   {
-    en: {
-      name: 'Baby',
-      slug: 'baby',
-      tagline: 'Your personal voice assistant for Windows.',
-      summary:
-        'Talk to your PC in English, Hindi or Hinglish. Baby opens and closes apps, finds files, browses the web and runs longer jobs in the background, and it asks before it changes anything. Listening for the wake phrase and speech recognition run on your PC, and your chats and memory are saved there.',
-      type: 'desktop',
-      category: 'assistants',
-      platforms: ['windows'],
-      status: 'beta',
-      hostingMode: 'external',
-      externalUrl: null, // {{BABY_URL}}
-      accentColor: '#6EA8FE', // Baby's app accent
-      // Until a beta build is published here the button resolves to "Join the waitlist" (spec §8.5).
-      primaryButton: { type: 'download', channel: 'beta' },
-      featured: true,
-      sortOrder: 3,
-      ...draftHi,
-      layout: [
-        {
-          blockType: 'productHero',
-          eyebrow: 'Baby by Jainav',
-          heading: 'Your personal voice assistant for Windows.',
-          subheading: 'Talk to your PC in English, Hindi or Hinglish.',
-          animation: 'baby',
-        },
-        {
-          blockType: 'privacy',
-          heading: 'What stays on your PC',
-          local: [
-            { text: 'Listening for the wake phrase' },
-            { text: 'Turning your speech into text' },
-            { text: 'Baby’s spoken replies' },
-            { text: 'Your chats, memory and settings' },
-            { text: 'Your API keys, sent only to their own provider' },
-            { text: 'Files Baby reads and command results (Full install)' },
-          ],
-          cloud: [
-            {
-              text: 'Your messages, recent chat and relevant memories, to the AI provider you set up',
-            },
-            {
-              text: 'A screenshot, if you ask about your screen and the local model can’t answer (Google Gemini)',
-            },
-            { text: 'Web searches and the pages you ask Baby to open' },
-          ],
-          note: 'Cloud models answer most messages by default because they’re faster. A cloud-only install has no local model, so everything you type or say goes to your provider as text. Skip the key on a Full install and every answer comes from your GPU. Nothing is sent to Jainav: there’s no account and no telemetry.',
-        },
-        {
-          blockType: 'featureGrid',
-          heading: 'What Baby does',
-          items: [
-            {
-              icon: 'mic',
-              title: 'Hands-free voice',
-              text: 'Speech recognition runs on your PC. Talk over Baby to interrupt it.',
-            },
-            { icon: 'app-window', title: 'Opens, closes and switches apps' },
-            { icon: 'folder-search', title: 'Finds files on your PC' },
-            {
-              icon: 'globe',
-              title: 'Browses the web',
-              text: 'Reads pages for you, and asks once before it clicks or types on a site.',
-            },
-            {
-              icon: 'list-checks',
-              title: 'Works in the background',
-              text: 'Hand off a longer job, keep talking, and hear back when it’s done.',
-            },
-            {
-              icon: 'brain',
-              title: 'Remembers what you tell it',
-              text: 'Across restarts, stored on your PC. Say “forget that” to remove it.',
-            },
-            {
-              icon: 'languages',
-              title: 'English, Hindi and Hinglish',
-              text: 'Replies in your language, with a separate Hindi voice.',
-            },
-            {
-              icon: 'shield-check',
-              title: 'Asks before it changes anything',
-              text: 'Dangerous commands are refused, and every action is logged.',
-            },
-            {
-              icon: 'wifi-off',
-              title: 'Works offline',
-              text: 'On a Full install, the local model takes over when the internet drops.',
-            },
-          ],
-        },
-        {
-          blockType: 'howItWorks',
-          heading: 'How it works',
-          steps: [
-            { title: 'Say the wake phrase', text: 'Or press Ctrl+Alt+B, or just type.' },
-            { title: 'Ask in your own words', text: 'In English, Hindi or Hinglish.' },
-            {
-              title: 'Baby does the work',
-              text: 'It uses your apps, files and the web, and asks before anything changes.',
-            },
-            {
-              title: 'Hear the answer',
-              text: 'Baby replies aloud, and the activity feed shows every step.',
-            },
-          ],
-        },
-        {
-          blockType: 'requirements',
-          heading: 'System requirements',
-          rows: [
-            { label: 'Windows', minimum: 'Windows 11, 64-bit' },
-            {
-              label: 'Graphics',
-              minimum: 'Any (cloud-only install)',
-              recommended: 'NVIDIA GPU with 8 GB VRAM (Full install)',
-            },
-            {
-              label: 'Disk space',
-              minimum: 'About 3 GB (cloud-only)',
-              recommended: 'About 8 GB (Full)',
-            },
-            {
-              label: 'Internet',
-              minimum: 'Needed for the first run',
-              recommended: 'Optional afterwards on a Full install',
-            },
-            {
-              label: 'AI provider key',
-              minimum: 'An OpenRouter key (cloud-only)',
-              recommended: 'Optional on a Full install',
-            },
-            { label: 'Microphone', minimum: 'Optional; you can type instead' },
-            { label: 'Admin rights', minimum: 'Not needed to install' },
-          ],
-        },
-      ],
-    },
-    hi: {
-      tagline: 'Windows के लिए आपका पर्सनल वॉइस असिस्टेंट।',
-      summary:
-        'अपने PC से अंग्रेज़ी, हिंदी या हिंग्लिश में बात करें। Baby ऐप खोलता-बंद करता है, फ़ाइलें ढूँढता है, वेब ब्राउज़ करता है और लंबे काम बैकग्राउंड में करता है, और कुछ भी बदलने से पहले आपसे पूछता है। वेक फ़्रेज़ सुनना और आपकी आवाज़ को टेक्स्ट में बदलना आपके PC पर होता है, और आपकी चैट और मेमोरी वहीं सेव रहती हैं।',
-      layout: [
-        {
-          eyebrow: 'Baby, Jainav की ओर से',
-          heading: 'Windows के लिए आपका पर्सनल वॉइस असिस्टेंट।',
-          subheading: 'अपने PC से अंग्रेज़ी, हिंदी या हिंग्लिश में बात करें।',
-        },
-        {
-          heading: 'आपके PC पर क्या रहता है',
-          local: [
-            { text: 'वेक फ़्रेज़ के लिए सुनना' },
-            { text: 'आपकी आवाज़ को टेक्स्ट में बदलना' },
-            { text: 'Baby के बोले गए जवाब' },
-            { text: 'आपकी चैट, मेमोरी और सेटिंग्स' },
-            { text: 'आपकी API keys, जो सिर्फ़ अपने प्रोवाइडर को भेजी जाती हैं' },
-            { text: 'Baby जो फ़ाइलें पढ़ता है और कमांड के नतीजे (Full इंस्टॉल)' },
-          ],
-          cloud: [
-            { text: 'आपके मैसेज, हाल की चैट और काम की मेमोरी, आपके चुने AI प्रोवाइडर तक' },
-            {
-              text: 'स्क्रीनशॉट, अगर आप स्क्रीन के बारे में पूछें और लोकल मॉडल जवाब न दे पाए (Google Gemini)',
-            },
-            { text: 'वेब सर्च और वे पेज जो आप Baby से खुलवाते हैं' },
-          ],
-          note: 'ज़्यादातर मैसेज का जवाब डिफ़ॉल्ट रूप से क्लाउड मॉडल देते हैं, क्योंकि वे तेज़ हैं। सिर्फ़-क्लाउड इंस्टॉल में लोकल मॉडल नहीं होता, इसलिए आप जो भी लिखते या बोलते हैं, वह टेक्स्ट बनकर आपके प्रोवाइडर तक जाता है। Full इंस्टॉल में key न डालें, तो हर जवाब आपके GPU से आता है। Jainav को कुछ नहीं भेजा जाता: न कोई अकाउंट है, न टेलीमेट्री।',
-        },
-        {
-          heading: 'Baby क्या करता है',
-          items: [
-            {
-              title: 'हैंड्स-फ़्री वॉइस',
-              text: 'स्पीच रिकग्निशन आपके PC पर चलती है। बीच में बोलकर Baby को रोक सकते हैं।',
-            },
-            { title: 'ऐप खोलता, बंद करता और बदलता है' },
-            { title: 'आपके PC पर फ़ाइलें ढूँढता है' },
-            {
-              title: 'वेब ब्राउज़ करता है',
-              text: 'आपके लिए पेज पढ़ता है, और किसी साइट पर क्लिक या टाइप करने से पहले एक बार पूछता है।',
-            },
-            {
-              title: 'बैकग्राउंड में काम करता है',
-              text: 'लंबा काम सौंपिए, बात करते रहिए, पूरा होते ही Baby बता देगा।',
-            },
-            {
-              title: 'आपकी बताई बातें याद रखता है',
-              text: 'रीस्टार्ट के बाद भी, आपके PC पर सेव। हटाने के लिए “forget that” कहें।',
-            },
-            {
-              title: 'अंग्रेज़ी, हिंदी और हिंग्लिश',
-              text: 'आपकी भाषा में जवाब देता है, हिंदी के लिए अलग आवाज़ में।',
-            },
-            {
-              title: 'कुछ भी बदलने से पहले पूछता है',
-              text: 'ख़तरनाक कमांड रोक दी जाती हैं, और हर एक्शन का रिकॉर्ड रहता है।',
-            },
-            {
-              title: 'ऑफ़लाइन भी चलता है',
-              text: 'Full इंस्टॉल में इंटरनेट जाने पर लोकल मॉडल काम संभाल लेता है।',
-            },
-          ],
-        },
-        {
-          heading: 'यह कैसे काम करता है',
-          steps: [
-            { title: 'वेक फ़्रेज़ बोलें', text: 'या Ctrl+Alt+B दबाएँ, या सीधे टाइप करें।' },
-            { title: 'अपने शब्दों में पूछें', text: 'अंग्रेज़ी, हिंदी या हिंग्लिश में।' },
-            {
-              title: 'Baby काम करता है',
-              text: 'आपके ऐप, फ़ाइलें और वेब इस्तेमाल करता है, और कुछ भी बदलने से पहले पूछता है।',
-            },
-            {
-              title: 'जवाब सुनें',
-              text: 'Baby बोलकर जवाब देता है, और एक्टिविटी फ़ीड में हर कदम दिखता है।',
-            },
-          ],
-        },
-        {
-          heading: 'सिस्टम की ज़रूरतें',
-          rows: [
-            { label: 'Windows', minimum: 'Windows 11, 64-bit' },
-            {
-              label: 'ग्राफ़िक्स',
-              minimum: 'कोई भी (सिर्फ़-क्लाउड इंस्टॉल)',
-              recommended: '8 GB VRAM वाला NVIDIA GPU (Full इंस्टॉल)',
-            },
-            {
-              label: 'डिस्क स्पेस',
-              minimum: 'लगभग 3 GB (सिर्फ़-क्लाउड)',
-              recommended: 'लगभग 8 GB (Full)',
-            },
-            {
-              label: 'इंटरनेट',
-              minimum: 'पहली बार चलाने के लिए ज़रूरी',
-              recommended: 'Full इंस्टॉल में बाद में ज़रूरी नहीं',
-            },
-            {
-              label: 'AI प्रोवाइडर की key',
-              minimum: 'OpenRouter key (सिर्फ़-क्लाउड)',
-              recommended: 'Full इंस्टॉल में ज़रूरी नहीं',
-            },
-            { label: 'माइक्रोफ़ोन', minimum: 'ज़रूरी नहीं; टाइप भी कर सकते हैं' },
-            { label: 'एडमिन अधिकार', minimum: 'इंस्टॉल के लिए ज़रूरी नहीं' },
-          ],
-        },
-      ],
-    },
-  },
-  {
     // Checked against Beckon's phase 3 report of 2026-12-28 (docs/decisions.md, "Beckon, coming
     // soon"). The logo is uploaded in the admin: a local page can't show a product logo yet.
     en: {
@@ -555,7 +306,7 @@ export const products: SeedDoc<'products'>[] = [
       accentColor: '#2FE0A0', // Beckon's jade
       // Coming soon turns every button into "Join the waitlist" (spec §8.5).
       primaryButton: { type: 'download', channel: 'beta' },
-      featured: false,
+      featured: true,
       sortOrder: 4,
       ...draftHi,
       layout: [
@@ -1395,23 +1146,27 @@ export const clokrixScreenshots: { file: string; alt: { en: string; hi: string }
 // ─── Redirects ───────────────────────────────────────────────────────────────
 
 /**
- * Paths that send visitors to a product's page with a 308 (spec §7, §8.6). The site follows them
- * for unknown paths and unknown product slugs, keeping the visitor's language.
+ * Paths that send visitors to a product's page (spec §7, §8.6): with a 308, or a 307 when
+ * `temporary`. The site follows them for unknown paths and unknown product slugs, keeping the
+ * visitor's language.
  */
-export const redirects: { from: string; product: string }[] = [
+export const redirects: { from: string; product: string; temporary?: boolean }[] = [
   // Clokrix's vanity path.
   { from: '/clokrix', product: 'clokrix' },
   // The vanity path from when Clokrix was called VYRO.
   { from: '/vyro', product: 'clokrix' },
   // Clokrix's page until 2026-11-27; its old sub-pages (/products/vyro/pricing…) land here too.
   { from: '/products/vyro', product: 'clokrix' },
+  // The assistant discontinued on 2026-12-31; Beckon takes its place. Temporary, so browsers and
+  // search engines don't keep it.
+  { from: '/products/baby', product: 'beckon', temporary: true },
 ]
 
 // ─── Services ────────────────────────────────────────────────────────────────
 
 export const services: (SeedDoc<'services'> & { related: string[] })[] = [
   {
-    related: ['menumesh', 'clokrix', 'baby'],
+    related: ['menumesh', 'clokrix', 'beckon'],
     en: {
       title: 'Custom software & SaaS',
       slug: 'custom-software',
@@ -1432,7 +1187,7 @@ export const services: (SeedDoc<'services'> & { related: string[] })[] = [
     },
   },
   {
-    related: ['baby'],
+    related: ['beckon'],
     en: {
       title: 'AI & ML solutions',
       slug: 'ai-ml',
@@ -1524,7 +1279,7 @@ export const founder: SeedDoc<'team'> = {
     role: 'Founder',
     // From Tanishq's resume and the MenuMesh and VYRO (now Clokrix) repos (2026-10-16); written
     // without pronouns.
-    bio: 'Tanishq Jain founded Jainav Infotech and builds its products. MenuMesh is a QR table-ordering platform for restaurants, built with Next.js and Supabase, that takes an order from the guest’s phone through the kitchen to a GST bill. Clokrix is a light hardware monitor for Windows and Mac, written in Rust and Svelte, with live sensors, history, health alerts and, on Windows, in-game frame rates. Baby is a voice assistant for Windows that keeps speech recognition and memory on the PC.\n\nBefore Jainav, Tanishq spent a year and a half as a software engineer at Bosch Global Software Technologies in Bangalore, building CI/CD pipelines and moving services to Docker and Kubernetes, then built a complete online counselling platform as a freelancer, from bookings to Razorpay payments. Tanishq was selected for Google Summer of Code 2022 (the PEcAn project) and studied Computer Science and Engineering at Bangalore Institute of Technology.',
+    bio: 'Tanishq Jain founded Jainav Infotech and builds its products. MenuMesh is a QR table-ordering platform for restaurants, built with Next.js and Supabase, that takes an order from the guest’s phone through the kitchen to a GST bill. Clokrix is a light hardware monitor for Windows and Mac, written in Rust and Svelte, with live sensors, history, health alerts and, on Windows, in-game frame rates. Beckon, coming soon, is a voice assistant for Windows that understands English, Hindi and Hinglish.\n\nBefore Jainav, Tanishq spent a year and a half as a software engineer at Bosch Global Software Technologies in Bangalore, building CI/CD pipelines and moving services to Docker and Kubernetes, then built a complete online counselling platform as a freelancer, from bookings to Razorpay payments. Tanishq was selected for Google Summer of Code 2022 (the PEcAn project) and studied Computer Science and Engineering at Bangalore Institute of Technology.',
     quote:
       'If a hardware monitor slows down the game it’s measuring, it isn’t doing its job. I try to hold everything I build to tests that simple.',
     links: [
@@ -1536,7 +1291,7 @@ export const founder: SeedDoc<'team'> = {
   },
   hi: {
     role: 'संस्थापक',
-    bio: 'तनिष्क जैन Jainav Infotech के संस्थापक हैं, और इसके प्रोडक्ट इन्हीं के बनाए हैं। MenuMesh रेस्टोरेंट के लिए QR टेबल-ऑर्डरिंग प्लैटफ़ॉर्म है, जो Next.js और Supabase पर बना है और ऑर्डर को ग्राहक के फ़ोन से किचन होते हुए GST बिल तक ले जाता है। Clokrix एक हल्का हार्डवेयर मॉनिटर है, जो Windows और Mac पर चलता है और Rust व Svelte में लिखा गया है। इसमें लाइव सेंसर, हिस्ट्री और हेल्थ अलर्ट हैं, और Windows पर गेम के फ़्रेम रेट भी दिखते हैं। Baby, Windows के लिए वॉइस असिस्टेंट है, जो स्पीच रिकग्निशन और मेमोरी PC पर ही रखता है।\n\nJainav से पहले तनिष्क ने बेंगलुरु में Bosch Global Software Technologies में डेढ़ साल सॉफ़्टवेयर इंजीनियर के रूप में काम किया: CI/CD पाइपलाइन बनाईं और सर्विसेज़ को Docker और Kubernetes पर चलाया। फिर फ़्रीलांसर के तौर पर एक पूरा ऑनलाइन काउंसलिंग प्लैटफ़ॉर्म बनाया, बुकिंग से लेकर Razorpay पेमेंट तक। Google Summer of Code 2022 (PEcAn प्रोजेक्ट) में तनिष्क का चयन हुआ था, और पढ़ाई Bangalore Institute of Technology से कंप्यूटर साइंस एंड इंजीनियरिंग में की।',
+    bio: 'तनिष्क जैन Jainav Infotech के संस्थापक हैं, और इसके प्रोडक्ट इन्हीं के बनाए हैं। MenuMesh रेस्टोरेंट के लिए QR टेबल-ऑर्डरिंग प्लैटफ़ॉर्म है, जो Next.js और Supabase पर बना है और ऑर्डर को ग्राहक के फ़ोन से किचन होते हुए GST बिल तक ले जाता है। Clokrix एक हल्का हार्डवेयर मॉनिटर है, जो Windows और Mac पर चलता है और Rust व Svelte में लिखा गया है। इसमें लाइव सेंसर, हिस्ट्री और हेल्थ अलर्ट हैं, और Windows पर गेम के फ़्रेम रेट भी दिखते हैं। Beckon, Windows के लिए वॉइस असिस्टेंट है, जो अंग्रेज़ी, हिंदी और हिंग्लिश समझता है और जल्द आ रहा है।\n\nJainav से पहले तनिष्क ने बेंगलुरु में Bosch Global Software Technologies में डेढ़ साल सॉफ़्टवेयर इंजीनियर के रूप में काम किया: CI/CD पाइपलाइन बनाईं और सर्विसेज़ को Docker और Kubernetes पर चलाया। फिर फ़्रीलांसर के तौर पर एक पूरा ऑनलाइन काउंसलिंग प्लैटफ़ॉर्म बनाया, बुकिंग से लेकर Razorpay पेमेंट तक। Google Summer of Code 2022 (PEcAn प्रोजेक्ट) में तनिष्क का चयन हुआ था, और पढ़ाई Bangalore Institute of Technology से कंप्यूटर साइंस एंड इंजीनियरिंग में की।',
     quote:
       'अगर हार्डवेयर मॉनिटर उसी गेम को धीमा कर दे जिसे वह माप रहा है, तो वह अपना काम ठीक से नहीं कर रहा। मेरी कोशिश रहती है कि मैं जो भी बनाऊँ, वह ऐसी ही सीधी कसौटियों पर खरा उतरे।',
   },
@@ -1547,14 +1302,14 @@ export const faqs: SeedDoc<'faqs'>[] = [
     en: {
       question: 'What does Jainav Infotech do?',
       answer:
-        'We build our own software products, MenuMesh, Clokrix and Baby, and custom software for businesses.',
+        'We build our own software products, MenuMesh, Clokrix and Beckon, and custom software for businesses.',
       category: 'general',
       sortOrder: 1,
     },
     hi: {
       question: 'Jainav Infotech क्या करता है?',
       answer:
-        'हम अपने सॉफ़्टवेयर प्रोडक्ट, MenuMesh, Clokrix और Baby, और व्यवसायों के लिए कस्टम सॉफ़्टवेयर बनाते हैं।',
+        'हम अपने सॉफ़्टवेयर प्रोडक्ट, MenuMesh, Clokrix और Beckon, और व्यवसायों के लिए कस्टम सॉफ़्टवेयर बनाते हैं।',
     },
   },
   {
@@ -1644,13 +1399,13 @@ export const pages: SeedDoc<'pages'>[] = [
           blockType: 'hero',
           headline: 'Software we build, and software we build for you.',
           subheadline:
-            'Products like MenuMesh, Clokrix and Baby, plus custom software for your business.',
+            'Products like MenuMesh, Clokrix and Beckon, plus custom software for your business.',
           primary: { label: 'Explore products', href: '/products' },
           secondary: { label: 'Build with us', href: '/services' },
           chips: [
             { label: 'My restaurant', href: '/products/menumesh' },
             { label: 'My PC', href: '/products/clokrix' },
-            { label: 'A private assistant', href: '/products/baby' },
+            { label: 'A voice assistant', href: '/products/beckon' },
             { label: 'Custom software', href: '/services' },
           ],
         },
@@ -1667,13 +1422,13 @@ export const pages: SeedDoc<'pages'>[] = [
       layout: [
         {
           headline: 'सॉफ़्टवेयर जो हम बनाते हैं, और जो हम आपके लिए बनाते हैं।',
-          subheadline: 'MenuMesh, Clokrix और Baby जैसे प्रोडक्ट, और आपके व्यवसाय के लिए कस्टम सॉफ़्टवेयर।',
+          subheadline: 'MenuMesh, Clokrix और Beckon जैसे प्रोडक्ट, और आपके व्यवसाय के लिए कस्टम सॉफ़्टवेयर।',
           primary: { label: 'प्रोडक्ट देखें' },
           secondary: { label: 'हमारे साथ बनाएँ' },
           chips: [
             { label: 'मेरा रेस्टोरेंट' },
             { label: 'मेरा PC' },
-            { label: 'एक निजी असिस्टेंट' },
+            { label: 'एक वॉइस असिस्टेंट' },
             { label: 'कस्टम सॉफ़्टवेयर' },
           ],
         },
@@ -1726,7 +1481,7 @@ export const pages: SeedDoc<'pages'>[] = [
         {
           blockType: 'hero',
           headline: 'We built these. We can build yours.',
-          subheadline: 'Custom software from the team behind MenuMesh, Clokrix and Baby.',
+          subheadline: 'Custom software from the team behind MenuMesh, Clokrix and Beckon.',
           primary: { label: 'Start a project', href: '/services#start' },
         },
         { blockType: 'servicesOverview', heading: 'What we do' },
@@ -1749,7 +1504,7 @@ export const pages: SeedDoc<'pages'>[] = [
       layout: [
         {
           headline: 'ये हमने बनाए। आपका भी बना सकते हैं।',
-          subheadline: 'MenuMesh, Clokrix और Baby बनाने वाली टीम से कस्टम सॉफ़्टवेयर।',
+          subheadline: 'MenuMesh, Clokrix और Beckon बनाने वाली टीम से कस्टम सॉफ़्टवेयर।',
           primary: { label: 'प्रोजेक्ट शुरू करें' },
         },
         { heading: 'हम क्या करते हैं' },
@@ -1857,7 +1612,7 @@ export const navigation = {
         links: [
           { label: 'MenuMesh', href: '/products/menumesh' },
           { label: 'Clokrix', href: '/products/clokrix' },
-          { label: 'Baby', href: '/products/baby' },
+          { label: 'Beckon', href: '/products/beckon' },
         ],
       },
       {
@@ -1895,7 +1650,7 @@ export const navigation = {
     footer: [
       {
         title: 'प्रोडक्ट',
-        links: [{ label: 'MenuMesh' }, { label: 'Clokrix' }, { label: 'Baby' }],
+        links: [{ label: 'MenuMesh' }, { label: 'Clokrix' }, { label: 'Beckon' }],
       },
       {
         title: 'कंपनी',

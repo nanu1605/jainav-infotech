@@ -79,10 +79,10 @@ const COPY: Record<'en' | 'hi', Copy> = {
       },
       { name: 'Clokrix', slug: 'clokrix', status: 'live', tagline: 'Know your machine.' },
       {
-        name: 'Baby',
-        slug: 'baby',
+        name: 'Beckon',
+        slug: 'beckon',
         status: 'coming-soon',
-        tagline: 'Your private voice assistant for Windows.',
+        tagline: 'Talk to your PC, and it gets things done.',
       },
     ],
     columns: [
@@ -91,7 +91,7 @@ const COPY: Record<'en' | 'hi', Copy> = {
         links: [
           { label: 'MenuMesh', href: '/products/menumesh' },
           { label: 'Clokrix', href: '/products/clokrix' },
-          { label: 'Baby', href: '/products/baby' },
+          { label: 'Beckon', href: '/products/beckon' },
           { label: 'All products', href: '/products' },
         ],
       },
@@ -147,12 +147,12 @@ const COPY: Record<'en' | 'hi', Copy> = {
       ],
     },
     filler:
-      'MenuMesh, Clokrix and Baby are software products built and run by Jainav Infotech in Indore. We also build custom software for businesses.',
+      'MenuMesh, Clokrix and Beckon are software products built and run by Jainav Infotech in Indore. We also build custom software for businesses.',
     announcements: [
       {
-        id: 'styleguide-baby',
-        text: 'Baby is coming soon: a private voice assistant for Windows.',
-        link: { label: 'Join the waitlist', href: '/products/baby' },
+        id: 'styleguide-beckon',
+        text: 'Beckon is coming soon: a voice assistant for Windows.',
+        link: { label: 'Join the waitlist', href: '/products/beckon' },
       },
       { id: 'styleguide-plain', text: 'Our office is closed on 2 October.' },
     ],
@@ -166,7 +166,10 @@ const COPY: Record<'en' | 'hi', Copy> = {
       [
         { label: 'Home', href: '/' },
         { label: 'Blog', href: '/blog' },
-        { label: 'How Baby keeps its wake word, speech recognition and memory on your own PC' },
+        {
+          label:
+            'How Beckon keeps up when you switch between English, Hindi and Hinglish mid-sentence',
+        },
       ],
       [{ label: 'Home' }],
     ],
@@ -189,10 +192,10 @@ const COPY: Record<'en' | 'hi', Copy> = {
       },
       { name: 'Clokrix', slug: 'clokrix', status: 'live', tagline: 'अपनी मशीन को पहचानें।' },
       {
-        name: 'Baby',
-        slug: 'baby',
+        name: 'Beckon',
+        slug: 'beckon',
         status: 'coming-soon',
-        tagline: 'Windows के लिए आपका निजी वॉइस असिस्टेंट।',
+        tagline: 'अपने PC से बात करें, काम हो जाएगा।',
       },
     ],
     columns: [
@@ -201,7 +204,7 @@ const COPY: Record<'en' | 'hi', Copy> = {
         links: [
           { label: 'MenuMesh', href: '/products/menumesh' },
           { label: 'Clokrix', href: '/products/clokrix' },
-          { label: 'Baby', href: '/products/baby' },
+          { label: 'Beckon', href: '/products/beckon' },
           { label: 'सभी प्रोडक्ट', href: '/products' },
         ],
       },
@@ -251,12 +254,12 @@ const COPY: Record<'en' | 'hi', Copy> = {
       controls: ['लोगो, भाषा और थीम बदलने के बटन', 'हेडर, मोबाइल मेन्यू और फ़ुटर में इस्तेमाल होते हैं।'],
     },
     filler:
-      'MenuMesh, Clokrix और Baby, जैनव इन्फोटेक के बनाए और इंदौर से चलाए जाने वाले सॉफ़्टवेयर प्रोडक्ट हैं। हम व्यवसायों के लिए कस्टम सॉफ़्टवेयर भी बनाते हैं।',
+      'MenuMesh, Clokrix और Beckon, जैनव इन्फोटेक के बनाए और इंदौर से चलाए जाने वाले सॉफ़्टवेयर प्रोडक्ट हैं। हम व्यवसायों के लिए कस्टम सॉफ़्टवेयर भी बनाते हैं।',
     announcements: [
       {
-        id: 'styleguide-baby',
-        text: 'Baby जल्द आ रहा है: Windows के लिए एक निजी वॉइस असिस्टेंट, जो अंग्रेज़ी, हिंदी और हिंग्लिश समझता है और आपकी आवाज़ को आपके कंप्यूटर पर ही रखता है।',
-        link: { label: 'वेटलिस्ट में शामिल हों', href: '/products/baby' },
+        id: 'styleguide-beckon',
+        text: 'Beckon जल्द आ रहा है: Windows के लिए एक वॉइस असिस्टेंट, जो अंग्रेज़ी, हिंदी और हिंग्लिश समझता है, ऐप खोलता है, फ़ाइलें ढूँढता है और रिमाइंडर लगाता है।',
+        link: { label: 'वेटलिस्ट में शामिल हों', href: '/products/beckon' },
       },
       { id: 'styleguide-plain', text: '2 अक्टूबर को हमारा ऑफ़िस बंद रहेगा।' },
     ],
@@ -271,7 +274,7 @@ const COPY: Record<'en' | 'hi', Copy> = {
         { label: 'होम', href: '/' },
         { label: 'ब्लॉग', href: '/blog' },
         {
-          label: 'Baby अपना वेक वर्ड, आवाज़ पहचानने की सुविधा और मेमोरी आपके अपने कंप्यूटर पर कैसे रखता है',
+          label: 'वाक्य के बीच में अंग्रेज़ी से हिंदी या हिंग्लिश पर जाने पर भी Beckon आपकी बात कैसे समझता है',
         },
       ],
       [{ label: 'होम' }],

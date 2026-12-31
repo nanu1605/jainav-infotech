@@ -5,12 +5,11 @@
  */
 import { expect, test, type Page } from '@playwright/test'
 
-const PAGES = ['/', '/products/menumesh', '/products/clokrix', '/products/baby']
+const PAGES = ['/', '/products/menumesh', '/products/clokrix', '/products/beckon']
 /** Product slug and its hero's animation key: Clokrix's speedometers keep the key `vyro`. */
 const ANIMATED = [
   ['menumesh', 'menumesh'],
   ['clokrix', 'vyro'],
-  ['baby', 'baby'],
 ] as const
 
 /** Infinite CSS / Web Animations currently running. */
@@ -95,7 +94,6 @@ test('the products menu opens from the keyboard and Escape returns focus', async
 for (const [path, control] of [
   ['/', 'checkbox'],
   ['/products/clokrix', 'button'],
-  ['/products/baby', 'button'],
 ] as const) {
   test(`${path}: the pause control stops the hero's loops`, async ({ page }) => {
     await page.goto(path, { waitUntil: 'networkidle' })

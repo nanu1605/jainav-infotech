@@ -14,7 +14,7 @@ const PUBLIC_PAGES = [
   '/products/clokrix',
   // Hosted pricing: the Sample App's (`pnpm seed:store`).
   '/products/sample-app/pricing',
-  '/products/baby',
+  '/products/beckon',
   '/services',
   '/about',
   '/contact',

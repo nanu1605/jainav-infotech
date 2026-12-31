@@ -77,9 +77,9 @@ const COPY = {
   loadingProducts: { en: 'Loading products', hi: 'प्रोडक्ट लोड हो रहे हैं' },
   menumesh: { en: 'QR table ordering for restaurants.', hi: 'रेस्टोरेंट के लिए QR टेबल ऑर्डरिंग।' },
   vyro: { en: 'Know your machine.', hi: 'अपनी मशीन को जानिए।' },
-  baby: {
-    en: 'Your private voice assistant for Windows.',
-    hi: 'Windows के लिए आपका प्राइवेट वॉइस असिस्टेंट।',
+  beckon: {
+    en: 'Talk to your PC, and it gets things done.',
+    hi: 'अपने PC से बात करें, काम हो जाएगा।',
   },
   live: { en: 'Callout as a live message', hi: 'लाइव संदेश के रूप में Callout' },
   checkUpdates: { en: 'Check for updates', hi: 'अपडेट देखें' },
@@ -96,7 +96,7 @@ const COPY = {
 const PRODUCTS = [
   { name: 'MenuMesh', text: COPY.menumesh, status: 'beta' },
   { name: 'Clokrix', text: COPY.vyro, status: 'live' },
-  { name: 'Baby', text: COPY.baby, status: 'coming-soon' },
+  { name: 'Beckon', text: COPY.beckon, status: 'coming-soon' },
 ] as const
 
 const SIDES = ['right', 'left', 'bottom'] as const

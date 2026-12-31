@@ -20,11 +20,11 @@ const COPY = {
       eyebrow: 'Services',
       heading: 'Software built around how your business already works',
       intro:
-        'From a restaurant ordering system to an AI assistant that runs on your own PC, we design, build and support it end to end.',
+        'From a restaurant ordering system to a voice assistant for Windows, we design, build and support it end to end.',
       centredEyebrow: 'Why Jainav',
       centredHeading: 'We ship our own products',
       centredIntro:
-        'MenuMesh, Clokrix and Baby are used every day, so we know what it takes to run software.',
+        'MenuMesh and Clokrix are used every day, so we know what it takes to run software.',
       principles: ['Privacy by default', 'Fast, light software', 'Built in Indore, for the world'],
       bare: 'A section without a header: only the rhythm and the container.',
     },
@@ -47,7 +47,7 @@ const COPY = {
       chips: [
         'My restaurant → MenuMesh',
         'My PC → Clokrix',
-        'A private assistant → Baby',
+        'A voice assistant → Beckon',
         'Custom software → Services',
       ],
       col: 'Column · gap md',
@@ -69,11 +69,11 @@ const COPY = {
       eyebrow: 'सेवाएँ',
       heading: 'ऐसा सॉफ़्टवेयर जो आपके व्यवसाय के मौजूदा काम करने के तरीक़े के हिसाब से बने',
       intro:
-        'रेस्टोरेंट के ऑर्डर सिस्टम से लेकर आपके अपने कंप्यूटर पर चलने वाले AI असिस्टेंट तक, हम शुरुआत से अंत तक डिज़ाइन करते हैं, बनाते हैं और सपोर्ट करते हैं।',
+        'रेस्टोरेंट के ऑर्डर सिस्टम से लेकर Windows के लिए वॉइस असिस्टेंट तक, हम शुरुआत से अंत तक डिज़ाइन करते हैं, बनाते हैं और सपोर्ट करते हैं।',
       centredEyebrow: 'Jainav क्यों',
       centredHeading: 'हम अपने ख़ुद के प्रोडक्ट बनाते और चलाते हैं',
       centredIntro:
-        'MenuMesh, Clokrix और Baby रोज़ इस्तेमाल होते हैं, इसलिए हम जानते हैं कि सॉफ़्टवेयर चलाने में क्या लगता है।',
+        'MenuMesh और Clokrix रोज़ इस्तेमाल होते हैं, इसलिए हम जानते हैं कि सॉफ़्टवेयर चलाने में क्या लगता है।',
       principles: ['डिफ़ॉल्ट रूप से निजता', 'तेज़ और हल्का सॉफ़्टवेयर', 'इंदौर में बना, दुनिया के लिए'],
       bare: 'बिना हेडर वाला सेक्शन: सिर्फ़ जगह और कंटेनर।',
     },
@@ -90,7 +90,7 @@ const COPY = {
       chips: [
         'मेरा रेस्टोरेंट → MenuMesh',
         'मेरा PC → Clokrix',
-        'एक निजी असिस्टेंट → Baby',
+        'एक वॉइस असिस्टेंट → Beckon',
         'कस्टम सॉफ़्टवेयर → सेवाएँ',
       ],
       col: 'कॉलम · दूरी md',

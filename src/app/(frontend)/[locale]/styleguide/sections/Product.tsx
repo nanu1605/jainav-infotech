@@ -51,7 +51,7 @@ export default function ProductSection() {
     <div className="grid gap-4 sm:grid-cols-2">
       <ProductCard product={seedProduct('menumesh', locale)} />
       <ProductCard product={{ ...clokrix, logo: demoLogo(clokrix.accentColor) }} />
-      <ProductCard product={seedProduct('baby', locale)} />
+      <ProductCard product={seedProduct('beckon', locale)} />
       <ProductCard
         product={{
           name: 'Sample app',

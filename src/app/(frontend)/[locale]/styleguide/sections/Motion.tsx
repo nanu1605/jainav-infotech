@@ -25,8 +25,8 @@ const copy = {
     hi: 'सॉफ़्टवेयर जो हम बनाते हैं, और जो हम आपके लिए बनाते हैं।',
   },
   longHeadline: {
-    en: 'QR table ordering for restaurants, a full picture of your PC and a private voice assistant — all built in Indore.',
-    hi: 'रेस्टोरेंट के लिए QR टेबल ऑर्डरिंग, आपके PC की पूरी जानकारी और एक निजी वॉइस असिस्टेंट — सब कुछ इंदौर में बना।',
+    en: 'QR table ordering for restaurants, a full picture of your PC and a voice assistant — all built in Indore.',
+    hi: 'रेस्टोरेंट के लिए QR टेबल ऑर्डरिंग, आपके PC की पूरी जानकारी और एक वॉइस असिस्टेंट — सब कुछ इंदौर में बना।',
   },
   reveal: [
     {
@@ -98,8 +98,8 @@ const copy = {
     hi: 'अपनी मशीन को जानिए। लाइव तापमान, फ़ैन स्पीड और क्लॉक स्पीड।',
   },
   spotlight: {
-    en: 'Talk to your PC in English, Hindi or Hinglish. The wake word and speech recognition run on your computer.',
-    hi: 'अपने PC से अंग्रेज़ी, हिंदी या हिंग्लिश में बात करें। वेक वर्ड और स्पीच रिकग्निशन आपके कंप्यूटर पर ही चलते हैं।',
+    en: 'Talk to your PC in English, Hindi or Hinglish. By default, it asks before it moves or deletes your files.',
+    hi: 'अपने PC से अंग्रेज़ी, हिंदी या हिंग्लिश में बात करें। आपकी फ़ाइलें हटाने या दूसरी जगह ले जाने से पहले यह डिफ़ॉल्ट रूप से आपसे पूछता है।',
   },
   buttons: {
     start: { en: 'Start a project', hi: 'प्रोजेक्ट शुरू करें' },
@@ -120,7 +120,7 @@ const copy = {
   features: [
     { en: 'Table QR ordering', hi: 'टेबल QR ऑर्डरिंग' },
     { en: 'Animated CPU and GPU gauges', hi: 'एनिमेटेड CPU और GPU गेज' },
-    { en: 'On-device speech recognition', hi: 'डिवाइस पर ही स्पीच रिकग्निशन' },
+    { en: 'Reminders and timers by voice', hi: 'आवाज़ से रिमाइंडर और टाइमर' },
     { en: 'Per-table bills and printed receipts', hi: 'हर टेबल का बिल और प्रिंटेड रसीद' },
     { en: 'English, Hindi and Hinglish', hi: 'अंग्रेज़ी, हिंदी और हिंग्लिश' },
   ],
@@ -225,7 +225,7 @@ export default function MotionSection() {
         </Demo>
         <Demo name="Spotlight">
           <Spotlight className="rounded-lg border border-border bg-surface p-6">
-            <p className="font-display text-xl font-semibold text-fg">Baby</p>
+            <p className="font-display text-xl font-semibold text-fg">Beckon</p>
             <p className="mt-2 text-fg-muted">{copy.spotlight[locale]}</p>
           </Spotlight>
         </Demo>

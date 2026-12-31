@@ -48,9 +48,9 @@ const COPY = {
     en: 'Live temperatures, fan speeds, voltages and clocks for your CPU, GPU, RAM, storage and motherboard, in a light, fast app.',
     hi: 'आपके CPU, GPU, RAM, स्टोरेज और मदरबोर्ड का तापमान, फ़ैन की रफ़्तार, वोल्टेज और क्लॉक स्पीड, एक हल्के और तेज़ ऐप में।',
   },
-  baby: {
-    en: 'Your private voice assistant for Windows.',
-    hi: 'Windows के लिए आपका प्राइवेट वॉइस असिस्टेंट।',
+  beckon: {
+    en: 'Talk to your PC, and it gets things done.',
+    hi: 'अपने PC से बात करें, काम हो जाएगा।',
   },
   tags: { en: 'Tag: static, links, filters', hi: 'Tag: सामान्य, लिंक, फ़िल्टर' },
   restaurants: { en: 'Restaurants', hi: 'रेस्टोरेंट' },
@@ -61,7 +61,7 @@ const COPY = {
   hiring: { en: 'Hiring (none open)', hi: 'भर्ती (अभी कोई नहीं)' },
   stats: { en: 'Stat', hi: 'Stat' },
   products: { en: 'Products we build and run', hi: 'प्रोडक्ट, जिन्हें हम बनाते और चलाते हैं' },
-  productsText: { en: 'MenuMesh, Clokrix and Baby', hi: 'MenuMesh, Clokrix और Baby' },
+  productsText: { en: 'MenuMesh, Clokrix and Beckon', hi: 'MenuMesh, Clokrix और Beckon' },
   languages: { en: 'Languages', hi: 'भाषाएँ' },
   languagesText: {
     en: 'English and Hindi, across the site',
@@ -86,7 +86,7 @@ const COPY = {
     en: 'The restaurant collects the food bill itself. MenuMesh generates and prints the bill.',
     hi: 'खाने के बिल का पेमेंट रेस्टोरेंट ख़ुद लेता है। MenuMesh बिल बनाता और प्रिंट करता है।',
   },
-  q3: { en: 'Which languages does Baby understand?', hi: 'Baby कौन-कौन सी भाषाएँ समझता है?' },
+  q3: { en: 'Which languages does Beckon understand?', hi: 'Beckon कौन-कौन सी भाषाएँ समझता है?' },
   a3: { en: 'English, Hindi and Hinglish.', hi: 'अंग्रेज़ी, हिंदी और हिंग्लिश।' },
   q4: { en: 'Is there a macOS version? (disabled)', hi: 'क्या macOS वर्शन है? (बंद)' },
   tabs: { en: 'Tabs', hi: 'Tabs' },
@@ -181,14 +181,14 @@ const COPY = {
   },
   uninstallTitle: { en: 'Before you uninstall', hi: 'अनइंस्टॉल करने से पहले' },
   uninstallText: {
-    en: 'Uninstalling removes Baby’s local memory from this PC. This can’t be undone.',
-    hi: 'अनइंस्टॉल करने से इस PC से Baby की लोकल मेमोरी हट जाएगी। इसे वापस नहीं लाया जा सकता।',
+    en: 'Uninstalling removes the Sample App’s local data from this PC. This can’t be undone.',
+    hi: 'अनइंस्टॉल करने से इस PC से Sample App का लोकल डेटा हट जाएगा। इसे वापस नहीं लाया जा सकता।',
   },
   empty: { en: 'EmptyState', hi: 'EmptyState' },
   noPosts: { en: 'No posts yet', hi: 'अभी कोई पोस्ट नहीं है' },
   noPostsText: {
-    en: 'Our first articles on building MenuMesh, Clokrix and Baby are on the way.',
-    hi: 'MenuMesh, Clokrix और Baby को बनाने पर हमारे पहले लेख जल्द आ रहे हैं।',
+    en: 'Our first articles on building MenuMesh, Clokrix and Beckon are on the way.',
+    hi: 'MenuMesh, Clokrix और Beckon को बनाने पर हमारे पहले लेख जल्द आ रहे हैं।',
   },
   subscribe: { en: 'Subscribe to the newsletter', hi: 'न्यूज़लेटर सब्सक्राइब करें' },
   noResults: { en: 'No results for “gaming”', hi: '“गेमिंग” के लिए कोई नतीजा नहीं मिला' },
@@ -253,8 +253,8 @@ export default function ContentSection() {
               <StatusBadge status="coming-soon" />
               <PlatformBadge platform="windows" />
             </div>
-            <CardTitle href="/products/baby">Baby</CardTitle>
-            <CardDescription>{c(COPY.baby)}</CardDescription>
+            <CardTitle href="/products/beckon">Beckon</CardTitle>
+            <CardDescription>{c(COPY.beckon)}</CardDescription>
           </Card>
         </div>
       </Group>
