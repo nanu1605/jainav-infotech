@@ -84,6 +84,10 @@ sudo app-apply edge validate                           # checks the live tree (h
 sudo app-apply edge reload                             # validate, then reload
 ```
 
+The live `Caddyfile` also ends with the site block of Beckon's test server, which this repository
+doesn't have (docs/decisions.md, "Beckon on the shared server"): copy it to the end of the file you
+are about to install, or Beckon goes offline.
+
 Every one of them validates the whole tree. So on a new server `install.sh` puts the first
 `Caddyfile` and `snippets.caddy` in place, `sudo cf-ranges apply` writes the ranges file before
 any other `app-apply edge` command (the `Caddyfile` imports it), and then the admin installs
