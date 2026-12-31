@@ -895,6 +895,24 @@ Razorpay's webhooks belong to the account, not to a site: each one gets the even
 - **From the notes only an order number of ours is stored;** anything else in them is dropped on arrival. Notes of any shape are accepted, so another product's can't get an event refused.
 - **Tests:** `tests/integration/refunds.test.ts`, "with other products on the same Razorpay account".
 
+## Beckon, coming soon (2026-12-31)
+
+Beckon, a voice assistant for Windows, is on the site with the "Coming soon" tag (Owner, 2026-12-31). The status does the rest: every button becomes "Join the waitlist" and the page ends in the waitlist form (spec §8.5).
+
+- **What the page may say.** Its texts were checked against Beckon's phase 3 report of 2026-12-28 and claim only what the test version has. The phone app and Windows 10 are named as plans. There is no price and no date.
+- **Limits are said, not hidden.** Beckon asks before it moves or deletes files "by default", because the user can turn that question off; undo works "usually", for 30 days; brightness and Bluetooth work "where your PC allows". The page also says that voice and requests are processed online by our server, AI providers and search services, and that an account holder is 18 or older.
+- **Not on the home page or in the footer.** `featured` is off, and the footer list is an editor's. The products page and the header's menu list every product by themselves. Baby's page is unchanged.
+- **The logo is added in the admin, not by the seed.** `ProductCard` and `MegaMenu` hand a logo's full address to `next/image`. On the servers that is the CDN, which it accepts; on a local server it is `http://localhost:3000/…`, which it refuses, and every page with the menu fails. `ResponsiveImage` already turns such an address into a path; until those two do the same, the seed leaves the logo out and local pages show the letter B.
+- **Production** was filled in the admin with the same texts and published on 2026-12-31 at 16:55 IST, after a rehearsal on a local copy.
+
+## Beckon on the shared server (2026-12-31)
+
+Beckon's test server has run on our VPS since 2026-12-26, in `/opt/beckon-staging`, set up by the Owner with the script in Beckon's own repository. It is not one of the apps in `/etc/apps`, so the `app-*` tools don't manage it; it updates itself from its own image.
+
+- **Its memory limits count in our memory rule.** `app-compose` adds up the limits of every running container before a one-off, whoever owns it, so Beckon's limits decide whether a tools run, a restore test or a deploy with a migration fits. Check `app-compose headroom` after Beckon changes them.
+- **Its site block sits at the end of the live `Caddyfile`,** put there by its set-up script, and Caddy joins its network `beckon-staging-web`. Installing our `Caddyfile` with `app-apply edge config` would take Beckon offline: carry its block over first (docs/runbooks/edge.md). Its own timer puts Caddy back into the network after a recreate.
+- **Its logs stay in its own container files,** not in the journal, so our searches and line budgets don't see them.
+
 ## Monthly restore tests (from 2026-12)
 
 Each month's run of the restore test (docs/runbooks/backups.md, Monthly restore test) and of the journal check that goes with it (docs/runbooks/monitoring.md, Logs). The first run on the server, on 2026-11-29, is above.
