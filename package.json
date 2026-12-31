@@ -54,7 +54,7 @@
     "cross-env": "^10.1.0",
     "graphql": "^16.15.0",
     "jose": "6.2.17",
-    "lucide-react": "^1.85.0",
+    "lucide-react": "^1.94.0",
     "motion": "14.14.0",
     "next": "16.5.2",
     "next-intl": "^4.17.3",
