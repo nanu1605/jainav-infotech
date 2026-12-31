@@ -76,6 +76,29 @@ describe('resolveProductButton (spec §8.5)', () => {
     )
   })
 
+  it('a beta offers its beta build, and only the waitlist until one is published', () => {
+    const beta = {
+      slug: 'try-me',
+      status: 'beta',
+      hostingMode: 'external',
+      externalUrl: null,
+    } as const
+    const button = { type: 'download', channel: 'beta' } as const
+    // The stable release in ctx doesn't stand in for the missing beta one.
+    expect(resolveProductButton(button, beta, ctx)).toEqual({
+      kind: 'waitlist',
+      label: null,
+      href: '/products/try-me#waitlist',
+    })
+    expect(
+      resolveProductButton(button, beta, { ...ctx, releases: { stable: null, beta: release } }),
+    ).toMatchObject({
+      kind: 'download',
+      href: '/api/v1/downloads/try-me/latest?channel=beta',
+      version: '1.2.0',
+    })
+  })
+
   it('buy links to the plan on the pricing page, disabled until the store opens', () => {
     const plan = { name: 'Pro', code: 'pro' }
     expect(resolveProductButton({ type: 'buy', plan }, vyro, ctx)).toEqual({

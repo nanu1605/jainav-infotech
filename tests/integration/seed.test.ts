@@ -1,5 +1,5 @@
 import { editorConfigFactory } from '@payloadcms/richtext-lexical'
-import { getPayload, type Payload } from 'payload'
+import { getPayload, type Payload, type Where } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import config from '@/payload.config'
@@ -282,6 +282,28 @@ describe('seed', () => {
     // A database seeded before the rename keeps its /vyro redirect to the old VYRO product (the
     // seed never overwrites), so only its presence is checked.
     expect(await redirect('/vyro')).toBeDefined()
+  })
+
+  it('sends the old Baby page to Beckon’s, for now', async () => {
+    await seed(payload)
+    const find = async (collection: 'products' | 'redirects', where: Where) =>
+      (
+        await payload.find({
+          collection,
+          where,
+          draft: true,
+          limit: 1,
+          depth: 0,
+          overrideAccess: true,
+        })
+      ).docs[0]
+    const beckon = await find('products', { slug: { equals: 'beckon' } })
+    expect(beckon).toBeDefined()
+    expect(await find('redirects', { from: { equals: '/products/baby' } })).toMatchObject({
+      // Temporary: browsers and search engines don't keep a 307.
+      type: '307',
+      to: { type: 'reference', reference: { relationTo: 'products', value: beckon?.id } },
+    })
   })
 
   it("leaves a copied row's link address to fall back to English in Hindi", async () => {

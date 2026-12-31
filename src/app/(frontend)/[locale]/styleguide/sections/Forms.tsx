@@ -112,7 +112,7 @@ const COPY = {
     phone: 'Phone or WhatsApp (optional)',
     phoneHint: 'An Indian mobile number, if you’d like a call back.',
     consent: 'I agree that Jainav Infotech may store these details to reply to this enquiry.',
-    marketing: 'Also send me occasional product news about MenuMesh, Clokrix and Baby.',
+    marketing: 'Also send me occasional product news about MenuMesh, Clokrix and Beckon.',
     notice:
       'We use your details only to reply to you, and you can ask us to delete them at any time.',
     privacy: 'Privacy policy',
@@ -220,7 +220,7 @@ const COPY = {
     phone: 'फ़ोन या WhatsApp (वैकल्पिक)',
     phoneHint: 'भारतीय मोबाइल नंबर, अगर आप चाहते हैं कि हम आपको कॉल करें।',
     consent: 'मैं सहमत हूँ कि Jainav Infotech इस पूछताछ का जवाब देने के लिए मेरी यह जानकारी सहेज सकती है।',
-    marketing: 'मुझे MenuMesh, Clokrix और Baby से जुड़ी ख़बरें भी कभी-कभार भेजें।',
+    marketing: 'मुझे MenuMesh, Clokrix और Beckon से जुड़ी ख़बरें भी कभी-कभार भेजें।',
     notice:
       'आपकी जानकारी का इस्तेमाल सिर्फ़ आपको जवाब देने के लिए होता है, और आप कभी भी इसे हटाने के लिए कह सकते हैं।',
     privacy: 'गोपनीयता नीति',
@@ -246,12 +246,12 @@ const PRODUCTS = {
   en: [
     { value: 'menumesh', label: 'MenuMesh', description: 'QR table ordering for restaurants.' },
     { value: 'clokrix', label: 'Clokrix', description: 'Know your machine.' },
-    { value: 'baby', label: 'Baby', description: 'Your private voice assistant for Windows.' },
+    { value: 'beckon', label: 'Beckon', description: 'Talk to your PC, and it gets things done.' },
   ],
   hi: [
     { value: 'menumesh', label: 'MenuMesh', description: 'रेस्तराँ के लिए QR टेबल ऑर्डरिंग।' },
     { value: 'clokrix', label: 'Clokrix', description: 'अपनी मशीन को जानिए।' },
-    { value: 'baby', label: 'Baby', description: 'Windows के लिए आपका निजी वॉइस असिस्टेंट।' },
+    { value: 'beckon', label: 'Beckon', description: 'अपने PC से बात करें, काम हो जाएगा।' },
   ],
 }
 
@@ -457,7 +457,7 @@ export default function FormsSection() {
               type="search"
               size="sm"
               leadingIcon={<Search />}
-              placeholder="MenuMesh, Clokrix, Baby…"
+              placeholder="MenuMesh, Clokrix, Beckon…"
             />
           </FormField>
           <FormField label={c.mobile} error={c.errors.phone}>

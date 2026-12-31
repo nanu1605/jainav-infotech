@@ -126,18 +126,18 @@ test('start a project walks five steps and sends the brief', async ({ page }) =>
 })
 
 test('a product without a build takes waitlist sign-ups', async ({ page }) => {
-  await page.goto('/products/baby')
+  await page.goto('/products/beckon')
   await page.getByRole('link', { name: 'Join the waitlist' }).first().click()
   const form = page.locator('#waitlist form')
   const email = address('waitlist')
   await form.getByRole('textbox', { name: /^Email/ }).fill(email)
   // The box is the consent to the launch email, so only then is the email promised.
-  await form.getByLabel('Email me when Baby is ready (optional).').check()
+  await form.getByLabel('Email me when Beckon is ready (optional).').check()
   await turnstileReady(form)
   await form.getByRole('button', { name: 'Join the waitlist' }).click()
   await expect(page.getByRole('status').filter({ hasText: "You're on the list" })).toBeVisible()
-  await expect(page.getByText("We'll email you when Baby is ready.")).toBeVisible()
-  expect((await mailTo(email)).subject).toBe("You're on the Baby waitlist")
+  await expect(page.getByText("We'll email you when Beckon is ready.")).toBeVisible()
+  expect((await mailTo(email)).subject).toBe("You're on the Beckon waitlist")
 })
 
 test('careers takes a PDF CV and refuses other files', async ({ page }) => {
@@ -192,7 +192,7 @@ test('newsletter: sign up in the footer, confirm by email, unsubscribe', async (
 })
 
 test('form pages pass axe', async ({ page }) => {
-  for (const url of ['/contact', '/hi/contact', '/careers', '/services', '/products/baby']) {
+  for (const url of ['/contact', '/hi/contact', '/careers', '/services', '/products/beckon']) {
     await page.goto(url)
     await settle(page)
     const results = await new AxeBuilder({ page })

@@ -1,7 +1,7 @@
 /**
  * Phase 3 public pages (spec §20): every route in both languages, SEO tags per spec §6, product
  * buttons, redirects, feeds and axe. Needs the seeded, published local content (globalSetup).
- * Clokrix, MenuMesh, Baby and Beckon are external products, so the hosted sub-pages are the Sample App's,
+ * Clokrix, MenuMesh and Beckon are external products, so the hosted sub-pages are the Sample App's,
  * which `pnpm seed:store` adds (development and e2e only).
  */
 import AxeBuilder from '@axe-core/playwright'
@@ -19,7 +19,6 @@ const ROUTES = [
   '/products/sample-app/changelog',
   '/products/sample-app/docs',
   '/products/sample-app/support',
-  '/products/baby',
   '/products/beckon',
   '/services',
   '/services/custom-software',
@@ -84,7 +83,7 @@ test('the founder section shows the photo (a local upload) with a quote', async 
 
 // Umami's tracker cancels clicks on a tracked <a> and reloads the page: tracking goes on a wrapper.
 test('tracked links keep client-side navigation', async ({ page }) => {
-  for (const path of ['/', '/products/clokrix', '/products/baby']) {
+  for (const path of ['/', '/products/clokrix', '/products/beckon']) {
     await page.goto(path)
     expect(await page.locator('[data-umami-event]').count()).toBeGreaterThan(0)
     await expect(page.locator('a[data-umami-event]')).toHaveCount(0)
@@ -110,6 +109,53 @@ test('Clokrix’s vanity and old paths redirect permanently and keep the languag
     // compare the first value.
     const location = res.headers().location!.split(',')[0]!.trim()
     expect(new URL(location, 'http://localhost:3000').pathname, from).toBe(to)
+  }
+})
+
+// Baby was discontinued on 2026-12-31 and Beckon takes its place. Temporary, so nothing keeps it.
+test('the old Baby page leads to Beckon’s for now, in the same language', async ({
+  page,
+  request,
+}) => {
+  for (const [from, to] of [
+    ['/products/baby', '/products/beckon'],
+    ['/hi/products/baby', '/hi/products/beckon'],
+    // An external product has no sub-pages, so an old one lands on the product page too.
+    ['/products/baby/pricing', '/products/beckon'],
+  ] as const) {
+    const res = await request.get(from, { maxRedirects: 0 })
+    expect(res.status(), from).toBe(307)
+    const location = res.headers().location!.split(',')[0]!.trim()
+    expect(new URL(location, 'http://localhost:3000').pathname, from).toBe(to)
+  }
+  await page.goto('/hi/products/baby')
+  await expect(page).toHaveURL(/\/hi\/products\/beckon$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi')
+  await expect(page.locator('h1')).toHaveText('अपने PC से बात करें, काम हो जाएगा।')
+})
+
+test('the home page shows Beckon among our products, and not Baby', async ({ page }) => {
+  for (const [url, target, title, soon, chip] of [
+    ['/', '/products/beckon', 'Our products', 'Coming soon', 'A voice assistant'],
+    ['/hi', '/hi/products/beckon', 'हमारे प्रोडक्ट', 'जल्द आ रहा है', 'एक वॉइस असिस्टेंट'],
+  ] as const) {
+    await page.goto(url)
+    const main = page.getByRole('main')
+    const showcase = main.locator('section').filter({
+      has: page.getByRole('heading', { name: title, exact: true }),
+    })
+    const card = showcase.getByRole('heading', { name: 'Beckon', exact: true })
+    await card.scrollIntoViewIfNeeded()
+    await expect(card, url).toBeVisible()
+    await expect(card.getByRole('link')).toHaveAttribute('href', target)
+    // The only product with the tag.
+    await expect(showcase.getByText(soon, { exact: true })).toHaveCount(1)
+    await expect(main.getByRole('link', { name: chip, exact: true })).toHaveAttribute(
+      'href',
+      target,
+    )
+    expect(await page.locator('body').innerText(), url).not.toMatch(/\bBaby\b/)
+    await expect(page.locator('a[href*="/products/baby"]'), url).toHaveCount(0)
   }
 })
 
@@ -198,14 +244,6 @@ test('a hosted product without a release offers the waitlist and a disabled Buy 
   await expect(buy).toHaveAttribute('aria-disabled', 'true')
   await expect(hero.getByText('Available soon')).toBeVisible()
   await expect(page.locator('#waitlist')).toBeVisible()
-})
-
-test('a beta with no published build shows only the waitlist', async ({ page }) => {
-  await page.goto('/products/baby')
-  await expect(page.getByRole('link', { name: 'Join the waitlist' }).first()).toBeVisible()
-  await expect(page.getByRole('link', { name: /^Visit / })).toHaveCount(0)
-  // External products have no hosted sub-pages.
-  expect((await page.goto('/products/baby/pricing'))?.status()).toBe(404)
 })
 
 test('a coming-soon product has its tag in the list and on its page, and only the waitlist', async ({

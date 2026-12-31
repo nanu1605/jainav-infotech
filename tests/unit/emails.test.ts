@@ -70,11 +70,11 @@ describe('autoReplyEmail', () => {
   })
 
   it('promises no launch email when the waitlist box was left unticked', async () => {
-    const notify = await autoReplyEmail({ locale: 'en', kind: 'waitlist', product: 'Baby' })
+    const notify = await autoReplyEmail({ locale: 'en', kind: 'waitlist', product: 'Beckon' })
     const none = await autoReplyEmail({
       locale: 'en',
       kind: 'waitlist',
-      product: 'Baby',
+      product: 'Beckon',
       notify: false,
     })
     expect(notify.text).toContain("as soon as it's ready")

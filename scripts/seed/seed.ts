@@ -252,7 +252,7 @@ export async function seed(payload: Payload): Promise<SeedSummary> {
 
   // Vanity and old paths (spec §7, §8.6), e.g. /vyro → 308 → /products/clokrix. The catch-all
   // page and the product pages look them up for paths they don't know.
-  for (const { from, product } of content.redirects) {
+  for (const { from, product, temporary } of content.redirects) {
     await ensure(payload, summary, {
       collection: 'redirects',
       label: `redirects:${from}`,
@@ -264,7 +264,7 @@ export async function seed(payload: Payload): Promise<SeedSummary> {
           type: 'reference',
           reference: { relationTo: 'products', value: productIds[product] },
         },
-        type: '308',
+        type: temporary ? '307' : '308',
       },
       hi: {},
     })
