@@ -14,7 +14,9 @@ overrides:
   # these once react-email and Payload resolve fixed versions by themselves.
   engine.io: 6.6.13
   socket.io-adapter: 2.5.9
-  ws: 8.23.0
+  # GHSA-25qv-j4h4-x525, GHSA-8862-65x6-997w, GHSA-w7p6-25gg-jppr and GHSA-rx28-c24h-x234 (high).
+  # An exception to the two-week rule (docs/decisions.md).
+  ws: 8.23.4
   # Clears GHSA-333x-w4r6-6crp, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h and GHSA-w74x-v6f9-j3xg:
   # Payload's Ajv loads fast-uri 3.1.8.
   'fast-uri@>=3.0.0 <3.1.9': 3.1.9
