@@ -909,9 +909,21 @@ Beckon, a voice assistant for Windows, is on the site with the "Coming soon" tag
 
 - **What the page may say.** Its texts were checked against Beckon's phase 3 report of 2026-12-28 and claim only what the test version has. The phone app and Windows 10 are named as plans. There is no price and no date.
 - **Limits are said, not hidden.** Beckon asks before it moves or deletes files "by default", because the user can turn that question off; undo works "usually", for 30 days; brightness and Bluetooth work "where your PC allows". The page also says that voice and requests are processed online by our server, AI providers and search services, and that an account holder is 18 or older.
-- **Not on the home page or in the footer.** `featured` is off, and the footer list is an editor's. The products page and the header's menu list every product by themselves. Baby's page is unchanged.
+- **On the home page and in the footer since the same evening,** in Baby's place ("Baby is discontinued" below).
 - **The logo is added in the admin, not by the seed.** `ProductCard` and `MegaMenu` hand a logo's full address to `next/image`. On the servers that is the CDN, which it accepts; on a local server it is `http://localhost:3000/…`, which it refuses, and every page with the menu fails. `ResponsiveImage` already turns such an address into a path; until those two do the same, the seed leaves the logo out and local pages show the letter B.
 - **Production** was filled in the admin with the same texts and published on 2026-12-31 at 16:55 IST, after a rehearsal on a local copy; staging followed at 17:09 IST.
+
+## Baby is discontinued (2026-12-31)
+
+Baby leaves the site (Owner, 2026-12-31), and Beckon takes its place on the home page, in the footer and in every text that lists our products.
+
+- **Unpublished, not `retired`.** A retired product stays on the products page with a "Retired" tag; Baby was to go. The document stays in the admin.
+- **`/products/baby` sends visitors to `/products/beckon`,** in both languages, with a temporary redirect: nothing keeps it for good if either page changes. A published page wins over a redirect, so `pnpm seed:publish` leaves a product alone whose address the seed redirects.
+- **"A private assistant" became "A voice assistant".** Baby listened on the PC; Beckon processes requests online, so no text may call it private or local.
+- **Terms 1.1 and Privacy Policy 1.2,** effective 2026-12-31: the Terms' line on names and logos no longer lists Baby, and the Privacy Policy's line on our products' own websites names Beckon instead. `currentTermsVersion` is 1.1.
+- **Baby's hero animation stays in the code** (`BabyOrb`, the `baby` option, `ui.demo.baby`). The unpublished document uses it, and dropping the option needs a migration. No page shows it, so its browser tests are gone; bring them back if a page uses it again.
+- **Production** was edited in the admin and published on 2026-12-31 (content 19:16 IST, legal pages 19:19 IST), after a rehearsal on a local copy. The newsletter text, the site description and the confirmation email are in `messages/` and need a release.
+- **An existing local database keeps the old texts,** because the seed never overwrites: recreate it, or the home page's e2e test fails.
 
 ## Beckon on the shared server (2026-12-31)
 
