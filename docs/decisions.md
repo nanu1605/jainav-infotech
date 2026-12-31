@@ -903,7 +903,7 @@ Beckon, a voice assistant for Windows, is on the site with the "Coming soon" tag
 - **Limits are said, not hidden.** Beckon asks before it moves or deletes files "by default", because the user can turn that question off; undo works "usually", for 30 days; brightness and Bluetooth work "where your PC allows". The page also says that voice and requests are processed online by our server, AI providers and search services, and that an account holder is 18 or older.
 - **Not on the home page or in the footer.** `featured` is off, and the footer list is an editor's. The products page and the header's menu list every product by themselves. Baby's page is unchanged.
 - **The logo is added in the admin, not by the seed.** `ProductCard` and `MegaMenu` hand a logo's full address to `next/image`. On the servers that is the CDN, which it accepts; on a local server it is `http://localhost:3000/…`, which it refuses, and every page with the menu fails. `ResponsiveImage` already turns such an address into a path; until those two do the same, the seed leaves the logo out and local pages show the letter B.
-- **Production** was filled in the admin with the same texts and published on 2026-12-31 at 16:55 IST, after a rehearsal on a local copy.
+- **Production** was filled in the admin with the same texts and published on 2026-12-31 at 16:55 IST, after a rehearsal on a local copy; staging followed at 17:09 IST.
 
 ## Beckon on the shared server (2026-12-31)
 
