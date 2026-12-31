@@ -71,7 +71,7 @@ Nothing in this section limits what an open source license or the law lets you d
 
 The text, images, design and other content on this site belong to us or our licensors. You may read it, print it and link to it. For anything more, ask us first, unless the law already allows it.
 
-The names and logos of Jainav Infotech, MenuMesh, Clokrix and Baby belong to us or our licensors. These Terms give you no right to use them, except to refer truthfully to us and our products.
+The names and logos of Jainav Infotech, MenuMesh and Clokrix belong to us or our licensors. These Terms give you no right to use them, except to refer truthfully to us and our products.
 
 You keep your rights in what you send us. You allow us to use it to reply to you and deal with your request.
 

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
 import en from '../../messages/en.json'
@@ -21,7 +23,7 @@ const BABY = /\bbaby\b|बेबी/i
 
 describe('Baby, discontinued on 2026-12-31', () => {
   it('is in no seeded text', () => {
-    // The legal pages' texts are Markdown files of their own; the old address is checked below.
+    // The legal pages' texts are files of their own (next test); the old address is checked below.
     const { redirects, ...seeded } = content
     expect(redirects.length).toBeGreaterThan(0)
     expect(naming(BABY, ['seed', seeded])).toEqual([])
@@ -29,6 +31,17 @@ describe('Baby, discontinued on 2026-12-31', () => {
     expect(naming(/\bBeckon\b/, ['seed', seeded])).toContain(
       'seed.navigation.hi.footer.0.links.2.label',
     )
+  })
+
+  it('is in no legal text', () => {
+    const folder = new URL('../../scripts/seed/legal/', import.meta.url)
+    const files = readdirSync(folder).filter((name) => name.endsWith('.md'))
+    expect(files).toHaveLength(12) // six pages in two languages
+    const texts = files.map((name): [string, unknown] => [
+      name,
+      readFileSync(new URL(name, folder), 'utf8'),
+    ])
+    expect(naming(BABY, ...texts)).toEqual([])
   })
 
   it('is in no message but its hero animation’s, which the unpublished page still uses', () => {
