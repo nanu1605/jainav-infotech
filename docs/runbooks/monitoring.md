@@ -120,7 +120,7 @@ Every 5 minutes:
 Daily it reports in one quiet message, and judges what is wrong:
 
 - **suppressed:** journald dropped lines to its rate limit.
-- **journal, lines:** the journal's size against the 187-day projection, and each project's
+- **journal, lines:** the journal's size against the 373-day projection, and each project's
   lines a day against its `LOG_LINE_BUDGET` ([Logs](#logs)).
 - **reboot:** a package update needs a reboot, which unattended upgrades never do by themselves.
   Validate the edge, then reboot between 01:00 and 07:00 IST.
@@ -212,7 +212,7 @@ Every request gets a ticket number, a due date one month away (Answer by) and, f
 ## Logs
 
 Every long-running service logs to the host's journal, so a deploy keeps the old container's
-lines. A line stays at least 180 days and at most 187 ([decisions](../decisions.md), "Logs are
+lines. A line stays at least 366 days and at most 373 ([decisions](../decisions.md), "Logs are
 kept").
 
 ```bash
@@ -225,9 +225,9 @@ journalctl -t sshd --since yesterday
 Once a month, with the restore test, check that no size limit is what deletes lines:
 
 ```bash
-journalctl --disk-usage             # well under SystemMaxUse (24G)
-journalctl -o short-iso | head -1   # the oldest line: at least 180 days old, or the server's age if less
-df -h /var/log/journal              # Avail above 5% of Size (4G at most) plus what the journal can still grow to 24G
+journalctl --disk-usage             # well under SystemMaxUse (48G)
+journalctl -o short-iso | head -1   # the oldest line: at least 366 days old, or the server's age if less
+df -h /var/log/journal              # Avail above 5% of Size (4G at most) plus what the journal can still grow to 48G
 ```
 
 If Avail is below that, free the disk: `docker system df` shows what holds it. Deploys already trim

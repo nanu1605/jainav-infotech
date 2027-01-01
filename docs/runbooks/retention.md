@@ -23,3 +23,7 @@ sudo app-compose jainav exec backup prune-umami.sh   # run once now
 ```
 
 Reports for dates older than that are empty. The Privacy Policy states the period: change both in the same sitting. A new Umami version can add a table that holds visitor data: when bumping the image, compare `prisma/schema.prisma` with `docker/backup/prune-umami.sh`. A table Umami drops makes the script fail, and Telegram hears about it.
+
+## Server logs
+
+The host's journal deletes a line once it is 366 to 373 days old: `MaxRetentionSec` in `docker/host/journald/zz-retention.conf`. To change it, edit that file and bring a new kit ([server.md §7](server.md#7-change-the-server-setup)). `docker/host/hostwatch` and `docker/host/install.sh` hold the same period or size limit, so change them too. The Privacy Policy states the period: change both in the same sitting.

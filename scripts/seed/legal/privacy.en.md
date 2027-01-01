@@ -46,7 +46,7 @@ If you hold a license or use a trial through this website's licensing service:
 
 - **Spam check:** Cloudflare Turnstile loads without a click when a form nears your screen, which can happen on any page. Cloudflare gets your IP address and browser signals, and also uses them to improve its own bot detection. Why: to block bots.
 - **Abuse limits:** keyed hashes of your IP address and sometimes your email, account or license key. Why: to stop repeated attempts.
-- **Server logs:** the time, result and page address of each request, without anything after a question mark in that address and without your IP address or browser details. Error logs can occasionally include an email address or other details you entered, such as a name or phone number. Why: to run the site and fix faults.
+- **Server logs:** the time, result and page address of each request, without anything after a question mark in that address and without your IP address or browser details. Error logs can occasionally include an email address or other details you entered, such as a name or phone number. Why: to run the site, fix faults and look into security problems.
 - **Analytics:** when switched on, Umami, on our own server, records full page addresses, referring pages, your browser, device, language and approximate location, and actions such as sending a form, not what you typed. Your IP address is used for location and for an identifier that changes monthly, and Umami's database does not store it. Why: to see how the site is used.
 - **Error reports:** when switched on, and only when an error happens, Sentry receives technical details of the error, the address of the page and of the pages and requests before the error, cut at any question mark, and your browser type. Reports from your browser go to our own server, which passes them on to Sentry, so Sentry does not receive your IP address. We filter error messages, but one could still include something you typed. Why: to find and fix faults.
 
@@ -83,7 +83,7 @@ Our server is in Mumbai, India. We ask Cloudflare to store files and backups in 
 - **Orders, invoices and credit notes:** as long as tax and company law require, which is at least eight financial years from the end of the financial year they relate to. Deletion after that is a target, not an automatic job.
 - **What we keep of Razorpay's payment messages:** a daily job deletes it 90 days after receipt.
 - **License, device and trial records:** no end date at present, so a license keeps working and a device cannot restart a trial.
-- **Server logs:** about six months (between 180 and 187 days).
+- **Server logs:** about a year (between 366 and 373 days).
 - **Analytics:** a daily job deletes each visit's data about 13 months after the visit.
 - **Backups:** encrypted nightly database copies, 30 daily and about 12 monthly. Deleted data can stay in a backup for up to about a year, and restoring one could bring it back.
 - **Other copies:** staff alert emails, staff downloads, and emails and WhatsApp messages you send us have no fixed period, and providers set their own periods.

@@ -649,8 +649,8 @@ report() {
   say "--- journald"
   line=$(journalctl -u systemd-journald.service -n 20 -o cat --no-pager | { grep 'max ' || true; } | tail -n 1)
   case $line in
-    *'max 24.0G'*) say "journald reports max 24.0G" ;;
-    *) warn "journald does not report max 24.0G: check journalctl -u systemd-journald -n 5" ;;
+    *'max 48.0G'*) say "journald reports max 48.0G" ;;
+    *) warn "journald does not report max 48.0G: check journalctl -u systemd-journald -n 5" ;;
   esac
   members=$(getent group docker | cut -d: -f4) || members=
   if [ -n "$members" ]; then warn "the docker group has members ($members): that is root"; fi

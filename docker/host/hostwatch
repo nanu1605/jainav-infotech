@@ -61,9 +61,9 @@ NTP_ASK_SECS=3300                       # ...and timedatectl said yes within 55 
 HOST_RESERVE_MIB=1536                   # limits plus 1.5 GiB stay below MemTotal
 PEAK_PCT=80                             # memory.peak over this share of its limit is reported
 LINE_BUDGET_DEFAULT=30000               # journal lines a day, unless the conf sets LOG_LINE_BUDGET
-JOURNAL_CAP_DEFAULT=24G RETENTION_DEFAULT_DAYS=187      # used when journald's config can't be read
+JOURNAL_CAP_DEFAULT=48G RETENTION_DEFAULT_DAYS=373      # used when journald's config can't be read
 JOURNAL_FULL_PCT=95                     # the journal is full: size now decides how long lines stay
-JOURNAL_PROJECTION_PCT=90               # warn when the 187-day projection reaches this much of the cap
+JOURNAL_PROJECTION_PCT=90               # warn when the 373-day projection reaches this much of the cap
 LAYER_WARN_MB=1024                      # a writable layer this large (the Next image cache is capped at 500)
 CERT_WARN_DAYS=60 CERT_CRIT_DAYS=14
 CLOUDFLARED_WARN_DAYS=300 CLOUDFLARED_CRIT_DAYS=350     # Cloudflare supports versions under a year old
@@ -1130,7 +1130,7 @@ journald_setting() {  # name -> its last value in journald's merged config
   systemd-analyze cat-config systemd/journald.conf 2>/dev/null | sed -n "s/^$1=//p" | tail -n 1
 }
 
-retention_days() {  # "187day", "6month", "1year" or seconds -> whole days
+retention_days() {  # "373day", "6month", "1year" or seconds -> whole days
   local v=$1 n
   if [[ $v =~ ^([0-9]+)(d|day|days)$ ]]; then
     n=${BASH_REMATCH[1]}
@@ -1149,7 +1149,7 @@ retention_days() {  # "187day", "6month", "1year" or seconds -> whole days
   printf '%s' "$n"
 }
 
-# The privacy policies promise lines are kept for the retention period (180-187 days). That holds
+# The privacy policies promise lines are kept for the retention period (366-373 days). That holds
 # only while the size cap doesn't delete them first: project today's growth to the full period.
 daily_journal() {
   local usage oldest now cap_txt cap ret days proj level=0 text
