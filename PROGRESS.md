@@ -101,6 +101,8 @@ On the server and in accounts (needs Tanishq's inputs; order in docs/runbooks/la
 - [x] Beckon on the site with the "Coming soon" tag, in both languages (docs/decisions.md, "Beckon, coming soon"). The seed has it, and production was filled in the admin and published on 2026-12-31 at 16:55 IST. Staging was filled the same way at 17:09 IST.
 - [x] Baby, discontinued, taken off production on 2026-12-31 at 19:16 IST; Beckon has its place on the home page and in the texts (docs/decisions.md, "Baby is discontinued"). Terms 1.1 and Privacy Policy 1.2 followed at 19:19 IST, and the newsletter text, the site description and the confirmation email with `v1.0.8` on 2027-01-01. The seed matches.
 - [ ] The same in staging's content.
+- [x] MenuMesh's and Clokrix's own logos on the product cards and in the menus, on production since 2027-01-01 at 13:03 IST (docs/decisions.md, "Product logos").
+- [ ] The same two logos in staging's content.
 - [x] Lighthouse on the production URLs (§15); LCP is judged only there. On 2026-11-28: 100 in all four categories on `/`, `/products`, `/products/clokrix` and `/products/baby`, LCP 1.1–1.2 s, CLS 0. Locally `pnpm lhci` serves HTTP/1.1, reads LCP above 2.5 s and only warns on it; over HTTP/2 the four pages are under it (docs/decisions.md, "LCP budget").
 
 ## Milestone C — Store live (Launch 2): on hold
