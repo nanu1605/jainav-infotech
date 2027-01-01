@@ -21,6 +21,7 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }
 
 const unsubscribeRoute = await import('@/app/api/v1/forms/unsubscribe/route')
 const { sendWaitlistEmail } = await import('@/lib/waitlist')
+const { inboxAddress } = await import('@/lib/notify')
 const { sha256 } = await import('@/lib/rateLimit')
 const { verifyUnsubscribeToken } = await import('@/lib/tokens')
 
@@ -222,7 +223,9 @@ describe('sending a waitlist email', () => {
     expect(sent.map((m) => m.to).sort()).toEqual([address('ok'), address('twice')])
     const [en] = to(address('ok'))
     expect(en?.subject).toBe(`It's ready ${run}`)
-    expect(en?.replyTo).toBe('team@example.test')
+    // The general inbox: the one in site settings when the seed ran before this file, else
+    // EMAIL_REPLY_TO.
+    expect(en?.replyTo).toBe(await inboxAddress(payload, 'hello'))
     // Paragraphs on blank lines, line breaks kept, the reason and the unsubscribe link.
     expect(en?.html).toContain('First paragraph,<br/>same paragraph.')
     expect(en?.html).toContain('Second paragraph.')
@@ -427,10 +430,7 @@ describe('the Owner’s controls', () => {
     })
     await settled()
     expect(sent.map((m) => m.to)).toEqual([users.owner.email, users.owner.email])
-    expect(sent.map((m) => m.subject)).toEqual([
-      `[Test] It's ready ${run}`,
-      `[Test] परीक्षण ${run}`,
-    ])
+    expect(sent.map((m) => m.subject)).toEqual([`[Test] It's ready ${run}`, `[Test] परीक्षण ${run}`])
     expect(sent.every((m) => !headersOf(m)['List-Unsubscribe'])).toBe(true)
     expect(sent[0]?.html).toContain('/legal/privacy"')
     expect(sent[1]?.html).toContain('/hi/legal/privacy"')

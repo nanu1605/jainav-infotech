@@ -3,10 +3,17 @@ import { getPayload, type Payload, type Where } from 'payload'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import config from '@/payload.config'
-import type { Product, ProductFeatureGridBlock } from '@/payload-types'
+import type { Media, Product, ProductFeatureGridBlock } from '@/payload-types'
 
 import { legalPages, products } from '../../scripts/seed/content'
-import { hindiUpdate, legalBody, seed, withScreenshots } from '../../scripts/seed/seed'
+import {
+  ensureProduct,
+  hindiUpdate,
+  legalBody,
+  seed,
+  withScreenshots,
+  type SeedSummary,
+} from '../../scripts/seed/seed'
 
 let payload: Payload
 
@@ -57,14 +64,27 @@ describe('seed', () => {
             'legal-pages',
             'team',
             'redirects',
+            'media',
           ] as const
         ).map(async (collection) => (await payload.count({ collection })).totalDocs),
       )
-    const before = await counts()
+    const edited = async () =>
+      (
+        await payload.find({
+          collection: 'products',
+          draft: true,
+          pagination: false,
+          sort: 'id',
+          select: { updatedAt: true },
+          depth: 0,
+          overrideAccess: true,
+        })
+      ).docs.map(({ id, updatedAt }) => [id, updatedAt])
+    const before = [await counts(), await edited()]
 
     const second = await seed(payload)
     expect(second.created).toEqual([])
-    expect(await counts()).toEqual(before)
+    expect([await counts(), await edited()]).toEqual(before)
 
     const [en, hi] = [await clokrix('en'), await clokrix('hi')]
     expect(en?.tagline).toBe('Know your machine.')
@@ -81,6 +101,64 @@ describe('seed', () => {
       heading: 'अपनी मशीन को जानिए।',
     })
   })
+
+  it.each(products.map((doc) => [doc.en.name, doc] as const))(
+    'gives %s its logo when it creates the product, and only then',
+    async (name, seeded) => {
+      // Under a slug of its own: a database seeded before the logos keeps the products it has.
+      const slug = `${seeded.en.slug}-logo-${Date.now()}`
+      const doc = { ...seeded, en: { ...seeded.en, slug } }
+      const summary: SeedSummary = { created: [], skipped: [] }
+      const pictures = async () =>
+        (await payload.count({ collection: 'media', overrideAccess: true })).totalDocs
+      const before = await pictures()
+      const id = await ensureProduct(payload, summary, doc)
+      const read = (locale: 'en' | 'hi') =>
+        payload.findByID({
+          collection: 'products',
+          id,
+          locale,
+          fallbackLocale: false,
+          draft: true,
+          depth: 1,
+          overrideAccess: true,
+        })
+      const [en, hi] = [(await read('en')).logo as Media, (await read('hi')).logo as Media]
+      try {
+        expect(summary.created).toEqual([`products:${slug}`])
+        expect(en).toMatchObject({ alt: `${name} logo`, mimeType: 'image/png', width: 1024 })
+        expect(hi).toMatchObject({ id: en.id, alt: `${name} का लोगो` })
+        // Payload adds a number (menumesh-logo-1.png) when the name is taken.
+        const file = seeded.logo.file.split('/').at(-1)!.replace('.png', '')
+        expect(en.filename).toMatch(new RegExp(`^${file}(-\\d+)?\\.png$`))
+        expect(await pictures()).toBe(before + 1)
+
+        // The product is there without a logo, like one seeded before the logos: it stays so.
+        await payload.update({
+          collection: 'products',
+          id,
+          data: { logo: null },
+          draft: true,
+          depth: 0,
+          overrideAccess: true,
+        })
+        const without = await read('en')
+        expect(without.logo ?? null).toBeNull()
+        expect(await ensureProduct(payload, summary, doc)).toBe(id)
+        expect(summary.skipped).toEqual([`products:${slug}`])
+        expect(await read('en')).toEqual(without)
+        expect(await pictures()).toBe(before + 1)
+      } finally {
+        await payload.delete({ collection: 'products', id, overrideAccess: true })
+        await payload.delete({
+          collection: 'media',
+          where: { id: { equals: en.id } },
+          context: { disableRevalidate: true },
+          overrideAccess: true,
+        })
+      }
+    },
+  )
 
   it("fills Clokrix's page for Windows and Mac, with links to its own site", async () => {
     const seeded = products.find((doc) => doc.en.slug === 'clokrix')!
