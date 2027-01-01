@@ -64,7 +64,7 @@ Tasks from spec §20. Each phase ends with all checks green, a phase report, and
 
 ### Phase 6 — Deploy and launch the company website
 
-**Live since 2026-11-28:** `v1.0.7` has run on production since 2026-12-31 (`v1.0.6` from 2026-12-22, `v1.0.5` from 2026-12-21, `v1.0.4` from 2026-12-17, `v1.0.3` and `v1.0.2` on 2026-12-16, `v1.0.1` from 2026-12-15, `v1.0.0` before that), in English and Hindi (Hindi status Ready on the home, about and services pages, the four services, the four products and the six legal pages, live since 2026-12-16). The open items below remain before the phase report.
+**Live since 2026-11-28:** `v1.0.8` has run on production since 2027-01-01 (`v1.0.7` from 2026-12-31, `v1.0.6` from 2026-12-22, `v1.0.5` from 2026-12-21, `v1.0.4` from 2026-12-17, `v1.0.3` and `v1.0.2` on 2026-12-16, `v1.0.1` from 2026-12-15, `v1.0.0` before that), in English and Hindi (Hindi status Ready on the home, about and services pages, the four services, the three products and the six legal pages, live since 2026-12-16). The open items below remain before the phase report.
 
 In the repository (done; rehearsed locally, see docs/runbooks/server.md#rehearsal):
 
@@ -99,8 +99,8 @@ On the server and in accounts (needs Tanishq's inputs; order in docs/runbooks/la
 - [x] MenuMesh's page filled with the copy MenuMesh approved on 2026-12-14, live, with its demo, trial and pricing links and Hindi links to its Hindi pages (docs/decisions.md, "MenuMesh is live"). The seed has it; staging and production were edited by hand in both languages and published on 2026-12-15 (staging at 02:35 IST, production at 03:06 IST, after v1.0.1), and both were checked against the seed.
 - [x] Clokrix's page for Windows and Mac, with the monthly plans of 2026-12-23, the new Windows features and six screenshots (docs/decisions.md, "Clokrix for Mac and by the month"). The seed has it, and production was edited in the admin and published on 2026-12-23 at 04:24 IST: both languages match the seed. Staging was edited the same way at 10:18 IST.
 - [x] Beckon on the site with the "Coming soon" tag, in both languages (docs/decisions.md, "Beckon, coming soon"). The seed has it, and production was filled in the admin and published on 2026-12-31 at 16:55 IST. Staging was filled the same way at 17:09 IST.
-- [x] Baby, discontinued, taken off production on 2026-12-31 at 19:16 IST; Beckon has its place on the home page and in the texts (docs/decisions.md, "Baby is discontinued"). Terms 1.1 and Privacy Policy 1.2 followed at 19:19 IST. The seed matches.
-- [ ] The same on staging, and the newsletter text, the site description and the confirmation email on production with the next release.
+- [x] Baby, discontinued, taken off production on 2026-12-31 at 19:16 IST; Beckon has its place on the home page and in the texts (docs/decisions.md, "Baby is discontinued"). Terms 1.1 and Privacy Policy 1.2 followed at 19:19 IST, and the newsletter text, the site description and the confirmation email with `v1.0.8` on 2027-01-01. The seed matches.
+- [ ] The same in staging's content.
 - [x] Lighthouse on the production URLs (§15); LCP is judged only there. On 2026-11-28: 100 in all four categories on `/`, `/products`, `/products/clokrix` and `/products/baby`, LCP 1.1–1.2 s, CLS 0. Locally `pnpm lhci` serves HTTP/1.1, reads LCP above 2.5 s and only warns on it; over HTTP/2 the four pages are under it (docs/decisions.md, "LCP budget").
 
 ## Milestone C — Store live (Launch 2): on hold
