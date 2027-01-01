@@ -910,7 +910,7 @@ Beckon, a voice assistant for Windows, is on the site with the "Coming soon" tag
 - **What the page may say.** Its texts were checked against Beckon's phase 3 report of 2026-12-28 and claim only what the test version has. The phone app and Windows 10 are named as plans. There is no price and no date.
 - **Limits are said, not hidden.** Beckon asks before it moves or deletes files "by default", because the user can turn that question off; undo works "usually", for 30 days; brightness and Bluetooth work "where your PC allows". The page also says that voice and requests are processed online by our server, AI providers and search services, and that an account holder is 18 or older.
 - **On the home page and in the footer since the same evening,** in Baby's place ("Baby is discontinued" below).
-- **The logo is added in the admin, not by the seed.** `ProductCard` and `MegaMenu` hand a logo's full address to `next/image`. On the servers that is the CDN, which it accepts; on a local server it is `http://localhost:3000/…`, which it refuses, and every page with the menu fails. `ResponsiveImage` already turns such an address into a path; until those two do the same, the seed leaves every product logo out and local pages show the first letter ("Product logos" below).
+- **The seed gives it its logo** (`beckon-logo.png`) since 2027-01-01, as it does for MenuMesh and Clokrix ("Product logos" below). Until then it left every product logo out, because a local page couldn't show one.
 - **Production** was filled in the admin with the same texts and published on 2026-12-31 at 16:55 IST, after a rehearsal on a local copy; staging followed at 17:09 IST.
 
 ## Baby is discontinued (2026-12-31)
@@ -930,8 +930,10 @@ Baby leaves the site (Owner, 2026-12-31), and Beckon takes its place on the home
 MenuMesh and Clokrix show their own logos in place of the letter tiles, as Beckon does (Owner, 2027-01-01). One field, `logo` on the product, feeds the product cards (home page, products page, service pages), the header menu and the phone menu. A product page shows it only when its hero has no animation and no image, so only Beckon's does.
 
 - **MenuMesh is its app icon:** the orange hexagon with the white M on a transparent square, drawn from the same paths as the icon on menumesh.in.
-- **Clokrix is its small-size icon** (`assets/brand/clokrix-icon-small.svg` in its repository), not the full one. The full icon is a small X in a large tile with fine pixels around it, and at our 48 and 40 px it is hard to make out. Clokrix's own rule uses the full icon from 48 px up; if we ever show the logo large, upload that one.
-- **Uploaded in the admin as 1024 px PNGs,** with alt text in both languages. Media refuses SVG files, and the seed leaves product logos out for the reason given under "Beckon, coming soon".
+- **Clokrix is its full icon** (Owner), on production since 2027-01-01 at 14:23 IST: a small X in a large tile with fine pixels around it. From 13:03 IST until then production showed its small-size icon (`assets/brand/clokrix-icon-small.svg` in its repository), which is easier to make out at our 48 and 40 px; that file stays in Media. Staging follows.
+- **Uploaded in the admin as 1024 px PNGs,** with alt text in both languages. Media refuses SVG files.
+- **The seed gives a product its logo when it creates it,** from the same files (`scripts/seed/assets`). It never edits a product that is there, so an existing local database keeps its letter tiles: recreate it, or upload the logos in its admin.
+- **A local page can show them** because `imageSrc` (`src/lib/imageSrc.ts`) turns an upload's address on our own site into a path. Payload gives local uploads the site's full address, `http://localhost:3000/…`, which `next/image` refuses, and every page with the menu would fail. Anything that hands a media address to `next/image` goes through it; an address on the CDN stays as it is, so the servers' pages don't change.
 - **Production** was done on 2027-01-01 at 13:03 IST and staging at 13:40 IST. Every other field of both products is unchanged.
 
 ## Beckon on the shared server (2026-12-31)
