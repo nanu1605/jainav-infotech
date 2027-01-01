@@ -922,7 +922,7 @@ Baby leaves the site (Owner, 2026-12-31), and Beckon takes its place on the home
 - **"A private assistant" became "A voice assistant".** Baby listened on the PC; Beckon processes requests online, so no text may call it private or local.
 - **Terms 1.1 and Privacy Policy 1.2,** effective 2026-12-31: the Terms' line on names and logos no longer lists Baby, and the Privacy Policy's line on our products' own websites names Beckon instead. `currentTermsVersion` is 1.1.
 - **Baby's hero animation stays in the code** (`BabyOrb`, the `baby` option, `ui.demo.baby`). The unpublished document uses it, and dropping the option needs a migration. No page shows it, so its browser tests are gone; bring them back if a page uses it again.
-- **Production** was edited in the admin and published on 2026-12-31 (content 19:16 IST, legal pages 19:19 IST), after a rehearsal on a local copy. The newsletter text, the site description and the confirmation email are in `messages/` and need a release.
+- **Production** was edited in the admin and published on 2026-12-31 (content 19:16 IST, legal pages 19:19 IST), after a rehearsal on a local copy. The newsletter text, the site description and the confirmation email are in `messages/`, so they followed with v1.0.8 on 2027-01-01. After it, no page of the site names Baby.
 - **An existing local database keeps the old texts,** because the seed never overwrites: recreate it, or the home page's e2e test fails.
 
 ## Beckon on the shared server (2026-12-31)
