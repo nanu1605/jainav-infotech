@@ -8,6 +8,7 @@ import { Tilt } from '@/components/motion/Tilt'
 import { PlatformBadge, StatusBadge } from '@/components/ui/Badge'
 import { Link } from '@/i18n/navigation'
 import { accentVars } from '@/lib/accent'
+import { imageSrc } from '@/lib/imageSrc'
 import type { Media, Product } from '@/payload-types'
 
 import { CardPreview } from './CardPreview'
@@ -61,7 +62,7 @@ export function ProductCard({ product, href, headingLevel: Heading = 'h3' }: Pro
           {logo?.url ? (
             // The name sits right below, so the logo is decorative.
             <Image
-              src={logo.url}
+              src={imageSrc(logo.url)}
               alt=""
               width={logo.width ?? 48}
               height={logo.height ?? 48}

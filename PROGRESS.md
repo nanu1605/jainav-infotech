@@ -72,7 +72,7 @@ In the repository (done; rehearsed locally, see docs/runbooks/server.md#rehearsa
 - [x] Per-environment image builds; deploy workflow (staging on `main`, production on `v*` tags after approval, automatic rollback, smoke tests); `prodMigrations` on container start via `/api/v1/health`.
 - [x] Sentry and Umami wired in (off until configured); Telegram alerts from the backup job.
 - [x] Backups + restore runbook; restore test passed locally.
-- [x] Logs kept for 366 to 373 days in the host's journal (180 to 187 until the kit of 2027-01-01 is on the server); Caddy's logs and Sentry events filtered (docs/decisions.md).
+- [x] Logs kept for 366 to 373 days in the host's journal (since 2027-01-01, with Privacy Policy 1.3; 180 to 187 before); Caddy's logs and Sentry events filtered (docs/decisions.md).
 - [x] Grievance Officer in site settings and the footer; `{{BLANKS}}` in site settings never print on a page, and legal pages holding one can't be published.
 - [x] Security headers / CSP (§16); `pnpm audit` in CI; Dependabot.
 - [x] VYRO release import (`pnpm import:release`); v0.3.0 verified (SHA-256 `0dacbbaa…25dd3`) and imported into dev as a draft. Unused since 2026-11-27: Clokrix downloads from its own site.
@@ -102,7 +102,8 @@ On the server and in accounts (needs Tanishq's inputs; order in docs/runbooks/la
 - [x] Baby, discontinued, taken off production on 2026-12-31 at 19:16 IST; Beckon has its place on the home page and in the texts (docs/decisions.md, "Baby is discontinued"). Terms 1.1 and Privacy Policy 1.2 followed at 19:19 IST, and the newsletter text, the site description and the confirmation email with `v1.0.8` on 2027-01-01. The seed matches.
 - [x] The same in staging's content, with Terms 1.1 and Privacy Policy 1.2, on 2027-01-01 at 13:40 IST.
 - [x] MenuMesh's and Clokrix's own logos on the product cards and in the menus, on production since 2027-01-01 at 13:03 IST (docs/decisions.md, "Product logos").
-- [x] The same two logos in staging's content, on 2027-01-01 at 13:40 IST.
+- [x] The same two logos in staging's content, on 2027-01-01 at 13:40 IST. Clokrix's full icon replaced its small-size one the same day, on production at 14:23 IST and on staging at 14:34 IST.
+- [x] Staging's six legal pages carry production's text, versions and dates since 2027-01-01 (Cookies and Privacy requests were the last, from 0.1 to 1.0).
 - [x] Lighthouse on the production URLs (§15); LCP is judged only there. On 2026-11-28: 100 in all four categories on `/`, `/products`, `/products/clokrix` and `/products/baby`, LCP 1.1–1.2 s, CLS 0. Locally `pnpm lhci` serves HTTP/1.1, reads LCP above 2.5 s and only warns on it; over HTTP/2 the four pages are under it (docs/decisions.md, "LCP budget").
 
 ## Milestone C — Store live (Launch 2): on hold

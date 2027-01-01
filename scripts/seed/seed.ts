@@ -9,7 +9,7 @@ import {
 import type { CollectionSlug, Payload, RequiredDataFromCollectionSlug, Where } from 'payload'
 
 import * as content from './content'
-import type { HiPatch } from './content'
+import type { HiPatch, SeedProduct } from './content'
 import { withHindi } from './withHindi'
 
 // Seeds never trigger page revalidation (spec §3) and never overwrite existing content:
@@ -158,6 +158,27 @@ export async function withScreenshots<D extends Partial<ProductData>>(
 }
 
 /**
+ * Creates a product with its logo and, for Clokrix, its screenshots. One that is already there
+ * stays as it is, even without a logo: no picture is uploaded for it.
+ */
+export const ensureProduct = (
+  payload: Payload,
+  summary: SeedSummary,
+  { logo, ...doc }: SeedProduct,
+) =>
+  ensure(payload, summary, {
+    collection: 'products',
+    label: `products:${doc.en.slug}`,
+    where: { slug: { equals: doc.en.slug } },
+    draft: true,
+    ...doc,
+    prepare: async () => ({
+      ...(doc.en.slug === 'clokrix' ? await withScreenshots(payload, doc.en) : doc.en),
+      logo: await uploadImage(payload, logo.file, logo.alt),
+    }),
+  })
+
+/**
  * The founder section's photo and quote, added once (the uploaded photo marks it done) and only
  * where the founder has none, so databases seeded before them get them too.
  */
@@ -240,14 +261,7 @@ export async function seed(payload: Payload): Promise<SeedSummary> {
   // since 2026-11-27. `pnpm seed:store` adds a sample product with plans for local store tests.
   const productIds: Record<string, number> = {}
   for (const doc of content.products) {
-    productIds[doc.en.slug] = await ensure(payload, summary, {
-      collection: 'products',
-      label: `products:${doc.en.slug}`,
-      where: { slug: { equals: doc.en.slug } },
-      draft: true,
-      ...doc,
-      ...(doc.en.slug === 'clokrix' && { prepare: () => withScreenshots(payload, doc.en) }),
-    })
+    productIds[doc.en.slug] = await ensureProduct(payload, summary, doc)
   }
 
   // Vanity and old paths (spec §7, §8.6), e.g. /vyro → 308 → /products/clokrix. The catch-all

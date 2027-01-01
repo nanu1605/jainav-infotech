@@ -16,6 +16,13 @@ export type SeedDoc<S extends CollectionSlug> = {
   en: RequiredDataFromCollectionSlug<S>
   hi: HiPatch
 }
+/**
+ * A product with its logo, a file in scripts/seed/assets. The seed uploads it when it creates the
+ * product; it is the file the live site uses (docs/decisions.md, "Product logos").
+ */
+export type SeedProduct = SeedDoc<'products'> & {
+  logo: { file: string; alt: { en: string; hi: string } }
+}
 
 const draftHi = { hiStatus: 'draft' } as const
 
@@ -79,8 +86,12 @@ const richTextHi = (...blocks: (string | [string])[][]): HiPatch => ({
 // repository's documents and the Clokrix team's update for this website. MenuMesh was rechecked
 // on 2026-12-14 (see its entry). MenuMesh's Hindi follows MenuMesh's own approved words and
 // spelling (ग्राहक, डिश, हिन्दी).
-export const products: SeedDoc<'products'>[] = [
+export const products: SeedProduct[] = [
   {
+    logo: {
+      file: 'menumesh/menumesh-logo.png',
+      alt: { en: 'MenuMesh logo', hi: 'MenuMesh का लोगो' },
+    },
     en: {
       name: 'MenuMesh',
       slug: 'menumesh',
@@ -289,8 +300,12 @@ export const products: SeedDoc<'products'>[] = [
     },
   },
   {
+    logo: {
+      file: 'beckon/beckon-logo.png',
+      alt: { en: 'Beckon logo', hi: 'Beckon का लोगो' },
+    },
     // Checked against Beckon's phase 3 report of 2026-12-28 (docs/decisions.md, "Beckon, coming
-    // soon"). The logo is uploaded in the admin: a local page can't show a product logo yet.
+    // soon").
     en: {
       name: 'Beckon',
       slug: 'beckon',
@@ -484,6 +499,10 @@ export const products: SeedDoc<'products'>[] = [
     },
   },
   {
+    logo: {
+      file: 'clokrix/clokrix-logo-full.png',
+      alt: { en: 'Clokrix logo', hi: 'Clokrix का लोगो' },
+    },
     en: {
       name: 'Clokrix',
       slug: 'clokrix',
