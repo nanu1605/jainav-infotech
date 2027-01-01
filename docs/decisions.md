@@ -922,7 +922,7 @@ Baby leaves the site (Owner, 2026-12-31), and Beckon takes its place on the home
 - **"A private assistant" became "A voice assistant".** Baby listened on the PC; Beckon processes requests online, so no text may call it private or local.
 - **Terms 1.1 and Privacy Policy 1.2,** effective 2026-12-31: the Terms' line on names and logos no longer lists Baby, and the Privacy Policy's line on our products' own websites names Beckon instead. `currentTermsVersion` is 1.1.
 - **Baby's hero animation stays in the code** (`BabyOrb`, the `baby` option, `ui.demo.baby`). The unpublished document uses it, and dropping the option needs a migration. No page shows it, so its browser tests are gone; bring them back if a page uses it again.
-- **Production** was edited in the admin and published on 2026-12-31 (content 19:16 IST, legal pages 19:19 IST), after a rehearsal on a local copy. The newsletter text, the site description and the confirmation email are in `messages/`, so they followed with v1.0.8 on 2027-01-01. After it, no page of the site names Baby.
+- **Production** was edited in the admin and published on 2026-12-31 (content 19:16 IST, legal pages 19:19 IST), after a rehearsal on a local copy. The newsletter text, the site description and the confirmation email are in `messages/`, so they followed with v1.0.8 on 2027-01-01. After it, no page of the site names Baby. Staging's content and legal pages got the same changes in the admin on 2027-01-01 at 13:40 IST.
 - **An existing local database keeps the old texts,** because the seed never overwrites: recreate it, or the home page's e2e test fails.
 
 ## Product logos (2027-01-01)
@@ -932,7 +932,7 @@ MenuMesh and Clokrix show their own logos in place of the letter tiles, as Becko
 - **MenuMesh is its app icon:** the orange hexagon with the white M on a transparent square, drawn from the same paths as the icon on menumesh.in.
 - **Clokrix is its small-size icon** (`assets/brand/clokrix-icon-small.svg` in its repository), not the full one. The full icon is a small X in a large tile with fine pixels around it, and at our 48 and 40 px it is hard to make out. Clokrix's own rule uses the full icon from 48 px up; if we ever show the logo large, upload that one.
 - **Uploaded in the admin as 1024 px PNGs,** with alt text in both languages. Media refuses SVG files, and the seed leaves product logos out for the reason given under "Beckon, coming soon".
-- **Production** was done on 2027-01-01 at 13:03 IST. Every other field of both products is unchanged.
+- **Production** was done on 2027-01-01 at 13:03 IST and staging at 13:40 IST. Every other field of both products is unchanged.
 
 ## Beckon on the shared server (2026-12-31)
 
