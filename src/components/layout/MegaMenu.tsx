@@ -16,6 +16,7 @@ import {
 import { StatusBadge } from '@/components/ui/Badge'
 import { Link, usePathname } from '@/i18n/navigation'
 import { cn } from '@/lib/cn'
+import { imageSrc } from '@/lib/imageSrc'
 import type { Media, Product } from '@/payload-types'
 
 export type MenuProduct = Pick<Product, 'name' | 'slug' | 'tagline' | 'status'> & {
@@ -50,7 +51,7 @@ export function ProductEntry({ product, className, ...props }: ProductEntryProps
     >
       {logo?.url ? (
         <Image
-          src={logo.url}
+          src={imageSrc(logo.url)}
           alt=""
           width={40}
           height={40}

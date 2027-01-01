@@ -1,6 +1,6 @@
 import Image, { type ImageProps } from 'next/image'
 
-import { SITE_URL } from '@/lib/seo'
+import { imageSrc } from '@/lib/imageSrc'
 import type { Media } from '@/payload-types'
 
 type Source =
@@ -46,10 +46,7 @@ export function ResponsiveImage({
   }
   const raw = media ? media.url : src
   if (!raw) return null
-  // Payload prefixes local uploads with serverURL; next/image only accepts them as paths
-  // (images.localPatterns), and Next 16 won't optimize a localhost remote image.
-  const url =
-    typeof raw === 'string' && raw.startsWith(`${SITE_URL}/`) ? raw.slice(SITE_URL.length) : raw
+  const url = typeof raw === 'string' ? imageSrc(raw) : raw
 
   const focal =
     media?.focalX != null && media.focalY != null ? `${media.focalX}% ${media.focalY}%` : undefined
