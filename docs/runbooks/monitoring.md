@@ -123,7 +123,8 @@ Daily it reports in one quiet message, and judges what is wrong:
 - **journal, lines:** the journal's size against the 373-day projection, and each project's
   lines a day against its `LOG_LINE_BUDGET` ([Logs](#logs)).
 - **reboot:** a package update needs a reboot, which unattended upgrades never do by themselves.
-  Validate the edge, then reboot between 01:00 and 07:00 IST.
+  Validate the edge, then reboot between 01:00 and 07:00 IST, outside the backups. Everything is
+  offline for about three minutes (docs/decisions.md, "Restart for a kernel update").
 - **peaks, layers:** each container's `memory.peak` (it includes page cache) beside the day's
   largest heap, and the largest writable layers.
 - **images:** it prunes dangling images, and third-party images that no installed compose file
