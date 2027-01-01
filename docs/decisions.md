@@ -957,6 +957,14 @@ Beckon's test server has run on our VPS since 2026-12-26, in `/opt/beckon-stagin
 - **Its site block sits at the end of the live `Caddyfile`,** put there by its set-up script, and Caddy joins its network `beckon-staging-web`. Installing our `Caddyfile` with `app-apply edge config` would take Beckon offline: carry its block over first (docs/runbooks/edge.md). Its own timer puts Caddy back into the network after a recreate.
 - **Its logs stay in its own container files,** not in the journal, so our searches and line budgets don't see them.
 
+## Restart for a kernel update (2027-01-02)
+
+The Owner restarted the server at 01:03 IST, after `app-apply edge validate`, for the kernel update that had waited since 2026-12-31.
+
+- **It costs under three minutes.** The sites were offline from 01:03:17 to 01:05:57 IST. Agree the time with every project on the server first, and stay clear of the night's jobs and backups (from 01:50 IST).
+- **Everything comes back by itself:** all 19 containers, with the same memory limits, and no failed unit. Both Postgres servers had shut down cleanly and needed no recovery.
+- **Connection errors in the first seconds are normal.** Docker starts all containers at once, so Caddy and the services that need a database log refused connections until the other side is up. The last one came at 01:05:42 IST, 15 seconds before the site answered; only errors that go on after the first minute need a look.
+
 ## Monthly restore tests (from 2026-12)
 
 Each month's run of the restore test (docs/runbooks/backups.md, Monthly restore test) and of the journal check that goes with it (docs/runbooks/monitoring.md, Logs). The first run on the server, on 2026-11-29, is above.
