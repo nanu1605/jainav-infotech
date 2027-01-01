@@ -144,7 +144,7 @@ default` (the public interface), `ls /etc/ssh/sshd_config.d/`, `timedatectl` (cl
    ```
 
    Check that the journal limit shows: `journalctl -u systemd-journald -n 3 -o cat` reports
-   `max 24.0G`. A log line stays 180 to 187 days, which the privacy policy states
+   `max 48.0G`. A log line stays 366 to 373 days, which the privacy policy states
    ([decisions.md](../decisions.md)).
 
 9. **cloudflared and the SSH tunnel.** Install `cloudflared` from the same release and checksum
@@ -950,6 +950,11 @@ redact`; see [edge.md](edge.md).
   `--harden` keeps the hardening file in step with the kit; sshd restarts only if something
   changed. `install.sh` rewrites only what differs, and never overwrites `/etc/apps/*.conf`,
   `edge.env` or `hostwatch.env`.
+
+  A changed journald file restarts `systemd-journald`, and no container. systemd keeps its sockets
+  open meanwhile, so lines written during the restart wait and are then stored. Check the limit as
+  in §1 step 8. The privacy policies state how long logs stay: change them in the same sitting
+  ([decisions.md](../decisions.md), "Logs are kept").
 
 - `postgres/roles.sh` only runs on an empty volume: add a database later with `psql` instead.
 
