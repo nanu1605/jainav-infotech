@@ -64,7 +64,7 @@ Tasks from spec §20. Each phase ends with all checks green, a phase report, and
 
 ### Phase 6 — Deploy and launch the company website
 
-**Live since 2026-11-28:** `v1.0.8` has run on production since 2027-01-01 (`v1.0.7` from 2026-12-31, `v1.0.6` from 2026-12-22, `v1.0.5` from 2026-12-21, `v1.0.4` from 2026-12-17, `v1.0.3` and `v1.0.2` on 2026-12-16, `v1.0.1` from 2026-12-15, `v1.0.0` before that), in English and Hindi (Hindi status Ready on the home, about and services pages, the four services, the three products and the six legal pages, live since 2026-12-16). The open items below remain before the phase report.
+**Live since 2026-11-28:** `v1.0.9` has run on production since 2027-01-02 (`v1.0.8` from 2027-01-01, `v1.0.7` from 2026-12-31, `v1.0.6` from 2026-12-22, `v1.0.5` from 2026-12-21, `v1.0.4` from 2026-12-17, `v1.0.3` and `v1.0.2` on 2026-12-16, `v1.0.1` from 2026-12-15, `v1.0.0` before that), in English and Hindi (Hindi status Ready on the home, about and services pages, the four services, the three products and the six legal pages, live since 2026-12-16). The open items below remain before the phase report.
 
 In the repository (done; rehearsed locally, see docs/runbooks/server.md#rehearsal):
 
